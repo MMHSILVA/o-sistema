@@ -1,0 +1,12 @@
+{
+  "name": "o-sistema",
+  "version": "1.0.0",
+  "private": true,
+  "description": "O Sistema: produtividade gamificada com servidor oficial, login e banco de dados",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --no-warnings --test test/engine.test.js test/server.test.js test/client.test.js"
+  },
+  "dependencies": { "pg": "^8.11.0" }
+}
