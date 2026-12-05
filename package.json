@@ -6,7 +6,7 @@
   "engines": { "node": ">=22.5.0" },
   "scripts": {
     "start": "node server.js",
-    "test": "node --no-warnings --test test/engine.test.js test/server.test.js test/client.test.js test/skills.test.js test/arena.test.js test/races.test.js test/systems.test.js test/ranking-visual.test.js test/create.test.js test/create3d.test.js test/v21.test.js test/v22.test.js test/responsive.test.js test/rpm.test.js test/hotfix3d.test.js test/vendor3d.test.js test/rpmdefault.test.js"
+    "test": "node --no-warnings --test test/engine.test.js test/server.test.js test/client.test.js test/skills.test.js test/arena.test.js test/races.test.js test/systems.test.js test/ranking-visual.test.js test/create.test.js test/create3d.test.js test/v21.test.js test/v22.test.js test/responsive.test.js test/rpm.test.js test/hotfix3d.test.js test/vendor3d.test.js test/rpmdefault.test.js test/rpmlocal.test.js"
   },
   "dependencies": { "pg": "^8.11.0" }
 }
