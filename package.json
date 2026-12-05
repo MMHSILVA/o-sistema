@@ -6,7 +6,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node server.js",
-    "test": "node --no-warnings --test test/engine.test.js test/server.test.js test/client.test.js"
+    "test": "node --no-warnings --test test/engine.test.js test/server.test.js test/client.test.js test/skills.test.js test/arena.test.js test/races.test.js test/systems.test.js"
   },
   "dependencies": { "pg": "^8.11.0" }
 }
