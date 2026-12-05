@@ -429,14 +429,27 @@ function previewState(){
 const THREE_CDNS=['/vendor/three.min.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js','https://unpkg.com/three@0.160.0/build/three.min.js'];
 const THREE_CDN=THREE_CDNS[0]; // compat: a URL local é a padrão
 const PART_SLOTS=['cabeca','torso','bracos','pernas','armadura','arma','acessorios'];
-let C3D={ready:false,loading:false,failed:false,failReason:'',cdnIdx:0,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{},rpm:false,rpmUrl:'',rpmFailed:false,rpmFailedUrl:'',rpmLoading:false,rpmGen:0,fx:null,fxEmblem:null};
+let C3D={ready:false,loading:false,failed:false,failReason:'',cdnIdx:0,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{},rpm:false,rpmUrl:'',rpmFailed:false,rpmFailedUrls:[],rpmFailReason:'',rpmLoading:false,rpmGen:0,fx:null,fxEmblem:null};
 function registerPart(slot,obj){if(!PART_SLOTS.includes(slot))return false;C3D.slots[slot]=obj;return true}
 // Validação no cliente (mesma regra do servidor): só https://models.readyplayer.me/*.glb
 function rpmUrlOk(u){return /^https:\/\/models\.readyplayer\.me\/\S+\.glb(\?.*)?$/i.test(String(u||'').trim())}
 // V2.3 — o modelo REALISTA (Ready Player Me) é o PADRÃO do palco: sem URL
 // própria, o palco carrega o primeiro avatar de exemplo (Aventureiro).
 // rpmOff=true significa "o jogador escolheu voltar ao modelo do Sistema".
-function rpmStageUrl(){ if(CRE.rpmOff) return ''; const u=(CRE.rpmUrl||'').trim(); if(u) return u; const ex=(META.rpm&&META.rpm.examples)||[]; return ex.length?ex[0].url:''; }
+// GLB LOCAL PRIMEIRO: o GLB de exemplo mora dentro do app
+// (public/vendor/avatars/, servido pelo próprio servidor) porque o celular
+// do usuário não conseguiu baixar o GLB remoto do Ready Player Me — mesmo
+// padrão dos CDNs do Three.js no hotfix 2. rpmStageUrls() devolve as
+// fontes na ordem de tentativa: [local, remota] para exemplos,
+// [remota] para URL própria do jogador (não dá para vendá-la), [] se
+// rpmOff. rpmStageUrl() é a primeira fonte (compat: usado pela UI).
+// rpmSaveUrl() é o que vai para o SERVIDOR (criação/perfil): sempre a URL
+// remota — o servidor só aceita models.readyplayer.me (validateAvatarUrl)
+// e rejeitaria o caminho local.
+function rpmLocalPath(ex){ return ex&&ex.localFile?('/vendor/avatars/'+ex.localFile):''; }
+function rpmStageUrls(){ if(CRE.rpmOff) return []; const u=(CRE.rpmUrl||'').trim(); const ex=(META.rpm&&META.rpm.examples)||[]; if(u){ const m=ex.find(e=>e.url===u); if(m&&rpmLocalPath(m)) return [rpmLocalPath(m),u]; return [u]; } const d=ex[0]; if(!d) return []; return rpmLocalPath(d)?[rpmLocalPath(d),d.url]:[d.url]; }
+function rpmStageUrl(){ const u=rpmStageUrls(); return u.length?u[0]:''; }
+function rpmSaveUrl(){ const u=(CRE.rpmUrl||'').trim(); if(u) return u; const ex=(META.rpm&&META.rpm.examples)||[]; return ex.length?ex[0].url:''; }
 // Escala da aura/portal por nível — mesmos marcos da evolução visual
 // (1/10/20/30/50/75/100). Vale no RPM e no procedural.
 function evoScale(lv){ lv=lv||1; return lv>=100?1.5:lv>=75?1.4:lv>=50?1.3:lv>=30?1.2:lv>=20?1.12:lv>=10?1.06:1; }
@@ -458,14 +471,35 @@ async function loadGLB(url,slot){
   }catch(e){return false}
 }
 // V2.3 — Avatar 3D realista (Ready Player Me): carrega o GLB completo do
-// jogador no palco. O modelo vem do CDN do RPM (precisa de internet); se
-// falhar, retorna false e o palco cai para o modelo procedural do Sistema.
+// jogador no palco. O GLB de exemplo vem do arquivo LOCAL do próprio app
+// (public/vendor/avatars/) e só usa a URL remota como fallback; a URL
+// própria do jogador continua remota. Antes de interpretar o modelo, uma
+// sonda (rpmProbe) baixa os bytes e classifica a falha com motivo
+// específico — offline (sem internet), notfound (404), http (outro erro do
+// servidor) ou invalid (não é um GLB) — em vez do toast genérico. O
+// GLTFLoader interpreta o buffer já baixado (parse), sem baixar de novo.
+// Se falhar, retorna false e o palco cai para o modelo procedural do Sistema.
+function rpmFailReasonMsg(){ return C3D.rpmFailReason==='offline'?'Sem internet para baixar o avatar realista — verifique a conexão e toque em “Tentar o avatar novamente”.':C3D.rpmFailReason==='notfound'?'O avatar realista não foi encontrado — usando o modelo do Sistema.':C3D.rpmFailReason==='invalid'?'O arquivo do avatar realista está inválido — usando o modelo do Sistema.':C3D.rpmFailReason==='http'?'Não consegui baixar o avatar realista (erro do servidor) — usando o modelo do Sistema.':'Não foi possível carregar o avatar 3D realista — usando o modelo do Sistema.'; }
+async function rpmProbe(url){
+  try{
+    if(typeof navigator!=='undefined'&&navigator.onLine===false) return {ok:false,reason:'offline'};
+    const res=await fetch(url);
+    if(!res||!res.ok) return {ok:false,reason:(res&&res.status===404)?'notfound':'http',status:res&&res.status};
+    const buf=await res.arrayBuffer();
+    if(!buf||buf.byteLength<12) return {ok:false,reason:'invalid'};
+    const v=new DataView(buf);
+    if(v.getUint32(0,true)!==0x46546C67) return {ok:false,reason:'invalid'}; // 'glTF'
+    return {ok:true,buf};
+  }catch(e){ return {ok:false,reason:'offline'}; }
+}
 async function loadRPM(url,gen){
   if(!url||typeof THREE==='undefined')return false;
+  const probe=await rpmProbe(url);
+  if(!probe.ok){C3D.rpmFailReason=probe.reason;return false}
   try{
     const mod=await import('three/addons/loaders/GLTFLoader.js');
     const loader=new mod.GLTFLoader();
-    const gltf=await loader.loadAsync(url);
+    const gltf=await new Promise((resolve,reject)=>{ try{ loader.parse(probe.buf,'',resolve,reject); }catch(e){ reject(e); } });
     // Outra troca chegou enquanto este GLB baixava: descarta este modelo —
     // a troca mais recente vence, nunca a mais lenta.
     if(gen!==undefined&&gen!==C3D.rpmGen){try{disposeGroup(gltf.scene)}catch(_){}return false}
@@ -479,11 +513,11 @@ async function loadRPM(url,gen){
     model.position.set(-(box2.min.x+box2.max.x)/2,-box2.min.y,-(box2.min.z+box2.max.z)/2);C3D.baseY=model.position.y;
     model.rotation.y=0;
     if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group)}
-    C3D.group=model;C3D.rpm=true;C3D.rpmUrl=url;C3D.rpmFailed=false;
+    C3D.group=model;C3D.rpm=true;C3D.rpmUrl=url;C3D.rpmFailed=false;C3D.rpmFailReason='';
     C3D.scene.add(model);
     updateStageFX();
     return true;
-  }catch(e){return false}
+  }catch(e){C3D.rpmFailReason='invalid';return false}
 }
 // Efeitos do palco que VALEM DE VERDADE no modelo RPM: anel de aura e
 // portal na cor da raça/classe, partículas mágicas e a arma da classe
@@ -556,17 +590,22 @@ function updateStageFX(){
 async function refreshStage(){
   try{
     if(!C3D.renderer||!C3D.scene)return;
-    const url=rpmStageUrl();
-    if(url&&!CRE.lite){
-      if(C3D.rpm&&C3D.rpmUrl===url&&C3D.group){updateStageFX();return}
-      if(C3D.rpmFailedUrl!==url){ // este GLB já falhou: não tenta de novo a cada clique (use o retry); cai direto ao procedural
-        const gen=++C3D.rpmGen;
+    const urls=rpmStageUrls();
+    if(urls.length&&!CRE.lite){
+      if(C3D.rpm&&C3D.rpmUrl&&urls.includes(C3D.rpmUrl)&&C3D.group){updateStageFX();return}
+      const gen=++C3D.rpmGen;
+      // Tenta cada fonte na ordem: GLB local do app primeiro, URL remota
+      // do Ready Player Me depois. Uma fonte que já falhou não é tentada
+      // de novo a cada clique (use o retry); cai direto à próxima.
+      for(const url of urls){
+        if((C3D.rpmFailedUrls||[]).includes(url)) continue;
         const ok=await loadRPM(url,gen);
         if(gen!==C3D.rpmGen)return; // outra troca chegou depois; a mais recente vence
-        if(ok){C3D.rpmFailed=false;C3D.rpmFailedUrl='';showStageModel();return}
-        C3D.rpmFailed=true;C3D.rpmFailedUrl=url;C3D.rpm=false;
-        toast('Não foi possível carregar o avatar 3D realista — usando o modelo do Sistema.',1);
+        if(ok){C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';showStageModel();return}
+        C3D.rpmFailedUrls=[...(C3D.rpmFailedUrls||[]),url];
       }
+      C3D.rpmFailed=true;C3D.rpm=false;
+      toast(rpmFailReasonMsg(),1);
     }else{C3D.rpm=false;C3D.rpmUrl=''}
     if(C3D.fx){C3D.scene.remove(C3D.fx);disposeGroup(C3D.fx);C3D.fx=null;C3D.fxEmblem=null}
     buildCharacter3D();showStageModel();
@@ -579,7 +618,7 @@ function scheduleStage(){ if(C3D._st)clearTimeout(C3D._st); C3D._st=setTimeout((
 function showStageModel(){try{const fb=document.getElementById('stageSvg');if(fb)fb.style.display='none';const ld=document.getElementById('stageLoad');if(ld)ld.style.display='none'}catch(e){}}
 function reducedMotion(){try{return typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
 // Mensagem ESPECÍFICA por motivo da falha — nunca mais o toast genérico.
-function failReasonMsg(){return C3D.failReason==='cdn'?'Não consegui carregar o Three.js (nem o arquivo do próprio app) — verifique a internet e toque em “Tentar o 3D novamente”.':C3D.failReason==='webgl'?'O WebGL está desativado neste navegador/aparelho — ative a aceleração de hardware nas configurações do Chrome e tente de novo.':C3D.failReason==='rpm'?'Não foi possível carregar o avatar 3D realista — usando o modelo do Sistema.':'Não consegui iniciar o modelo 3D neste aparelho — usando o Modo 2D premium.'}
+function failReasonMsg(){return C3D.failReason==='cdn'?'Não consegui carregar o Three.js (nem o arquivo do próprio app) — verifique a internet e toque em “Tentar o 3D novamente”.':C3D.failReason==='webgl'?'O WebGL está desativado neste navegador/aparelho — ative a aceleração de hardware nas configurações do Chrome e tente de novo.':C3D.failReason==='rpm'?rpmFailReasonMsg():'Não consegui iniciar o modelo 3D neste aparelho — usando o Modo 2D premium.'}
 function set3DFailed(reason){const was=C3D.failed;C3D.failed=true;C3D.failReason=reason||'init';C3D.loading=false;if(!was)toast(failReasonMsg(),1);showStageFallback()}
 function loadThree(){
   if(C3D.loading||typeof THREE!=='undefined')return;
@@ -598,7 +637,8 @@ function loadThree(){
   }catch(e){set3DFailed('init')}
 }
 // Retry de verdade: zera a falha e tenta o 3D de novo do zero.
-function retry3D(){CRE.name=(($('cn')||{}).value||CRE.name);C3D.failed=false;C3D.failReason='';C3D.loading=false;C3D.cdnIdx=0;C3D.rpmFailed=false;C3D.rpmFailedUrl='';toast('Tentando carregar o 3D novamente…');render()}
+function retry3D(){CRE.name=(($('cn')||{}).value||CRE.name);C3D.failed=false;C3D.failReason='';C3D.loading=false;C3D.cdnIdx=0;C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';toast('Tentando carregar o 3D novamente…');render()}
+function retryRPM(){C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';toast('Tentando carregar o avatar realista novamente…');render()}
 function showStageFallback(){try{const fb=document.getElementById('stageSvg');if(fb)fb.style.display='';const ld=document.getElementById('stageLoad');if(ld)ld.style.display='none'}catch(e){}}
 function maybeInit3D(){
   try{
@@ -771,7 +811,7 @@ function stop3D(){
   C3D.raf=0;C3D.failed=false;C3D.failReason='';C3D.loading=false;C3D.cdnIdx=0;
   if(C3D.renderer){try{C3D.renderer.dispose()}catch(e){}C3D.renderer=null}
   if(C3D.group){disposeGroup(C3D.group);C3D.group=null}
-  C3D.fx=null;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrl='';C3D.rpmLoading=false;C3D.fxEmblem=null;
+  C3D.fx=null;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';C3D.rpmLoading=false;C3D.fxEmblem=null;
   C3D.scene=null;C3D.camera=null;C3D.holder=null;
 }
 function init3D(holder){
@@ -843,7 +883,7 @@ function vStep(step){
   <div class="it"><span><b>Raça</b><div class="dm" style="color:${r.color}">${r.n}</div></span></div>
   <div class="it"><span><b>Classe pretendida</b><div class="dm">${intent?`<span style="color:${intent.color}">${intent.n}</span> — despertada no nível 5`:'Sem intenção — você decide no nível 5'}</div></span></div>
   <div class="it"><span><b>Aparência</b><div class="dm">${SKN[CRE.skin]} · cabelo ${HRN[CRE.hair]} (${styleNames[CRE.style]}) · olhos ${EYN[CRE.eyes]} · ${(OUTF.find(o=>o[0]===CRE.outfit)||[])[1]||CRE.outfit}</div></span></div>
-  <div class="it"><span><b>Modelo 3D</b><div class="dm">${(()=>{const eff=rpmStageUrl();if(!eff)return 'Do Sistema (procedural) — pele, cabelo, olhos, vestimenta, armadura e equipamentos valem nele';if(CRE.rpmUrl)return 'Realista (Ready Player Me) — seu avatar; aura, portal, arma e efeitos da classe valem nele';return 'Realista (Ready Player Me) — exemplo padrão; aura, portal, arma e efeitos da classe valem nele'})()}</div></span></div>
+  <div class="it"><span><b>Modelo 3D</b><div class="dm">${(()=>{const eff=rpmStageUrl();if(!eff)return 'Do Sistema (procedural) — pele, cabelo, olhos, vestimenta, armadura e equipamentos valem nele';if(CRE.rpmUrl)return 'Realista (Ready Player Me) — seu avatar; aura, portal, arma e efeitos da classe valem nele';return 'Realista (Ready Player Me) — exemplo padrão, arquivo dentro do próprio app (a URL remota é só fallback); aura, portal, arma e efeitos da classe valem nele'})()}</div></span></div>
   <div class="dm" style="margin-top:8px">A sequência vai escurecer o ambiente, erguer partículas mágicas e envolver seu personagem na energia da classe. A animação não muda atributos, habilidades ou recompensas.</div>
   <div class="add"><button class="pr" data-a="cawake" style="width:100%">✦ Iniciar Despertar</button></div></div>`;
 }
@@ -857,10 +897,11 @@ function vCat(cat){
   if(cat==='rpm'){
     const ex=(META.rpm&&META.rpm.examples)||[];
     const eff=rpmStageUrl();
+    const effRemote=rpmSaveUrl(); // identidade do exemplo ativo: a URL remota (rpmStageUrl é o caminho local do arquivo)
     return `<div class="dm" style="margin-top:10px"><b>Personagem 3D realista — Ready Player Me (padrão no palco)</b></div>
     <div class="dm">O palco já abre com o avatar realista de exemplo. Você pode trocar pelo outro exemplo, colar a URL do seu avatar, ou voltar ao modelo do Sistema.</div>
     <div class="add"><input type="text" id="rpmUrl" placeholder="https://models.readyplayer.me/seu-avatar.glb" value="${esc(CRE.rpmUrl||'')}" aria-label="URL do avatar Ready Player Me"><button class="pr" data-a="crpmSet">Usar este avatar</button></div>
-    <div class="add">${ex.map((e,i)=>`<button data-a="crpmExample" data-i="${i}" aria-pressed="${eff===e.url}">${esc(e.n)} (exemplo)${eff===e.url?' ✓':''}</button>`).join('')}<button data-a="crpmClear">Voltar ao modelo do Sistema</button></div>
+    <div class="add">${ex.map((e,i)=>`<button data-a="crpmExample" data-i="${i}" aria-pressed="${effRemote===e.url}">${esc(e.n)} (exemplo)${effRemote===e.url?' ✓':''}</button>`).join('')}<button data-a="crpmClear">Voltar ao modelo do Sistema</button></div>
     ${eff?`<div class="ok" style="margin-top:6px">Avatar realista ativo no palco: ${esc(eff.length>52?eff.slice(0,52)+'…':eff)}</div>`:''}
     <div class="dm" style="margin-top:8px"><b>Como criar o seu:</b> 1. Abra <b>readyplayer.me</b> e crie seu avatar. 2. Copie a URL .glb dele. 3. Cole aqui.</div>
     <div class="dm" style="margin-top:6px"><b>O realista é você de verdade dentro do Sistema:</b> nele valem a aura e o portal (cor da raça/classe), a arma da classe ao lado, os efeitos da classe e o emblema de rank. <b>A armadura e os equipamentos continuam aparecendo no modelo do Sistema</b> (o boneco do jogo, procedural/2D) — as roupas do Ready Player Me são modernas, não medievais. O modelo precisa de internet para carregar; offline ou com URL inválida, aparece o modelo do Sistema.</div>`;
@@ -886,8 +927,8 @@ function stageHTML(){
   <h3>Prévia do personagem</h3>
   <div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando modelo 3D…</div><div class="stage-fallback" id="stageSvg">${avatar(previewState(),170)}</div></div>
   <div class="stage-cap"><b>${esc(CRE.name||'Seu personagem')}</b> · <span style="color:${r.color}">${r.n}</span> · nível 1${intent?` · pretende ser <span style="color:${intent.color}">${intent.n}</span>`:' · classe no nível 5'}</div>
-  <div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}</div>
-  <div class="dm">Arraste para girar · role para zoom · ${C3D.failed?`<b class="bd">Modo 2D premium</b> — ${failReasonMsg()}`:rpmStageUrl()?'Modelo 3D realista (Ready Player Me) — padrão no palco. Se não carregar, aparece o modelo do Sistema.':'o modelo 3D é gerado pelo Sistema; se o aparelho for fraco ou estiver offline, aparece o Modo 2D premium.'}${C3D.rpmFailed?' <b class="bd">Não foi possível carregar o avatar realista — usando o modelo do Sistema.</b>':''}</div></div>`;
+  <div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}${C3D.rpmFailed?`<button data-a="c3drpmretry">↻ Tentar o avatar novamente</button>`:''}</div>
+  <div class="dm">Arraste para girar · role para zoom · ${C3D.failed?`<b class="bd">Modo 2D premium</b> — ${failReasonMsg()}`:rpmStageUrl()?'Modelo 3D realista (Ready Player Me) — padrão no palco. Se não carregar, aparece o modelo do Sistema.':'o modelo 3D é gerado pelo Sistema; se o aparelho for fraco ou estiver offline, aparece o Modo 2D premium.'}${C3D.rpmFailed?' <b class="bd">'+rpmFailReasonMsg()+'</b>':''}</div></div>`;
 }
 function vStepInfo(step){
   const R=META.races,r=R[CRE.race]||R.humano;
@@ -919,7 +960,7 @@ function vProf(){const S=ST,c=S.calc,nx=c.rank.next,race=ST.race||null;
   <div class="add"><input type="text" id="rpmUrlProf" placeholder="https://models.readyplayer.me/seu-avatar.glb" value="${esc((ST.avatar&&ST.avatar.rpmUrl)||'')}" aria-label="URL do avatar Ready Player Me"><button class="pr" data-a="rpmSave">Salvar avatar 3D</button></div>
   <div class="add">${(META.rpm&&META.rpm.examples||[]).map((e,i)=>`<button data-a="rpmExample" data-i="${i}">${esc(e.n)} (exemplo)</button>`).join('')}<button data-a="rpmClear">Remover avatar 3D</button><button data-a="prof3d">${PROF3D?'Fechar palco 3D':'Ver em 3D'}</button></div>
   <div class="dm" style="margin-top:6px">Como criar o seu: abra <b>readyplayer.me</b>, crie seu avatar e cole aqui a URL .glb dele. No modelo realista valem de verdade a aura e o portal (cor da raça/classe, maiores com o nível), a arma da classe ao lado, os efeitos da classe e o emblema de rank — <b>a armadura e os equipamentos continuam no modelo do Sistema</b>, porque as roupas do Ready Player Me são modernas. Precisa de internet; se o modelo não carregar, o Sistema mostra o modelo procedural.</div>
-  ${PROF3D?`<div class="w stage" style="--pc:${(ST.race||{}).color||'#3aa0ff'};--cc:${ST.calc.color}"><h3>Seu personagem em 3D</h3><div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando modelo 3D…</div><div class="stage-fallback" id="stageSvg">${avatar(ST,170)}</div></div><div class="stage-cap"><b>${esc(ST.name)}</b> · <span style="color:${(ST.race||{}).color||'#3aa0ff'}">${esc((ST.race||{}).n||'')}</span> · nível ${ST.level} · Rank ${esc(ST.calc.rank.k)}${ST.title?` · <span class="chip">${esc((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n}</span>`:''}${rpmStageUrl()?' · <span class="chip">3D realista</span>':''}</div><div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}</div><div class="dm">Arraste para girar · role para zoom${rpmStageUrl()?' · modelo 3D realista (Ready Player Me) — padrão no palco.':''}${C3D.failed?` · <b class="bd">Modo 2D premium</b> — ${failReasonMsg()}`:' · se o 3D não carregar, aparece o Modo 2D premium.'}</div></div>`:''}</div>
+  ${PROF3D?`<div class="w stage" style="--pc:${(ST.race||{}).color||'#3aa0ff'};--cc:${ST.calc.color}"><h3>Seu personagem em 3D</h3><div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando modelo 3D…</div><div class="stage-fallback" id="stageSvg">${avatar(ST,170)}</div></div><div class="stage-cap"><b>${esc(ST.name)}</b> · <span style="color:${(ST.race||{}).color||'#3aa0ff'}">${esc((ST.race||{}).n||'')}</span> · nível ${ST.level} · Rank ${esc(ST.calc.rank.k)}${ST.title?` · <span class="chip">${esc((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n}</span>`:''}${rpmStageUrl()?' · <span class="chip">3D realista</span>':''}</div><div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}${C3D.rpmFailed?`<button data-a="c3drpmretry">↻ Tentar o avatar novamente</button>`:''}</div><div class="dm">Arraste para girar · role para zoom${rpmStageUrl()?' · modelo 3D realista (Ready Player Me) — padrão no palco.':''}${C3D.failed?` · <b class="bd">Modo 2D premium</b> — ${failReasonMsg()}`:C3D.rpmFailed?` · <b class="bd">${rpmFailReasonMsg()}</b>`:' · se o 3D não carregar, aparece o Modo 2D premium.'}</div></div>`:''}</div>
   <div class="w">${sech('✦','Evolução visual','Seu visual evolui nos níveis 1, 10, 20, 30, 50, 75 e 100')}
   <div class="dm">Marco atual: <b style="color:${c.evo.frame}">${esc(c.evo.n)}</b> (nível ${c.evo.lv}) · próximo marco: <b>${(META.evoStages||[]).find(s=>s.lv>S.level)?(META.evoStages.find(s=>s.lv>S.level).n+' no nível '+META.evoStages.find(s=>s.lv>S.level).lv):'máximo'}</b></div>
   <div class="dm" style="margin-top:4px">Equipamentos visíveis no personagem: ${(c.gearVisual||[]).map(g=>g.item?`<span class="chip" style="color:${g.item.color}">${esc(g.label)}: ${esc(g.item.n)}</span>`:`<span class="chip">${esc(g.label)}: vazio</span>`).join(' ')}</div></div>
@@ -1175,7 +1216,7 @@ function showAwakening(){
 }
 async function awake(){const nm=($('cn')||{}).value||CRE.name;CRE.name=nm;
   if(CRE.mode==='photo'&&(!CRE.consent||!CRE.file)){toast('Autorize e escolha uma foto, ou crie manualmente.',1);return}
-  const payload={name:nm,race:CRE.race,avatar:{mode:CRE.mode,skin:CRE.skin,hair:CRE.hair,style:CRE.style,eyes:CRE.eyes,outfit:CRE.outfit,consent:CRE.consent,rpmUrl:rpmStageUrl()}};
+  const payload={name:nm,race:CRE.race,avatar:{mode:CRE.mode,skin:CRE.skin,hair:CRE.hair,style:CRE.style,eyes:CRE.eyes,outfit:CRE.outfit,consent:CRE.consent,rpmUrl:rpmSaveUrl()}}; // rpmSaveUrl: sempre a URL remota — o servidor rejeita o caminho local do GLB vendado
   // A classe na criação é só uma intenção (preview) — a classe efetiva vem
   // no nível 5. Nunca enviar `cls` aqui: o servidor atribuiria a classe já.
   if(CRE.clsIntent) payload.clsIntent=CRE.clsIntent;
@@ -1210,7 +1251,7 @@ async function flush(id){if(!GP.length)return;const pts=GP.splice(0);GT=Date.now
 async function qsend(id){const ans=[0,1,2].map(i=>{const c=document.querySelector('input[name=qa'+i+']:checked');return c?+c.value:-1});if(ans.includes(-1)){toast('Responda as 3 perguntas.',1);return}
   await doAct('quizAnswer',{id,ans});if(ST.quizOk[id])await doAct('done',{id})}
 async function dl(){try{const r=await fetch('/api/export',{headers:{Authorization:'Bearer '+TOK}}),u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download='meus-dados.json';a.click();URL.revokeObjectURL(u)}catch(e){toast('Falha ao baixar.',1)}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cm'||a==='cs'||a==='ch'||a==='cw'||a==='cnext'||a==='ccls'||a==='cclsClear'||a==='ccat'||a==='c3drot'||a==='c3dretry'||a==='c3dlite'||a==='cawake'||a==='cr'||a==='cst'||a==='ce'||a==='co'||a==='cskip'||a==='crpmSet'||a==='crpmExample'||a==='crpmClear'||a==='rpmSave'||a==='rpmExample'||a==='rpmClear'||a==='prof3d'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='arenaReconnect'||a==='arenaDisconnect'||a==='dangerGo'||a==='dangerBack'||a==='regionFight'||a==='eventJoin'||a==='eventClaim'||a==='legendaryClaim'||a==='awakenClaim'||a==='addSpec'||a==='shopBuy'||a==='shopReroll'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cm'||a==='cs'||a==='ch'||a==='cw'||a==='cnext'||a==='ccls'||a==='cclsClear'||a==='ccat'||a==='c3drot'||a==='c3dretry'||a==='c3drpmretry'||a==='c3dlite'||a==='cawake'||a==='cr'||a==='cst'||a==='ce'||a==='co'||a==='cskip'||a==='crpmSet'||a==='crpmExample'||a==='crpmClear'||a==='rpmSave'||a==='rpmExample'||a==='rpmClear'||a==='prof3d'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='arenaReconnect'||a==='arenaDisconnect'||a==='dangerGo'||a==='dangerBack'||a==='regionFight'||a==='eventJoin'||a==='eventClaim'||a==='legendaryClaim'||a==='awakenClaim'||a==='addSpec'||a==='shopBuy'||a==='shopReroll'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
   // Feedback imediato: o card clicado marca como selecionado NA HORA,
   // antes do re-render — o clique nunca parece perdido.
   if(['cr','cs','ch','cst','ce','co','ccls','ccat','cm','cw','cnext','crpmExample'].includes(a)){try{b.setAttribute('aria-pressed','true')}catch(_){}}
@@ -1227,19 +1268,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   else if(a==='ccat'){CRE.name=($('cn')||{}).value||CRE.name;CRE.cat=d.v;render()}
   else if(a==='c3drot'){if(C3D.renderer&&C3D.group){C3D.spin=Math.PI*2}else if(C3D.failed){retry3D()}else{toast('O modelo 3D ainda está carregando — tente de novo em instantes.',1)}}
   else if(a==='c3dretry'){retry3D()}
+  else if(a==='c3drpmretry'){retryRPM()}
   else if(a==='c3dlite'){CRE.lite=!CRE.lite;render()}
   else if(a==='cawake')startAwakening()
   else if(a==='cr'){CRE.name=($('cn')||{}).value||CRE.name;CRE.race=d.k;const r=META.races[d.k];if(CRE.clsIntent&&r&&!r.allowed.includes(CRE.clsIntent)){CRE.clsIntent='';toast('Sua intenção de classe não é permitida para essa raça e foi limpa.',1)}render()}
   else if(a==='cst'){CRE.name=($('cn')||{}).value||CRE.name;CRE.style=+d.i;render()}else if(a==='ce'){CRE.name=($('cn')||{}).value||CRE.name;CRE.eyes=+d.i;render()}
   else if(a==='co'){CRE.name=($('cn')||{}).value||CRE.name;CRE.outfit=d.v;render()}
   else if(a==='cskip'){CRE.mode='manual';CRE.file=null;PHOTO_ERR='';render()}
-  else if(a==='crpmSet'){const u=(($('rpmUrl')||{}).value||'').trim();if(u&&!rpmUrlOk(u)){toast('URL inválida — use https://models.readyplayer.me/seu-avatar.glb',1)}else{CRE.rpmUrl=u;CRE.rpmOff=false;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrl='';if(u)toast('Avatar realista carregando no palco — se não carregar, aparece o modelo do Sistema.')}render()}
-  else if(a==='crpmExample'){const ex=(META.rpm&&META.rpm.examples||[])[+d.i];if(ex){CRE.rpmUrl=ex.url;CRE.rpmOff=false;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrl='';toast('Avatar de exemplo do Ready Player Me — é só uma demonstração, não é o seu personagem.')}render()}
-  else if(a==='crpmClear'){CRE.rpmUrl='';CRE.rpmOff=true;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrl='';render()}
+  else if(a==='crpmSet'){const u=(($('rpmUrl')||{}).value||'').trim();if(u&&!rpmUrlOk(u)){toast('URL inválida — use https://models.readyplayer.me/seu-avatar.glb',1)}else{CRE.rpmUrl=u;CRE.rpmOff=false;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';if(u)toast('Avatar realista carregando no palco — se não carregar, aparece o modelo do Sistema.')}render()}
+  else if(a==='crpmExample'){const ex=(META.rpm&&META.rpm.examples||[])[+d.i];if(ex){CRE.rpmUrl=ex.url;CRE.rpmOff=false;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';toast('Avatar de exemplo do Ready Player Me — é só uma demonstração, não é o seu personagem.')}render()}
+  else if(a==='crpmClear'){CRE.rpmUrl='';CRE.rpmOff=true;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';render()}
   else if(a==='rpmSave'){const u=(($('rpmUrlProf')||{}).value||'').trim();if(u&&!rpmUrlOk(u)){toast('URL inválida — use https://models.readyplayer.me/seu-avatar.glb',1);return}CRE.rpmUrl=u;CRE.rpmOff=(u==='');await doAct('rpmAvatar',{url:u})}
   else if(a==='rpmExample'){const ex=(META.rpm&&META.rpm.examples||[])[+d.i];if(ex){CRE.rpmUrl=ex.url;CRE.rpmOff=false;await doAct('rpmAvatar',{url:ex.url})}}
   else if(a==='rpmClear'){CRE.rpmUrl='';CRE.rpmOff=true;await doAct('rpmAvatar',{url:''})}
-  else if(a==='prof3d'){PROF3D=!PROF3D;if(PROF3D&&ST){CRE.race=(ST.race&&ST.race.id)||'humano';CRE.clsIntent=ST.clsIntent||'';CRE.skin=ST.avatar.skin;CRE.hair=ST.avatar.hair;CRE.style=ST.avatar.style;CRE.eyes=ST.avatar.eyes;CRE.outfit=ST.avatar.outfit;CRE.rpmUrl=(ST.avatar&&ST.avatar.rpmUrl)||'';CRE.rpmOff=false;CRE.level=ST.level||1;CRE.rankLabel=(ST.calc&&ST.calc.rank&&ST.calc.rank.k)||'';CRE.titleLabel=ST.title?((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n:'';CRE.name=ST.name;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrl=''}render()}
+  else if(a==='prof3d'){PROF3D=!PROF3D;if(PROF3D&&ST){CRE.race=(ST.race&&ST.race.id)||'humano';CRE.clsIntent=ST.clsIntent||'';CRE.skin=ST.avatar.skin;CRE.hair=ST.avatar.hair;CRE.style=ST.avatar.style;CRE.eyes=ST.avatar.eyes;CRE.outfit=ST.avatar.outfit;CRE.rpmUrl=(ST.avatar&&ST.avatar.rpmUrl)||'';CRE.rpmOff=false;CRE.level=ST.level||1;CRE.rankLabel=(ST.calc&&ST.calc.rank&&ST.calc.rank.k)||'';CRE.titleLabel=ST.title?((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n:'';CRE.name=ST.name;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason=''}render()}
   else if(a==='awakeSkip'){const o=$('awakeOv');o.className='';o.innerHTML='';clearTimeout(showAwakening._t)}
   else if(a==='chooseClass')doAct('chooseClass',{cls:d.k})
   else if(a==='arenaStart'){ARENA=null;ARENA_LD=false;ARK=null;BATTLE=null;await doAct('arenaStart',{vs:d.vs});await loadArena()}
