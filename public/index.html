@@ -37,6 +37,26 @@ input[type=text],input[type=email],input[type=password],input[type=number]{font:
 body[data-fx="0"] .au,body[data-fx="0"] .lg{animation:none}
 @keyframes pu{50%{transform:scale(1.07);opacity:.7}}@keyframes sh{50%{filter:drop-shadow(0 0 8px #ffd36b)}}
 .sw{display:flex;gap:6px;margin:6px 0}.sw button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%}.sw button[aria-pressed=true]{outline:2px solid var(--c);outline-offset:2px}
+.sk{border:1px solid var(--ln);border-left:4px solid var(--c);border-radius:10px;padding:10px;margin:0 0 10px;background:var(--p2)}
+.sk.lk{opacity:.55}.sk.mx{border-color:var(--gd);box-shadow:0 0 12px color-mix(in srgb,var(--gd) 35%,transparent)}
+.sk .bar{margin:4px 0}.lvlup{animation:lv .7s ease}@keyframes lv{0%{transform:scale(.96);box-shadow:0 0 0 var(--c)}50%{transform:scale(1.02);box-shadow:0 0 22px var(--c)}100%{transform:scale(1)}}
+.mst{font-size:11px;border:1px solid var(--gd);border-radius:20px;padding:0 7px;color:var(--gd)}
+
+.hero{text-align:center;padding:18px 8px 4px}.hero h1{font-size:34px;letter-spacing:.18em;margin:0;color:var(--c);text-shadow:0 0 24px var(--c)}.hero p{color:var(--dm);margin:6px 0 0}
+button.google{background:#fff;color:#111;border-color:#fff;font-weight:700;width:100%}
+button.google:hover{border-color:#fff}
+.race{border-left:4px solid var(--k,var(--c))}.race[aria-pressed=true]{background:color-mix(in srgb,var(--k) 22%,var(--p2));border-color:var(--k)}
+.race .blk{color:var(--bad);text-decoration:line-through}
+#awakeOv{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#000;z-index:20;text-align:center;padding:20px}
+#awakeOv.on{display:flex}
+.portal{width:220px;height:220px;border-radius:50%;border:4px solid var(--ac,#3aa0ff);box-shadow:0 0 60px var(--ac,#3aa0ff),inset 0 0 60px var(--ac,#3aa0ff);animation:portal 3.5s ease forwards;display:flex;align-items:center;justify-content:center;overflow:hidden}
+@keyframes portal{0%{transform:scale(.2);opacity:0}30%{transform:scale(1.05);opacity:1}70%{transform:scale(1)}100%{transform:scale(1.15);opacity:1}}
+.portal .av{animation:enter 3.5s ease forwards}
+@keyframes enter{0%{transform:scale(.4) translateY(30px);opacity:0}40%{transform:scale(1) translateY(0);opacity:1}100%{transform:scale(1)}}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--ac,#3aa0ff);animation:spark 3s ease infinite}
+@keyframes spark{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-120px);opacity:0}}
+.awkTxt{font-size:26px;font-weight:700;color:var(--ac,#3aa0ff);text-shadow:0 0 18px var(--ac,#3aa0ff);animation:fi 1s ease .8s both}
+.eq{border-left:4px solid var(--c)}.eq.lk{opacity:.55}
 #ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000c;z-index:9;text-align:center;font-size:26px;font-weight:700;padding:20px;color:var(--c);text-shadow:0 0 18px var(--c)}
 #ov.on{display:flex;animation:fi .4s}@keyframes fi{from{opacity:0;transform:scale(.9)}}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0));transform:translateX(-50%) translateY(30px);background:var(--p);border:1px solid var(--c);border-radius:10px;padding:11px 16px;opacity:0;transition:.3s;pointer-events:none;text-align:center;max-width:90%;z-index:10}
@@ -47,7 +67,7 @@ a{color:var(--c)}small{color:var(--dm)}
 </head>
 <body data-fx="1">
 <main id="app"><div class="w dm">Carregando...</div></main>
-<div id="ov" role="alert"></div><div id="toast" role="status" aria-live="polite"></div>
+<div id="ov" role="alert"></div><div id="awakeOv" role="alert"></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>(n%1?n.toFixed(1):''+n).replace('.',','),p2=n=>String(n).padStart(2,'0');
@@ -58,8 +78,10 @@ const SK=['#f2c6a0','#e0a878','#c98b5a','#a96a3c','#7b4a28','#4b2c18'],HR=['#1a1
 const FRAME={f_obsidiana:'#4b5563',f_chamas:'#ff6a2b',f_celestial:'#8fd3ff',f_abissal:'#7c3aed',f_eterna:'#ffd36b'},AUC={a_brisa:'#9be7ff',a_faiscas:'#ffe066',a_nevoa:'#b8b8d0',a_tempestade:'#6ea8ff',a_monarca:'#a855f7'};
 const VN={timer:'Cronômetro',gps:'GPS',foto:'Foto',quiz:'Quiz',manual:'Sem prova (50%)'},CAT={fisico:'Físico',mente:'Mente',trabalho:'Trabalho',outro:'Outro'};
 const ATTR=[['FOR','Força','+1% XP de missões físicas'],['INT','Inteligência','+1% XP de estudo e leitura'],['AGI','Agilidade','+1% de ouro'],['RES','Resistência','−1 XP na penalidade diária'],['VIT','Vitalidade','+2% de dano no chefe da dungeon'],['DIS','Disciplina','+1% XP de trabalho e outras']];
-let TOK=localStorage.getItem('st')||'',ST=null,META=null,TAB='mi',OPEN=0,MODE='login',RESET='',PHOTO=null,FX=localStorage.getItem('fx')!=='0',SUG=[],GW=null,GP=[],GT=0,BUSY=false,LEDG=null;
-let CRE={cls:'guerreiro',mode:'manual',skin:1,hair:1,consent:false,file:null,name:''};
+let TOK=localStorage.getItem('st')||'',ST=null,META=null,TAB='mi',OPEN=0,MODE='login',RESET='',PHOTO=null,FX=localStorage.getItem('fx')!=='0',SUG=[],GW=null,GP=[],GT=0,BUSY=false,LEDG=null,RANK=null,RANK_LD=false,ARENA=null,ARENA_LD=false,ARK=null;
+let CRE={race:'humano',cls:'',mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura',consent:false,file:null,name:''};
+let AIADD=null;
+let PHOTO_ERR='';
 
 async function api(p,b,m){const r=await fetch(p,{method:m||(b?'POST':'GET'),headers:{'Content-Type':'application/json',...(TOK?{Authorization:'Bearer '+TOK}:{})},body:b?JSON.stringify(b):undefined});
   const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401&&TOK){setTok('');ST=null;render()}throw new Error(j.error||'Erro '+r.status)}return j}
@@ -67,44 +89,116 @@ function setTok(t){TOK=t;t?localStorage.setItem('st',t):localStorage.removeItem(
 let tt;function toast(m,bad){const t=$('toast');t.textContent=m;t.className='on'+(bad?' b':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',3200)}
 function ovl(m){if(!FX)return;const o=$('ov');o.textContent=m;o.className='on';setTimeout(()=>o.className='',2200)}
 function showEv(e){toast(e.m,e.t==='bad');if(['level','rank','evolve','awaken'].includes(e.t))ovl(e.m)}
-function take(j){if(j.state){ST=j.state;ST.at=Date.now()}(j.ev||[]).forEach(showEv)}
+function take(j){if(j.state){ST=j.state;ST.at=Date.now();try{ST._uid=JSON.parse(atob(TOK.split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).u}catch(e){}}(j.ev||[]).forEach(showEv)}
 async function doAct(a,x){if(BUSY)return;BUSY=true;try{take(await api('/api/act',{a,...x}))}catch(e){toast(e.message,1)}BUSY=false;render()}
 async function load(){try{take(await api('/api/state'));if(ST.avatar.mode==='photo'&&!PHOTO)PHOTO=(await api('/api/photo')).data}catch(e){}}
 
 // ---------- imagens ----------
-function img2jpg(f,max,sq,stamp){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{let w=im.width,h=im.height,sx=0,sy=0;
-  if(sq){const s=Math.min(w,h);sx=(w-s)/2;sy=(h-s)/2;w=h=s}const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+// Validação da foto ANTES de decodificar: só JPG/PNG/WebP. HEIC/HEIF (foto
+// padrão de alguns celulares) não é lido pelo navegador — explica em português.
+function validatePhotoFile(f){
+  if(!f) return 'Escolha uma foto.';
+  const name=(f.name||'').toLowerCase(), type=(f.type||'').toLowerCase();
+  if(type.includes('heic')||type.includes('heif')||name.endsWith('.heic')||name.endsWith('.heif'))
+    return 'Essa foto está em formato HEIC, que o navegador não lê. Tire outra foto ou escolha uma JPG/PNG da galeria.';
+  if(type && !['image/jpeg','image/png','image/webp','image/jpg'].includes(type))
+    return 'Formato de foto não suportado. Use uma foto JPG, PNG ou WebP.';
+  if(f.size && f.size > 15*1024*1024) return 'Essa foto é muito grande (mais de 15 MB). Tire outra foto com menos qualidade.';
+  return '';
+}
+async function decodeImg(f){
+  if(typeof createImageBitmap==='function'){
+    try{ return await createImageBitmap(f); }catch(e){ /* cai para o Image */ }
+  }
+  return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('Não consegui ler essa foto. Ela pode estar em formato HEIC ou corrompida. Tente outra foto JPG/PNG.'));im.src=URL.createObjectURL(f)});
+}
+function drawImg(im,max,sq,stamp){
+  let w=im.width,h=im.height,sx=0,sy=0;
+  if(sq){const m=Math.min(w,h);sx=(w-m)/2;sy=(h-m)/2;w=h=m}
+  const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
   const x=c.getContext('2d');x.drawImage(im,sx,sy,w,h,0,0,c.width,c.height);
   if(stamp){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,c.height-22,c.width,22);x.fillStyle='#fff';x.font='bold 13px sans-serif';x.fillText(new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+' (Brasília)',6,c.height-7)}
-  URL.revokeObjectURL(im.src);ok(c.toDataURL('image/jpeg',.75))};im.onerror=()=>no(new Error('Imagem inválida.'));im.src=URL.createObjectURL(f)})}
+  return c;
+}
+async function img2jpg(f,max,sq,stamp,maxLen){
+  const err=validatePhotoFile(f); if(err) throw new Error(err);
+  let im; try{ im=await decodeImg(f); }catch(e){ throw new Error('Não consegui ler essa foto. Ela pode estar em formato HEIC ou corrompida. Tente outra foto JPG/PNG da galeria.'); }
+  const limit=maxLen||220000;
+  for(const [m,q] of [[max,.7],[Math.min(max,192),.6],[128,.55]]){
+    const c=drawImg(im,m,sq,stamp), url=c.toDataURL('image/jpeg',q);
+    if(url.length<=limit) return url;
+  }
+  throw new Error('Essa foto ficou muito grande mesmo comprimida. Tire outra foto com menos qualidade.');
+}
 const badge=(i,sz=56)=>{const m=RM[i];return `<svg class="bdg${i===5?' lg':''}" width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="Rank ${META.rk[i].k}"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[0]}"/></linearGradient></defs><path d="M32 3l24 8v18c0 16-10 27-24 32C18 56 8 45 8 29V11z" fill="url(#g${i})" stroke="${m[1]}" stroke-width="2"/>${i>=3?`<path d="M32 9l18 6v14c0 12-7 21-18 26" fill="none" stroke="#fff6" stroke-width="1"/>`:''}<text x="32" y="40" text-anchor="middle" font-size="26" font-weight="700" fill="#000a">${META.rk[i].k}</text></svg>`};
 function avatar(S,sz=150){const c=S.calc.color,tier=S.level>=30?2:S.level>=10?1:0,rk=RM[S.calc.rank.i],fc=FRAME[S.equip.frame]||rk[1],ac=AUC[S.equip.aura]||c;
-  const head=PHOTO&&S.avatar.mode==='photo'?`<clipPath id="cp"><circle cx="60" cy="50" r="24"/></clipPath><image href="${PHOTO}" x="36" y="26" width="48" height="48" clip-path="url(#cp)" preserveAspectRatio="xMidYMid slice"/><circle cx="60" cy="50" r="24" fill="none" stroke="${c}" stroke-width="2"/>`:`<circle cx="60" cy="50" r="24" fill="${SK[S.avatar.skin]}"/><path d="M36 48c0-16 10-24 24-24s24 8 24 24c-6-8-14-11-24-11s-18 3-24 11z" fill="${HR[S.avatar.hair]}"/>`;
-  return `<svg width="${sz}" height="${sz*1.25}" viewBox="0 0 120 150" role="img" aria-label="Personagem"><defs><radialGradient id="ag"><stop offset="0" stop-color="${ac}" stop-opacity=".55"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient></defs><rect x="2" y="2" width="116" height="146" rx="14" fill="#0b0d12"/><circle class="au" cx="60" cy="80" r="62" fill="url(#ag)"/><path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".85"/>${tier>=1?`<path d="M22 102q12-14 26-10v14q-14-2-26 8zM98 102q-12-14-26-10v14q14-2 26 8z" fill="#2b2f38" stroke="${c}"/>`:''}${tier>=2?`<path d="M42 28l8-10 10 8 10-8 8 10" fill="none" stroke="${rk[1]}" stroke-width="3"/>`:''}${head}<rect x="2" y="2" width="116" height="146" rx="14" fill="none" stroke="${fc}" stroke-width="4"/>${S.calc.rank.i>=3?[[6,6],[114,6],[6,144],[114,144]].map(p=>`<path d="M${p[0]} ${p[1]-5}l5 5-5 5-5-5z" fill="${rk[1]}"/>`).join(''):''}</svg>`}
+  const av=S.avatar||{},skin=SK[av.skin||0],hairC=HR[av.hair||0],eyeC=['#3b2f2f','#2f6b3a','#2f5a8a','#7a5a2b','#6b3a8a','#8a8a8a'][av.eyes||0],style=av.style||0,outfit=av.outfit||'armadura';
+  const hair = style===1?`<path d="M36 48c0-16 10-24 24-24s24 8 24 24v26c-4 2-8 2-10-2V48c-4-4-10-6-14-6s-10 2-14 6v24c-2 4-6 4-10 2z" fill="${hairC}"/>`
+    : style===2?`<path d="M36 50l6-14 6 8 6-12 6 10 6-12 6 10 6-8 6 12c-2-14-12-22-24-22S38 36 36 50z" fill="${hairC}"/>`
+    : style===3?`<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-6-8-14-11-24-11s-18 3-24 11z" fill="${hairC}"/><circle cx="86" cy="40" r="9" fill="${hairC}"/><path d="M86 48c6 10 4 20 0 26" fill="none" stroke="${hairC}" stroke-width="5"/>`
+    : `<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-6-8-14-11-24-11s-18 3-24 11z" fill="${hairC}"/>`;
+  const eyes=`<circle cx="52" cy="52" r="3.5" fill="${eyeC}"/><circle cx="68" cy="52" r="3.5" fill="${eyeC}"/><circle cx="53" cy="51" r="1" fill="#fff"/><circle cx="69" cy="51" r="1" fill="#fff"/>`;
+  const body = outfit==='manto'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".9"/><path d="M52 96h16l-8 54z" fill="#0006"/>`
+    : outfit==='tunica'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".85"/><rect x="34" y="108" width="52" height="6" fill="#0008"/>`
+    : outfit==='traje sombra'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#1a1a2e" stroke="#a855f7" stroke-width="2"/>`
+    : `<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".85"/><path d="M28 100q10-12 22-8M92 100q-10-12-22-8" fill="none" stroke="#fff8" stroke-width="3"/>`;
+  const head=PHOTO&&S.avatar.mode==='photo'?`<clipPath id="cp"><circle cx="60" cy="50" r="24"/></clipPath><image href="${PHOTO}" x="36" y="26" width="48" height="48" clip-path="url(#cp)" preserveAspectRatio="xMidYMid slice"/><circle cx="60" cy="50" r="24" fill="none" stroke="${c}" stroke-width="2"/>`:`<circle cx="60" cy="50" r="24" fill="${skin}"/>${hair}${eyes}`;
+  return `<svg width="${sz}" height="${sz*1.25}" viewBox="0 0 120 150" role="img" aria-label="Personagem"><defs><radialGradient id="ag"><stop offset="0" stop-color="${ac}" stop-opacity=".55"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient></defs><rect x="2" y="2" width="116" height="146" rx="14" fill="#0b0d12"/><circle class="au" cx="60" cy="80" r="62" fill="url(#ag)"/>${body}${tier>=1?`<path d="M22 102q12-14 26-10v14q-14-2-26 8zM98 102q-12-14-26-10v14q14-2 26 8z" fill="#2b2f38" stroke="${c}"/>`:''}${tier>=2?`<path d="M42 28l8-10 10 8 10-8 8 10" fill="none" stroke="${rk[1]}" stroke-width="3"/>`:''}${head}<rect x="2" y="2" width="116" height="146" rx="14" fill="none" stroke="${fc}" stroke-width="4"/>${S.calc.rank.i>=3?[[6,6],[114,6],[6,144],[114,144]].map(p=>`<path d="M${p[0]} ${p[1]-5}l5 5-5 5-5-5z" fill="${rk[1]}"/>`).join(''):''}</svg>`}
 
 // ---------- telas ----------
 function vAuth(){
   if(RESET)return `<div class="w"><h2>Nova senha</h2><input id="ap" type="password" placeholder="Nova senha (mín. 8)" autocomplete="new-password" aria-label="Nova senha"><div class="add"><button class="pr" data-a="reset">Salvar senha</button></div></div>`;
   const t={login:'Entrar',register:'Criar conta',forgot:'Recuperar senha'}[MODE];
-  return `<div class="w"><h2>O Sistema</h2><div class="dm">${t}</div><div class="add" style="display:block"><input id="ae" type="email" placeholder="E-mail" autocomplete="email" aria-label="E-mail">${MODE!=='forgot'?`<input id="ap" type="password" placeholder="Senha (mín. 8)" autocomplete="${MODE==='login'?'current-password':'new-password'}" aria-label="Senha" style="margin-top:8px">`:''}</div>
-  <div class="add"><button class="pr" data-a="${MODE}">${t}</button>${META.google&&MODE!=='forgot'?`<button data-a="google">Continuar com Google</button>`:''}</div>
+  const gTxt=MODE==='register'?'Criar conta com Google':'Entrar com Google';
+  return `<div class="hero"><h1>O SISTEMA</h1><p>Você foi escolhido. Desperte, evolua e conquiste seu lugar.</p></div>
+  <div class="w"><h2>${t}</h2>
+  <button class="google" data-a="google">${gTxt}</button>
+  <div class="dm" style="text-align:center;margin:8px 0">ou use e-mail e senha</div>
+  <div class="add" style="display:block"><input id="ae" type="email" placeholder="E-mail" autocomplete="email" aria-label="E-mail">${MODE!=='forgot'?`<input id="ap" type="password" placeholder="Senha (mín. 8)" autocomplete="${MODE==='login'?'current-password':'new-password'}" aria-label="Senha" style="margin-top:8px">`:''}</div>
+  <div class="add"><button class="pr" data-a="${MODE}">${t}</button></div>
   <div class="add dm">${MODE!=='login'?`<a href="#" data-a="m_login">Já tenho conta</a>`:''}${MODE!=='register'?`<a href="#" data-a="m_register">Criar conta</a>`:''}${MODE==='login'?`<a href="#" data-a="m_forgot">Esqueci a senha</a>`:''}</div></div>`}
+function raceCard(id){
+  const r=META.races[id],strong=META.races[r.strongAgainst],weak=META.races[r.weakAgainst];
+  const allowed=r.allowed.map(c=>META.classes[c].n),blocked=Object.keys(META.classes).filter(c=>!r.allowed.includes(c)).map(c=>META.classes[c].n);
+  return `<button class="cls race" data-a="cr" data-k="${id}" aria-pressed="${CRE.race===id}" style="--k:${r.color}"><b style="color:${r.color}">${r.n}</b><div class="dm">${r.d}</div>
+  <div class="dm"><b class="ok">Prós:</b> ${r.pros.join(' · ')}</div><div class="dm"><b class="bd">Contras:</b> ${r.cons.join(' · ')}</div>
+  <div class="dm">Forte contra <b>${strong.n}</b> · fraco contra <b>${weak.n}</b></div>
+  <div class="dm">Classes no nível 5: <b>${allowed.join(', ')}</b>${blocked.length?` · <span class="blk">bloqueado: ${blocked.join(', ')}</span>`:''}</div></button>`}
+function previewState(){
+  const r=META.races[CRE.race]||META.races.humano;
+  return {name:CRE.name||'Seu personagem',level:1,avatar:{mode:CRE.mode,skin:CRE.skin,hair:CRE.hair,style:CRE.style,eyes:CRE.eyes,outfit:CRE.outfit,consent:CRE.consent},equip:{frame:'',aura:''},calc:{color:r.color,rank:{i:0}}};
+}
 function vCreate(){
-  const C=META.classes,k=CRE.cls;
-  return `<div class="w"><h2>O Despertar</h2><div class="dm">Você foi escolhido. Defina quem você é no Sistema.</div><input id="cn" type="text" maxlength="24" placeholder="Nome do personagem" value="${esc(CRE.name)}" aria-label="Nome" style="margin-top:10px"></div>
+  const R=META.races,r=R[CRE.race]||R.humano;
+  const allowed=r.allowed.map(c=>META.classes[c].n).join(', ');
+  return `<div class="w"><h2>O Despertar</h2><div class="dm">Você foi escolhido. Primeiro escolha sua raça — a classe só vem no nível 5.</div><input id="cn" type="text" maxlength="24" placeholder="Nome do personagem" value="${esc(CRE.name)}" aria-label="Nome" style="margin-top:10px"></div>
+  <div class="w"><h3>Raça</h3><div class="cc">${META.raceOrder.map(raceCard).join('')}</div><div class="dm" style="margin-top:8px">Cada raça é forte contra uma e fraca contra outra. A raça não muda depois.</div></div>
+  <div class="w"><h3>Prévia do personagem</h3><div class="hd"><div class="av">${avatar(previewState(),120)}</div><div style="flex:1"><b>${esc(CRE.name||'Seu personagem')}</b><div class="dm" style="color:${r.color}">${r.n} · nível 1</div><div class="dm">${r.d}</div><div class="dm">Classe: <b>bloqueada até o nível 5</b><br>No nível 5 você poderá ser: ${allowed}</div></div></div></div>
   <div class="w"><h3>Aparência</h3><div class="add" style="margin:0"><button data-a="cm" data-v="manual" aria-pressed="${CRE.mode==='manual'}">Criar manualmente</button><button data-a="cm" data-v="photo" aria-pressed="${CRE.mode==='photo'}">Usar uma foto</button></div>
-  ${CRE.mode==='manual'?`<div class="dm" style="margin-top:8px">Pele</div><div class="sw">${SK.map((c,i)=>`<button data-a="cs" data-i="${i}" aria-pressed="${CRE.skin===i}" style="background:${c}" aria-label="Pele ${i+1}"></button>`).join('')}</div><div class="dm">Cabelo</div><div class="sw">${HR.map((c,i)=>`<button data-a="ch" data-i="${i}" aria-pressed="${CRE.hair===i}" style="background:${c}" aria-label="Cabelo ${i+1}"></button>`).join('')}</div>`
-  :`<div class="dm" style="margin:8px 0">Sua foto é usada só como rosto do personagem, fica guardada na sua conta e você pode apagá-la quando quiser. Não é enviada a nenhum serviço de IA.</div><label><input type="checkbox" id="cc" ${CRE.consent?'checked':''}> Autorizo o uso e o armazenamento da minha foto para criar meu personagem.</label><div class="add"><input type="file" id="cf" accept="image/*" capture="user" aria-label="Foto"></div>${CRE.file?'<div class="ok">Foto selecionada.</div>':''}`}</div>
-  <div class="w"><h3>Classe</h3><div class="cc">${Object.entries(C).map(([id,c])=>`<button class="cls" data-a="cc" data-k="${id}" aria-pressed="${k===id}" style="--k:${c.color}"><b>${c.n}</b><div class="dm">${c.d}</div></button>`).join('')}</div><div class="dm" style="margin-top:8px">A classe inicial é permanente. Depois você evolui dentro dela.</div></div>
+  ${CRE.mode==='manual'?`<div class="dm" style="margin-top:8px">Pele</div><div class="sw">${SK.map((c,i)=>`<button data-a="cs" data-i="${i}" aria-pressed="${CRE.skin===i}" style="background:${c}" aria-label="Pele ${i+1}"></button>`).join('')}</div>
+  <div class="dm">Cor do cabelo</div><div class="sw">${HR.map((c,i)=>`<button data-a="ch" data-i="${i}" aria-pressed="${CRE.hair===i}" style="background:${c}" aria-label="Cor do cabelo ${i+1}"></button>`).join('')}</div>
+  <div class="dm">Estilo de cabelo</div><div class="add" style="margin:0">${['Curto','Longo','Espetado','Preso'].map((n,i)=>`<button data-a="cst" data-i="${i}" aria-pressed="${CRE.style===i}">${n}</button>`).join('')}</div>
+  <div class="dm" style="margin-top:8px">Cor dos olhos</div><div class="sw">${['#3b2f2f','#2f6b3a','#2f5a8a','#7a5a2b','#6b3a8a','#8a8a8a'].map((c,i)=>`<button data-a="ce" data-i="${i}" aria-pressed="${CRE.eyes===i}" style="background:${c}" aria-label="Olhos ${i+1}"></button>`).join('')}</div>
+  <div class="dm" style="margin-top:8px">Vestimenta</div><div class="add" style="margin:0">${['Armadura','Manto','Túnica','Traje sombra'].map((n,i)=>`<button data-a="co" data-v="${['armadura','manto','tunica','traje sombra'][i]}" aria-pressed="${CRE.outfit===['armadura','manto','tunica','traje sombra'][i]}">${n}</button>`).join('')}</div>`
+  :`<div class="dm" style="margin:8px 0">Sua foto é usada só como rosto do personagem, fica guardada na sua conta e você pode apagá-la quando quiser. Não é enviada a nenhum serviço de IA. A vestimenta escolhida aparece no corpo, abaixo do rosto.</div>
+  <div class="dm">Vestimenta</div><div class="add" style="margin:0">${['Armadura','Manto','Túnica','Traje sombra'].map((n,i)=>`<button data-a="co" data-v="${['armadura','manto','tunica','traje sombra'][i]}" aria-pressed="${CRE.outfit===['armadura','manto','tunica','traje sombra'][i]}">${n}</button>`).join('')}</div>
+  <label><input type="checkbox" id="cc" ${CRE.consent?'checked':''}> Autorizo o uso e o armazenamento da minha foto para criar meu personagem.</label>
+  <div class="add"><input type="file" id="cf" accept="image/jpeg,image/png,image/webp" capture="user" aria-label="Foto"></div>
+  ${PHOTO_ERR?`<div class="bd">${esc(PHOTO_ERR)}</div><div class="add"><button data-a="cskip">Pular a foto e criar manualmente</button></div>`:''}${CRE.file?'<div class="ok">Foto selecionada.</div>':''}`}</div>
   <button class="pr" data-a="awake" style="width:100%">Despertar</button>`}
 function head(){const S=ST,c=S.calc;return `<div class="w"><div class="hd">${badge(c.rank.i,48)}<div style="flex:1"><b>${esc(S.name)}</b><div class="dm">${S.title?esc(S.titleList.find(t=>t.id===S.title).n)+' · ':''}${c.path.map(p=>p.n).join(' › ')}</div></div><div style="text-align:right"><div>Nv <b>${S.level}</b></div><div class="gd">${S.gold} ouro</div></div></div>
   <div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>Brasília <b id="clk">--:--:--</b> · encerra em <b id="rem" class="gd">--:--:--</b></span></div></div>
-  <div class="tabs" role="tablist">${[['pf','Perfil'],['mi','Missões'],['du','Dungeon'],['so','Sombras'],['lo','Loja'],['ct','Conta']].map(([k,n])=>`<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}">${n}</button>`).join('')}</div>`}
+  <div class="tabs" role="tablist">${[['pf','Perfil'],['hb','Habilidades'],['ar','Arena'],['rk','Ranking'],['mi','Missões'],['du','Dungeon'],['gu','Guilda'],['so','Sombras'],['lo','Loja'],['ct','Conta'],...(ST.isAdmin?[['adm','ADM']]:[])].map(([k,n])=>`<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}">${n}</button>`).join('')}</div>`}
 
-function vProf(){const S=ST,c=S.calc,nx=c.rank.next;
+function vProf(){const S=ST,c=S.calc,nx=c.rank.next,race=ST.race||null;
+  const classBanner=!S.cls[0]?(c.canChooseClass?`<div class="w"><h3>Sua classe está liberada!</h3><div class="dm">Você chegou ao nível 5. Escolha sua classe — só as permitidas para a raça ${race?race.n:''}:</div><div class="cc">${(race?race.allowed:[]).map(k=>`<button data-a="chooseClass" data-k="${k}"><b>${META.classes[k].n}</b><div class="dm">${META.classes[k].d}</div></button>`).join('')}</div></div>`
+  :`<div class="w"><h3>Classe</h3><div class="dm">Sua classe será liberada no nível 5. Faltam <b>${5-S.level}</b> nível(is). Quando liberar, você poderá escolher entre: <b>${race?race.allowed.map(k=>META.classes[k].n).join(', '):''}</b></div></div>`):'';
   return `<div class="w"><div class="hd"><div class="av">${avatar(S,120)}</div><div style="flex:1"><div class="r" style="justify-content:flex-start;gap:8px">${badge(c.rank.i,44)}<div><b>Rank ${c.rank.k} · ${c.rank.n}</b><div class="dm">${nx?`Próximo: ${nx.k} (${nx.n}) no nível ${nx.lv}${nx.cl?` e ${nx.cl} dungeons`:''}`:'Rank máximo'}</div></div></div>
-  <div class="dm" style="margin-top:8px">Sequência: <b>${S.streak}</b> dia(s) · melhor: ${S.best}<br>Dungeons: ${S.clears} · Missões: ${S.ctr.quests}</div></div></div></div>
+  <div class="dm" style="margin-top:8px">${race?`Raça: <b style="color:${race.color}">${race.n}</b> · forte contra ${race.strongName}, fraco contra ${race.weakName}<br>`:''}Sequência: <b>${S.streak}</b> dia(s) · melhor: ${S.best}<br>Dungeons: ${S.clears} · Missões: ${S.ctr.quests}<br>Equipamento: <b>${S.equip.gear&&META.gear[S.equip.gear]?META.gear[S.equip.gear].n:'nenhum'}</b></div></div></div></div>
+  ${classBanner}
+  <div class="w"><h3>Sequência</h3><div class="dm">Proteção de sequência: ${S.streakShield?'<b class="ok">ativa</b> — se falhar 1 dia, sua sequência não zera.':'inativa.'} 1 proteção gratuita por mês, ou 200 ouro.</div><div class="add"><button data-a="streakFree">Usar proteção gratuita</button><button data-a="streakPaid">Proteger por 200 ouro</button></div></div>
   <div class="w"><h3>Atributos <small>(${S.points} pontos)</small></h3>${ATTR.map(([k,n,d])=>`<div class="it"><span>${n} <b>${S.stats[k]}</b><div class="dm">${d}</div></span><button data-a="alloc" data-k="${k}" ${S.points?'':'disabled'} aria-label="Aumentar ${n}">+</button></div>`).join('')}</div>
+  <div class="w"><h3>Habilidades <small>(${S.skills.sp} SP · ${S.skills.energy}/${S.skills.energyMax} energia)</small></h3><div class="dm">Bônus ativos: +${S.calc.skillBonus.dmg}% dano na dungeon, +${S.calc.skillBonus.xp}% XP, +${S.calc.skillBonus.gold}% ouro, −${S.calc.skillBonus.pen} XP de penalidade.</div><div class="add"><button class="pr" data-a="tab" data-k="hb">Ver árvore de habilidades</button></div></div>
   <div class="w"><h3>Classe</h3>${c.path.map((p,i)=>`<div class="it"><span><b>${p.n}</b><div class="dm">${i?'Evolução '+i:'Classe inicial'}: ${p.d}</div></span></div>`).join('')}
   ${c.evo.length?`<div style="margin-top:8px">Evolução disponível:</div><div class="cc">${c.evo.map(e=>`<button data-a="evolve" data-k="${e.k}"><b>${e.n}</b><div class="dm">${e.d}</div></button>`).join('')}</div>`:c.evoLv?`<div class="dm" style="margin-top:8px">Próxima evolução no nível ${c.evoLv}, apenas dentro da sua classe.</div>`:'<div class="dm" style="margin-top:8px">Evolução máxima.</div>'}
   ${c.path.length>1?`<div class="add"><button data-a="reclass">Reiniciar evoluções (${c.reclass} ouro)</button></div>`:''}</div>
@@ -112,7 +206,7 @@ function vProf(){const S=ST,c=S.calc,nx=c.rank.next;
 
 function qrow(q){const lab=q.custom?esc(q.name):`${q.name}: <b>${fmt(q.t)} ${q.unit}</b>`;
   return `<div class="q${q.done?' dn':''}"><div class="qr"><button class="chk" data-a="${q.v==='manual'?'finish':'op'}" data-id="${q.id}" ${q.done?'disabled':''} aria-label="${q.done?'Concluída':'Abrir validação'}: ${esc(q.name)}">${q.done?'✓':q.v==='manual'?'':'▸'}</button>
-  <div class="nm">${lab}<div class="dm">${CAT[q.cat]} <span class="chip">${VN[q.v]}</span>${q.done?` · +${q.earned} XP, +${q.gold} ouro${q.how==='declarada'?' (sem prova)':''}`:''}</div></div><b class="xp">+${q.prev}</b>${q.custom&&!q.done?`<button class="x" data-a="drop" data-id="${q.id}" aria-label="Remover">×</button>`:''}</div>${OPEN===q.id&&!q.done?panel(q):''}</div>`}
+  <div class="nm">${lab}<div class="dm">${CAT[q.cat]} <span class="chip">${VN[q.v]}</span> <span class="chip">${esc(q.dropHint||'')}</span>${q.done?` · +${q.earned} XP, +${q.gold} ouro${q.how==='declarada'?' (sem prova)':''}`:''}</div></div><b class="xp">+${q.prev}</b>${q.custom&&!q.done?`<button class="x" data-a="drop" data-id="${q.id}" aria-label="Remover">×</button>`:''}</div>${OPEN===q.id&&!q.done?panel(q):''}</div>`}
 function panel(q){const id=q.id,decl=`<div class="add"><button data-a="decl" data-id="${id}">Concluir sem prova (50% do XP)</button></div>`;
   if(q.v==='timer')return `<div class="pn" data-tm="${id}" data-el="${q.el}" data-run="${q.run?1:0}" data-rq="${q.rq}"><div>Cronômetro <b class="tmv">${hms(q.el)}</b> / ${hms(q.rq)}</div><div class="bar"><i class="tmb" style="width:${Math.min(100,q.el/q.rq*100)}%"></i></div><div class="add"><button data-a="tst" data-id="${id}">${q.run?'Pausar':'Iniciar'}</button><button class="pr tmd" data-a="finish" data-id="${id}" ${q.el>=q.rq?'':'disabled'}>Concluir</button></div><div class="dm">O servidor mede o tempo. Você pode pausar e continuar.</div>${decl}</div>`;
   if(q.v==='gps')return `<div class="pn"><div>Distância: <b>${fmt(q.km)}</b> / ${fmt(q.t)} km</div><div class="bar"><i style="width:${Math.min(100,q.km/q.t*100)}%"></i></div><div class="add"><button data-a="gps" data-id="${id}">${GW!==null?'Parar GPS':'Iniciar GPS'}</button><button class="pr" data-a="finish" data-id="${id}" ${q.km>=q.t?'':'disabled'}>Concluir</button></div><div class="dm">Mantenha a tela aberta. Velocidades acima de 25 km/h são ignoradas. Seu trajeto não é guardado, só a distância.</div>${decl}</div>`;
@@ -124,38 +218,140 @@ function panel(q){const id=q.id,decl=`<div class="add"><button data-a="decl" dat
   const lb=q.name==='Ler livro'?'Livro e trecho que você leu':'Assunto que você estudou';
   return `<div class="pn">${META.ai?`<div>${lb}:</div><input type="text" id="qt" maxlength="120" placeholder="${lb}"><div class="add"><button class="pr" data-a="qgen" data-id="${id}" ${left>0?'':'disabled'}>Gerar quiz</button></div><div class="dm">Tentativas hoje: ${left}</div>`:'<div class="dm">O quiz não está ativo neste servidor.</div>'}${decl}</div>`}
 const obj=(o,p)=>`<div class="it"><span>${o.name}<div class="dm">${Math.min(o.prog,o.need)} / ${o.need} · +${o.xp} XP, +${o.gold} ouro</div></span><button data-a="obj" data-p="${p}" data-id="${o.id}" ${!o.claimed&&o.prog>=o.need?'':'disabled'}>${o.claimed?'Resgatado':'Resgatar'}</button></div>`;
+function vSkills(){const S=ST,sk=S.skills,tot=sk.sp+sk.investedTotal;
+  if(!S.cls[0]) return `<div class="w"><h3>Habilidades</h3><div class="dm">Você ainda não tem classe. A classe é liberada no nível 5 — ${S.level>=5?'escolha sua classe no Perfil!':`faltam ${5-S.level} nível(is)`}. Depois disso, suas habilidades aparecem aqui.</div></div>`;
+  const card=s=>{const locked=!s.unlocked,max=s.level>=sk.maxLevel,cd=s.cdLeft>0;
+    const fx=d=>Object.entries(d||{}).map(([k,v])=>`${k==='dmg'?'+'+v+'% dano':k==='xp'?'+'+v+'% XP':k==='gold'?'+'+v+'% ouro':'−'+v+' penalidade'}`).join(' · ');
+    return `<div class="sk ${locked?'lk':''} ${s.level>=10?'mx':''} ${s.level>=5? 'lvlup':''}"><div class="r"><b>${esc(s.n)}</b><span class="chip">${s.cat}${s.level>=10?' · <span class="mst">DOMÍNIO</span>':s.level>=5?' · <span class="mst">'+esc(s.milestone)+'</span>':''}</span></div>
+    <div class="dm">${esc(s.d)}</div><div class="dm">Nível ${s.level}/10 · ${s.invested} SP investidos · custo ${s.cost} energia · recarga ${s.cd?Math.floor(s.cd/60)+' min': '—'} · potência +${s.pot}%${s.fx? ' · '+fx(s.fx):''}${s.level>=5&&s.fx5?' · nv5: '+fx(s.fx5):''}${s.level>=10&&s.fx10?' · nv10: '+fx(s.fx10):''}</div>
+    <div class="bar"><i style="width:${s.level*10}%"></i></div>
+    ${locked?`<div class="bd">Bloqueada — requer nível ${s.req}</div>`:''}
+    <div class="add"><button class="pr" data-a="skillUp" data-id="${s.id}" ${max||sk.sp<10?'disabled':''}>Evoluir (10 SP)</button>
+    <button data-a="skillRespec" data-id="${s.id}" ${s.invested<10||S.gold<500?'disabled':''}>Redistribuir 10 SP (500 ouro)</button>
+    ${s.cat==='ativa'?`<button data-a="skillUse" data-id="${s.id}" ${cd||sk.energy<s.cost?'disabled':''}>${cd?'Recarga '+s.cdLeft+'s':'Usar ('+s.cost+' energia)'}</button>`:''}</div></div>`};
+  return `<div class="w"><h3>Habilidades — ${esc(META.classes[S.cls[0]].n)}</h3>
+  <div class="r"><span>SP disponível: <b>${sk.sp}</b></span><span>Energia: <b>${sk.energy}/${sk.energyMax}</b></span></div>
+  <div class="bar"><i style="width:${tot?sk.investedTotal/tot*100:0}%"></i></div><div class="dm">${sk.investedTotal} SP investidos de ${tot} ganhos · concluir missões recarrega +10 de energia · bônus: +${S.calc.skillBonus.dmg}% dano, +${S.calc.skillBonus.xp}% XP, +${S.calc.skillBonus.gold}% ouro, −${S.calc.skillBonus.pen} penalidade</div></div>
+  <div class="w"><h3>Árvore de habilidades</h3>${sk.list.map(card).join('')}</div>`}
+async function loadRank(){if(RANK_LD)return;RANK_LD=true;try{RANK=await api('/api/ranking')}catch(e){RANK={items:[],total:0,myPos:null}}render()}
+function vRank(){if(!RANK)return `<div class="w dm">Carregando ranking...</div>`;
+  return `<div class="w"><h3>Ranking online</h3><div class="dm">${RANK.total} jogador(es) · sua posição: <b>${RANK.myPos||'—'}</b></div>
+  ${RANK.items.length?RANK.items.map(r=>`<div class="it"><span><b>#${r.pos}</b> ${esc(r.name)} ${r.bot?'<span class="chip">BOT</span>':''} <span class="chip">${esc(r.clsName)}</span><div class="dm">Rank ${r.rank} (${esc(r.rankName)}) · sequência ${r.streak} dia(s) · ${r.clears} chefes</div></span><span><b>Nv ${r.level}</b><div class="dm">${r.xp} XP</div></span></div>`).join(''):'<div class="dm">Nenhum jogador ainda.</div>'}</div>`}
+let BATTLE=null,GUILD=null,BOSS=null,TRADES=null,ADM=null;
+async function loadArena(){if(ARENA_LD)return;ARENA_LD=true;try{ARENA=await api('/api/arena/opponents');ARK=await api('/api/arena/ranking');BATTLE=(await api('/api/arena/battle')).battle}catch(e){ARENA={opponents:[],battlesLeft:0,energy:0,points:0};ARK={items:[],myPos:null};BATTLE=null}render()}
+function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestStreak:0,botWins:0};
+  const lb=ARENA,last=A.lastBattle,B=A.battle;
+  if(B&&B.status==='active'){
+    const bv=BATTLE&&BATTLE.id===B.id?BATTLE:null;
+    const meA=bv?bv.vs!==B.bUid&&B.aUid===(ST._uid||''):B.aUid===(ST._uid||''), myHp=meA?B.aHp:B.bHp, myMax=meA?B.aMaxHp:B.bMaxHp, foeHp=meA?B.bHp:B.aHp, foeMax=meA?B.bMaxHp:B.aMaxHp;
+    const myTurn=bv?bv.myTurn:B.turnUid===(ST._uid||'');
+    const myName=meA?B.aName:B.bName, foeName=meA?B.bName:B.aName, foeRace=meA?B.bRace:B.aRace;
+    const skills=S.skills.list.filter(x=>x.cat==='ativa');
+    return `<div class="w"><h3>Batalha na arena — turno ${B.round}</h3>
+    <div class="r"><span><b>${esc(myName)}</b> (${esc(ST.race?ST.race.n:'' )})</span><span>HP <b>${myHp}/${myMax}</b></span></div><div class="bar hp"><i style="width:${myHp/myMax*100}%"></i></div>
+    <div class="r"><span><b>${esc(foeName)}</b> ${B.bot?'<span class="chip">BOT</span>':''} · ${esc((META.races[foeRace]||{}).n||'')}</span><span>HP <b>${foeHp}/${foeMax}</b></span></div><div class="bar hp"><i style="width:${foeHp/foeMax*100}%"></i></div>
+    <div class="dm">${myTurn?'É o seu turno! Escolha 1 ataque.':'Aguardando o turno do adversário. A batalha expira em 24h sem jogar.'}</div>
+    <div class="dm" style="margin-top:8px">${B.log.map(esc).join('<br>')}</div></div>
+    <div class="w"><h3>Seu ataque</h3><div class="add"><button class="pr" data-a="arenaTurn" data-skill="basic" ${myTurn?'':'disabled'}>Ataque básico</button>
+    ${skills.map(x=>`<button data-a="arenaTurn" data-skill="${x.id}" ${myTurn&&!x.cdLeft&&S.skills.energy>=x.cost?'':'disabled'}>${esc(x.n)} (nv ${x.level}) · ${x.cost} energia${x.cdLeft?' · recarga '+x.cdLeft+'s':''}</button>`).join('')}</div>
+    <div class="dm">Cada turno você usa 1 ataque. Habilidades gastam energia e têm recarga.</div></div>`;
+  }
+  return `<div class="w"><h3>Arena PvP</h3><div class="r"><span>Pontos: <b>${A.points}</b></span><span>Vitórias <b>${A.wins}</b> · Derrotas <b>${A.losses}</b></span></div>
+  <div class="dm">Sequência: <b>${A.streak}</b> · melhor: ${A.bestStreak} · bots derrotados: ${A.botWins} · batalhas hoje: <b>${lb?lb.battlesLeft:'—'}</b>/5 · energia: <b>${S.skills.energy}</b>/100 (cada batalha custa 20)</div>
+  <div class="dm">Agora a luta é por turnos: você escolhe 1 ataque por turno. Vencedor: +100 ouro, +50 pontos · perdedor: −50 ouro, −25 pontos. Quem não jogar o turno em 24h perde por W.O. (metade). Recompensa semanal: top 3 ganham ${S.calc.arenaWeeklyGold.join(', ')} ouro e o título Top 3 da Arena.</div>
+  ${last?`<div class="dm" style="margin-top:8px"><b>Última batalha:</b> ${last.win?'Vitória':'Derrota'} contra ${esc(last.name)}${last.bot?' (BOT)':''}<br>${last.log.map(esc).join('<br>')}</div>`:''}</div>
+  <div class="w"><h3>Adversários</h3>${!lb?'<div class="dm">Carregando adversários...</div>':lb.opponents.length?lb.opponents.map(o=>{const dis=lb.battlesLeft<=0||o.cdLeft>0||S.skills.energy<20||(o.defendedToday>=3&&!o.bot)||o.inBattle;
+    return `<div class="it"><span><b>${esc(o.name)}</b> ${o.bot?'<span class="chip">BOT</span>':''} <span class="chip">${esc(o.clsName)}</span> <span class="chip" style="color:${(META.races[o.race]||{}).color||''}">${esc(o.raceName||'')}</span><div class="dm">Nv ${o.level} · Rank ${o.rank} · ${o.points} pts de arena · ${o.wins} vitórias${o.cdLeft>0?` · aguarde ${Math.ceil(o.cdLeft/60)} min`:''}${!o.bot&&o.defendedToday>=3?' · já foi desafiado 3x hoje':''}${o.inBattle?' · em batalha':''}</div></span><button class="pr" data-a="arenaStart" data-vs="${esc(o.uid)}" ${dis?'disabled':''}>Desafiar</button></div>`}).join(''):'<div class="dm">Nenhum adversário ainda. Os bots aparecem aqui.</div>'}</div>
+  <div class="w"><h3>Ranking da arena</h3><div class="dm">Sua posição: <b>${ARK&&ARK.myPos?ARK.myPos:'—'}</b></div>${ARK&&ARK.items.length?ARK.items.map(r=>`<div class="it"><span><b>#${r.pos}</b> ${esc(r.name)} ${r.bot?'<span class="chip">BOT</span>':''} <span class="chip">${esc(r.clsName)}</span><div class="dm">Nv ${r.level} · ${r.wins} vitórias · sequência ${r.streak}</div></span><span><b>${r.points} pts</b></span></div>`).join(''):'<div class="dm">Ninguém pontuou ainda.</div>'}</div>
+  <div class="w"><h3>Histórico da arena</h3>${(A.history||[]).length?A.history.map(h=>`<div class="it"><span>${h.win?'Vitória':'Derrota'} contra ${esc(h.name)}${h.bot?' (BOT)':''}${h.offline?' · offline':''}${h.wo?' · W.O.':''}<div class="dm">${new Date(h.ts).toLocaleString('pt-BR')}</div></span><span class="${h.gold<0?'bd':'ok'}">${h.gold>=0?'+':''}${h.gold} ouro · ${h.points>=0?'+':''}${h.points} pts</span></div>`).join(''):'<div class="dm">Nenhuma batalha ainda.</div>'}</div>`}
+async function loadGuild(){try{GUILD=await api('/api/guilds')}catch(e){GUILD={items:[]}}render()}
+async function loadBoss(){try{BOSS=await api('/api/boss')}catch(e){BOSS=null}render()}
+async function loadTrades(){try{TRADES=await api('/api/trades')}catch(e){TRADES={items:[]}}render()}
+async function loadAdm(){try{ADM=await api('/api/admin/players')}catch(e){ADM={items:[]}}render()}
+function vGuild(){const S=ST;
+  if(!GUILD) return `<div class="w dm">Carregando guildas...</div>`;
+  const mine=GUILD.items.find(g=>g.id===S.guildId);
+  return `<div class="w"><h3>Guilda</h3>${mine?`<div class="dm"><b>${esc(mine.name)}</b> · ${mine.count}/${mine.maxMembers} membros · missão semanal: ${mine.weeklyQuests}/${mine.weeklyNeed} missões ${mine.weeklyRewarded?'(recompensa já entregue)':''}<br>Membros: ${mine.members.map(m=>esc(m.name)+' (Nv '+m.level+')').join(', ')}</div><div class="add"><button data-a="guildLeave">Sair da guilda</button></div>`
+  :`<div class="dm">Criar uma guilda custa 500 ouro. Limite: 20 membros. Missão semanal da guilda: todos os membros juntos concluem missões e, ao bater a meta, todos ganham 100 ouro e 100 XP.</div><div class="add"><input id="gn" type="text" maxlength="24" placeholder="Nome da guilda" aria-label="Nome da guilda"><button class="pr" data-a="guildCreate">Criar (500 ouro)</button></div>`}</div>
+  <div class="w"><h3>Ranking de guildas</h3>${GUILD.items.length?GUILD.items.map((g,i)=>`<div class="it"><span><b>#${i+1}</b> ${esc(g.name)} <span class="chip">Líder: ${esc(g.leaderName)}</span><div class="dm">${g.count} membros · ${g.score} missões esta semana · missão semanal ${g.weeklyQuests}/${g.weeklyNeed}</div></span>${!mine?`<button data-a="guildJoin" data-id="${g.id}">Entrar</button>`:''}</div>`).join(''):'<div class="dm">Nenhuma guilda ainda. Crie a primeira!</div>'}</div>`}
+function vAdmin(){if(!ST.isAdmin) return `<div class="w bd">Acesso negado.</div>`;
+  return `<div class="w"><h3>Painel ADM</h3><div class="dm">Só o dono do app vê este painel. Toda ação é registrada no ledger como "admin".</div>
+  ${!ADM?'<div class="dm">Carregando jogadores...</div>':ADM.items.map(pl=>`<div class="it"><span><b>${esc(pl.name)}</b> <span class="chip">${esc(pl.clsName||pl.cls)}</span> ${esc(pl.race)}<div class="dm">Nv ${pl.level} · ${pl.gold} ouro · ${pl.xp} XP</div></span><span><button data-a="admGrant" data-uid="${pl.uid}">Dar ouro/XP</button> <button data-a="admReset" data-uid="${pl.uid}">Resetar arena</button> <button data-a="admLedger" data-uid="${pl.uid}">Ver logs</button></span></div>`).join('')}
+  </div><div class="w"><h3>Dar ouro / XP / item / nível</h3><div class="dm">Use os botões acima para dar 500 ouro e 500 XP ao jogador. Para outros valores, use o ledger do jogador.</div></div>`}
 function vMis(){const S=ST,c=S.calc,d=S.quests.filter(q=>q.done).length;
   return `<div class="w"><h3>Missões de hoje</h3><div class="dm">${d}/${S.quests.length} concluídas · penalidade −${c.pen} XP · metas só mudam à meia-noite${S.boost?' · <b class="gd">XP em dobro ativo</b>':''}</div>${S.quests.map(qrow).join('')}
-  <div class="add"><input id="qn" type="text" maxlength="60" placeholder="Nova missão" aria-label="Nome"><input id="qx" type="number" min="10" max="60" value="20" style="max-width:76px" aria-label="XP"><select id="qc" aria-label="Categoria">${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><select id="qv" aria-label="Validação"><option value="manual">Sem prova (50%)</option><option value="foto">Foto</option></select><button data-a="add">Adicionar</button></div>
+  <div class="add"><input id="qn" type="text" maxlength="60" placeholder="Nova missão (ex.: jogar bola, limpar a casa)" aria-label="Nome"><button class="pr" data-a="aiadd">Adicionar com IA</button></div>
+  ${AIADD?`<div class="w" style="margin-top:8px"><h3>Sugestão da IA ${AIADD.source==='ia'?'':'· (sem IA, por palavras-chave)'}</h3><div class="dm">"${esc(AIADD.name)}" — ${CAT[AIADD.cat]} · <b>${AIADD.xp} XP</b> · ${VN[AIADD.v]}<br>${esc(AIADD.motivo)}</div><div class="add"><label>XP <input id="aix" type="number" min="5" max="60" value="${AIADD.xp}" style="max-width:76px" aria-label="XP"></label><button class="pr" data-a="aiacc">Confirmar</button><button data-a="aicancel">Cancelar</button></div></div>`:''}
+  <details><summary class="dm">Adicionar manualmente</summary><div class="add"><input id="qn2" type="text" maxlength="60" placeholder="Nova missão" aria-label="Nome"><input id="qx" type="number" min="10" max="60" value="20" style="max-width:76px" aria-label="XP"><select id="qc" aria-label="Categoria">${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><select id="qv" aria-label="Validação"><option value="manual">Sem prova (50%)</option><option value="foto">Foto</option></select><button data-a="add">Adicionar</button></div></details>
   ${META.ai?`<div class="add"><button data-a="sug">Sugestões da IA</button></div>`:''}${SUG.length?`<div class="dm" style="margin-top:8px">Sugestões (ignorar não gera penalidade):</div>${SUG.map((s,i)=>`<div class="it"><span>${esc(s.name)}<div class="dm">${CAT[s.cat]} · ${VN[s.v]} · ${s.xp} XP</div></span><button data-a="acc" data-i="${i}">Aceitar</button></div>`).join('')}`:''}</div>
+  <div class="w"><h3>Passe de temporada (gratuito)</h3><div class="dm">Missões nesta semana: <b>${S.calc.season.quests}</b> · tempo até a próxima temporada: ${c.wkLeft} dia(s)</div>${S.calc.season.tiers.map((t,i)=>{const done=S.calc.season.quests>=t.quests,claimed=S.calc.season.claimed.includes(i);return `<div class="it"><span>${t.quests} missões — ${t.label}<div class="dm">${done?(claimed?'Resgatado':'Disponível!'):'Faltam '+(t.quests-S.calc.season.quests)+' missões'}</div></span><button class="pr" data-a="seasonClaim" data-tier="${i}" ${done&&!claimed?'':'disabled'}>${claimed?'Resgatado':'Resgatar'}</button></div>`}).join('')}</div>
   <div class="w"><h3>Semanais</h3>${c.wo.map(o=>obj(o,'wk')).join('')}</div><div class="w"><h3>Mensais</h3>${c.mo.map(o=>obj(o,'mo')).join('')}</div>`}
 function vDun(){const S=ST,c=S.calc,g=S.dg,ok=g.dmg>=g.hp;
-  return `<div class="w"><h3>Dungeon semanal</h3><div class="r"><div><b style="font-size:20px">${c.boss}</b><div class="dm">Rank ${c.rank.k} · reinicia em ${c.wkLeft} dia(s)</div></div></div><div class="bar hp"><i style="width:${(g.hp-g.dmg)/g.hp*100}%"></i></div><div class="r dm"><span>HP ${g.hp-g.dmg} / ${g.hp}</span><span>Cada missão concluída causa dano</span></div>
+  const boss=BOSS?`<div class="w"><h3>Chefe semanal em grupo</h3><div class="dm">HP <b>${BOSS.hp}</b> / ${BOSS.maxHp} · seu dano: <b>${BOSS.myDamage}</b> · próximo chefe em ${hms(BOSS.nextBossIn/1000)}</div><div class="bar hp"><i style="width:${BOSS.maxHp?(BOSS.hp/BOSS.maxHp*100):0}%"></i></div><div class="add"><button class="pr" data-a="bossHit" ${BOSS.attackedToday||BOSS.defeated?'disabled':''}>${BOSS.defeated?'Chefe derrotado!':'Atacar (1x por dia)'}</button></div><div class="dm">Seu ataque causa cerca de ${BOSS.myHitDamage} de dano. Ao derrotar, a recompensa (${BOSS.rewardGold} ouro e ${BOSS.rewardXp} XP) é dividida pelo dano de cada um, com piso de 100 para quem participou.</div><div class="dm">Ranking de dano: ${BOSS.ranking.map(r=>esc(r.name)+' '+r.dmg).join(' · ')||'ninguém atacou ainda.'}</div></div>`:'<div class="w dm">Carregando chefe semanal...</div>';
+  const floors=`<div class="w"><h3>Dungeon com andares</h3><div class="dm">Você está no andar <b>${S.dungeon?S.dungeon.floor:1}</b> de 10. 1 tentativa por dia por andar — vença para avançar.</div>${c.floors.map(f=>`<div class="it"><span>Andar ${f.floor} ${f.done?'· concluído':f.current?'· atual':''}<div class="dm">+${f.xp} XP, +${f.gold} ouro${f.rar?' · pode dropar equipamento '+['Comum','Incomum','Raro','Épico'][f.rar]:''}</div></span><button class="pr" data-a="floorFight" data-f="${f.floor}" ${f.current&&!f.triedToday?'':'disabled'}>${f.triedToday?'Já tentou hoje':'Lutar'}</button></div>`).join('')}</div>`;
+  return boss+floors+`<div class="w"><h3>Dungeon semanal</h3><div class="r"><div><b style="font-size:20px">${c.boss}</b><div class="dm">Rank ${c.rank.k} · reinicia em ${c.wkLeft} dia(s)</div></div></div><div class="bar hp"><i style="width:${(g.hp-g.dmg)/g.hp*100}%"></i></div><div class="r dm"><span>HP ${g.hp-g.dmg} / ${g.hp}</span><span>Cada missão concluída causa dano</span></div>
   <div class="add"><button class="pr" data-a="claim" ${ok&&!g.claimed?'':'disabled'}>${g.claimed?'Chefe derrotado':ok?'Resgatar recompensa':'Chefe ainda vivo'}</button></div><div class="dm" style="margin-top:8px">Recompensa: ouro, XP e 1 tentativa de extração de sombra. Derrotar chefes é requisito para subir de rank.</div></div>`}
 function vSh(){const S=ST,n=META.sh.length;
   return `<div class="w"><h3>Exército das sombras</h3><div class="r"><span>Extrações: <b>${S.extract}</b></span><span class="dm">${S.shadows.length}/${n} · bônus de coleção +${Math.floor(S.shadows.length/3)*2}% XP</span></div><div class="add"><button class="pr" data-a="extract" ${S.extract&&S.shadows.length<n?'':'disabled'}>Extrair sombra (70%)</button></div></div>
   <div class="w"><h3>Coleção</h3>${META.sh.map((h,i)=>{const s=S.shadows.find(x=>x.i===i);return `<div class="it" style="${s?'':'opacity:.45'}"><span><b style="color:${RC[h.r]}">${s?h.n:'???'}</b> <span class="chip" style="color:${RC[h.r]}">${META.rar[h.r]}</span><div class="dm">${s?`${h.d} · nível ${s.l}/5 · +${(h.val*(1+.25*(s.l-1))).toFixed(1).replace('.',',')}${h.kind==='pen'?' XP a menos na penalidade':h.kind==='xp'?'% XP':'% ouro'}`:'Não extraída'}</div></span>${s&&s.l<5?`<button data-a="shup" data-i="${i}">${100*s.l} ouro</button>`:''}</div>`}).join('')}</div>`}
 function vShop(){const S=ST,g={cons:'Consumíveis',frame:'Molduras (só visual)',aura:'Auras (só visual)'};
+  const shop=S.calc.shop, rarName=['Comum','Incomum','Raro','Épico','Lendário'];
+  const gearSec=`<div class="w"><h3>Loja da Sorte — reroll a cada 12h</h3><div class="dm">Próximo reroll automático em <b>${hms(shop.nextRerollIn/1000)}</b> · rerolls manuais: ${shop.rerolls}/${shop.maxRerolls} (50 ouro cada)</div>
+  ${shop.items.map(o=>{const leg=o.legendary, dis=leg&&!o.available;
+    return `<div class="it eq" style="${leg?'border-left:4px solid #ffd36b':''}"><span><b style="color:${RC[o.rar]}">${o.n}</b> <span class="chip" style="color:${RC[o.rar]}">${rarName[o.rar]}</span>${leg?' <span class="chip" style="color:#ffd36b">LENDÁRIO · chance de 0,5%</span>':''}<div class="dm">${o.d} · +${o.b.dmg||0}% dano${o.b.xp?` · +${o.b.xp}% XP`:''}${o.b.gold?` · +${o.b.gold}% ouro`:''}${o.b.pen?` · −${o.b.pen} penalidade`:''}${leg&&!o.available?' · <b class="bd">Indisponível — chance de 0,5%, tente no próximo reroll</b>':''}</div></span><button data-a="shopBuy" data-id="${o.id}" ${S.gold>=o.price&&!dis?'':'disabled'}>${o.price} ouro</button></div>`}).join('')}
+  <div class="add"><button data-a="shopReroll" ${S.gold>=50&&shop.rerolls<shop.maxRerolls?'':'disabled'}>Sortear de novo (50 ouro)</button></div></div>
+  <div class="w"><h3>Seus equipamentos</h3><div class="dm">Equipamentos caem de missões: missão nv 1-4 dá Comum, 5-9 Incomum, 10-19 Raro, 20+ Épico/Lendário. Equipe quando quiser.</div>${S.calc.gearList.length?S.calc.gearList.map(o=>`<div class="it"><span><b style="color:${RC[o.rar]}">${o.n}</b> <span class="chip" style="color:${RC[o.rar]}">${rarName[o.rar]}</span><div class="dm">${o.d}</div></span><button data-a="equip" data-s="gear" data-id="${S.equip.gear===o.id?'':o.id}">${S.equip.gear===o.id?'Em uso':'Equipar'}</button></div>`).join(''):'<div class="dm">Você ainda não tem equipamentos. Conclua missões para dropar.</div>'}</div>`;
   const it=([k,i])=>{const own=S.own.includes(k);return `<div class="it"><span><b style="color:${RC[i.r]}">${i.n}</b> <span class="chip" style="color:${RC[i.r]}">${META.rar[i.r]}</span><div class="dm">${i.d}</div></span>${own?`<button data-a="equip" data-s="${i.type}" data-id="${S.equip[i.type]===k?'':k}">${S.equip[i.type]===k?'Em uso':'Equipar'}</button>`:`<button data-a="buy" data-k="${k}" ${S.gold>=i.p?'':'disabled'}>${i.p}</button>`}</div>`};
-  return `<div class="w"><h3>Inventário</h3><div class="it"><span>Pergaminhos de XP em dobro: <b>${S.inv.scroll}</b></span><button data-a="use" ${S.inv.scroll&&!S.boost?'':'disabled'}>${S.boost?'Ativo':'Usar'}</button></div><div class="it"><span>Escudos da penalidade: <b>${S.inv.shield}</b></span><span class="dm">uso automático</span></div></div>`+
+  const tradesSec=`<div class="w"><h3>Troca entre jogadores</h3><div class="dm">Ofereça um equipamento do seu inventário para outro jogador. Os dois precisam confirmar. Item lendário não pode ser trocado.</div>${TRADES&&TRADES.items.length?TRADES.items.map(t=>`<div class="it"><span>${esc(t.fromName)} → ${esc(t.toName)}: <b>${esc(t.itemName)}</b>${t.wantItemName?` por <b>${esc(t.wantItemName)}</b>`:''}${t.wantGold?` + ${t.wantGold} ouro`:''}<div class="dm">Status: ${t.status} · confirmado por você: ${t.fromUid===(ST._uid||'')?t.fromConfirmed:t.toConfirmed?'sim':'não'}</div></span><span>${t.status==='pending'?`<button data-a="tradeConfirm" data-id="${t.id}">Confirmar</button> <button data-a="tradeCancel" data-id="${t.id}">Cancelar</button>`:''}</span></div>`).join(''):'<div class="dm">Nenhuma troca pendente.</div>'}<div class="add"><input id="toName" type="text" placeholder="Nome do jogador" aria-label="Jogador"><select id="toItem" aria-label="Seu item">${S.calc.gearList.map(o=>`<option value="${o.id}">${o.n}</option>`).join('')}</select><button data-a="tradeOffer">Oferecer troca</button></div></div>`;
+  return tradesSec+gearSec+`<div class="w"><h3>Inventário</h3><div class="it"><span>Pergaminhos de XP em dobro: <b>${S.inv.scroll}</b></span><button data-a="use" ${S.inv.scroll&&!S.boost?'':'disabled'}>${S.boost?'Ativo':'Usar'}</button></div><div class="it"><span>Escudos da penalidade: <b>${S.inv.shield}</b></span><span class="dm">uso automático</span></div></div>`+
   Object.keys(g).map(t=>`<div class="w"><h3>${g[t]}</h3>${Object.entries(META.shop).filter(([,i])=>i.type===t).map(it).join('')}</div>`).join('')+`<div class="dm">Itens raros não dão vantagem sobre a disciplina real: molduras e auras são só visuais.</div>`}
-function vAcc(){return `<div class="w"><h3>Conta</h3><label><input type="checkbox" id="fx" ${FX?'checked':''}> Efeitos e animações</label>
+function vAcc(){const D=ST._diary;
+  return `<div class="w"><h3>Diário</h3><div class="dm">Sua evolução dia a dia (histórico de missões e XP).</div><div class="add"><button data-a="diary">Carregar diário</button></div>${D?D.days.map(d=>`<div class="it"><span>${d.d}<div class="dm">${d.done}/${d.total} missões · XP do dia: ${(D.byDay[d.d]||{xp:0}).xp} · ouro: ${(D.byDay[d.d]||{gold:0}).gold}</div></span></div>`).join(''):'<div class="dm">Clique para carregar.</div>'}</div>
+  <div class="w"><h3>Conta</h3><label><input type="checkbox" id="fx" ${FX?'checked':''}> Efeitos e animações</label>
   <div class="cc"><button data-a="ledger">Histórico de transações</button><button data-a="export">Baixar meus dados</button><button data-a="photodel" ${ST.avatar.mode==='photo'?'':'disabled'}>Apagar minha foto</button><button data-a="out">Sair</button><button data-a="outall">Sair de todos os aparelhos</button><button data-a="del" style="border-color:var(--bad);color:var(--bad)">Excluir minha conta e dados</button></div></div>
   ${LEDG?`<div class="w"><h3>Histórico</h3>${LEDG.length?LEDG.map(l=>`<div class="it"><span>${esc(l.note||l.type)}<div class="dm">${new Date(l.ts).toLocaleString('pt-BR')}</div></span><span class="${l.xp<0||l.gold<0?'bd':'ok'}">${l.xp?(l.xp>0?'+':'')+l.xp+' XP ':''}${l.gold?(l.gold>0?'+':'')+l.gold+' ouro':''}</span></div>`).join(''):'<div class="dm">Sem transações.</div>'}</div>`:''}`}
 function render(){document.body.dataset.fx=FX?1:0;const a=$('app');
   if(!TOK||!ST){a.innerHTML=TOK?'<div class="w dm">Carregando...</div>':vAuth();return}
-  if(!ST.created){document.documentElement.style.setProperty('--c',META.classes[CRE.cls].color);a.innerHTML=vCreate();return}
+  if(!ST.created){document.documentElement.style.setProperty('--c',(META.races[CRE.race]||META.races.humano).color);a.innerHTML=vCreate();return}
   document.documentElement.style.setProperty('--c',ST.calc.color);
-  a.innerHTML=head()+({pf:vProf,mi:vMis,du:vDun,so:vSh,lo:vShop,ct:vAcc}[TAB])();tick()}
+  a.innerHTML=head()+({pf:vProf,hb:vSkills,ar:vArena,rk:vRank,mi:vMis,du:vDun,gu:vGuild,so:vSh,lo:vShop,ct:vAcc,adm:vAdmin}[TAB]||vProf)();tick()
+  if(TAB==='rk'&&!RANK)loadRank()
+  if(TAB==='ar'&&!ARENA)loadArena()
+  if(TAB==='gu'&&!GUILD)loadGuild()
+  if(TAB==='du'&&!BOSS)loadBoss()
+  if(TAB==='lo'&&!TRADES)loadTrades()
+  if(TAB==='adm'&&!ADM)loadAdm()}
 
 // ---------- ações ----------
 async function authgo(kind){const em=($('ae')||{}).value||'',pw=($('ap')||{}).value||'';
   try{if(kind==='forgot'){await api('/api/auth/forgot',{email:em});toast('Se o e-mail existir, enviamos o link de recuperação.');return}
     if(kind==='reset'){await api('/api/auth/reset',{token:RESET,pass:pw});RESET='';MODE='login';toast('Senha alterada. Entre com a nova senha.');render();return}
     const r=await api('/api/auth/'+kind,{email:em,pass:pw});setTok(r.token);await load();render()}catch(e){toast(e.message,1)}}
-async function awake(){const nm=($('cn')||{}).value||CRE.name;CRE.name=nm;if(CRE.mode==='photo'&&(!CRE.consent||!CRE.file)){toast('Autorize e escolha uma foto, ou crie manualmente.',1);return}
-  await doAct('create',{name:nm,cls:CRE.cls,avatar:{mode:CRE.mode,skin:CRE.skin,hair:CRE.hair,consent:CRE.consent}});
-  if(ST&&ST.created&&CRE.mode==='photo'){try{await api('/api/photo',{data:await img2jpg(CRE.file,256,true)});PHOTO=(await api('/api/photo')).data;render()}catch(e){toast(e.message,1)}}}
+function showAwakening(){
+  if(!FX||!ST||!ST.created) return;
+  const col=(ST.race&&ST.race.color)||ST.calc.color||'#3aa0ff';
+  const ov=$('awakeOv'); ov.style.setProperty('--ac',col);
+  ov.innerHTML=`<div class="portal"><div class="av">${avatar(ST,150)}</div></div>
+  <div class="awkTxt" style="margin-top:18px">Você despertou</div>
+  <div class="dm" style="color:#fff">${esc(ST.name)} · ${esc(ST.race?ST.race.n:'')} ${ST.cls[0]?esc(META.classes[ST.cls[0]].n):'· classe no nível 5'}</div>
+  <div class="awkTxt" style="font-size:18px;margin-top:6px">O SISTEMA</div>
+  <button class="pr" data-a="awakeSkip" style="margin-top:18px">Pular</button>`;
+  ov.className='on';
+  clearTimeout(showAwakening._t);
+  showAwakening._t=setTimeout(()=>{ov.className='';ov.innerHTML=''},3600);
+}
+async function awake(){const nm=($('cn')||{}).value||CRE.name;CRE.name=nm;
+  if(CRE.mode==='photo'&&(!CRE.consent||!CRE.file)){toast('Autorize e escolha uma foto, ou crie manualmente.',1);return}
+  const payload={name:nm,race:CRE.race,avatar:{mode:CRE.mode,skin:CRE.skin,hair:CRE.hair,style:CRE.style,eyes:CRE.eyes,outfit:CRE.outfit,consent:CRE.consent}};
+  if(CRE.cls) payload.cls=CRE.cls;
+  await doAct('create',payload);
+  if(ST&&ST.created){
+    if(CRE.mode==='photo'&&CRE.file){
+      try{await api('/api/photo',{data:await img2jpg(CRE.file,256,true)});PHOTO=(await api('/api/photo')).data;}
+      catch(e){toast('Não consegui usar a foto: '+e.message+' Criando seu personagem sem foto — você pode trocar depois.',1);CRE.mode='manual';}
+    }
+    showAwakening(); render();
+  }}
 function gps(id){if(GW!==null){navigator.geolocation.clearWatch(GW);GW=null;flush(id);render();return}
   if(!navigator.geolocation){toast('GPS indisponível neste aparelho.',1);return}
   GP=[];GT=Date.now();GW=navigator.geolocation.watchPosition(p=>{const c=p.coords;GP.push({la:c.latitude,lo:c.longitude,t:p.timestamp,ac:c.accuracy});if(GP.length>=12||Date.now()-GT>30000)flush(id)},()=>{GW=null;toast('Permita a localização para usar o GPS.',1);render()},{enableHighAccuracy:true,maximumAge:0});render()}
@@ -163,14 +359,39 @@ async function flush(id){if(!GP.length)return;const pts=GP.splice(0);GT=Date.now
 async function qsend(id){const ans=[0,1,2].map(i=>{const c=document.querySelector('input[name=qa'+i+']:checked');return c?+c.value:-1});if(ans.includes(-1)){toast('Responda as 3 perguntas.',1);return}
   await doAct('quizAnswer',{id,ans});if(ST.quizOk[id])await doAct('done',{id})}
 async function dl(){try{const r=await fetch('/api/export',{headers:{Authorization:'Bearer '+TOK}}),u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download='meus-dados.json';a.click();URL.revokeObjectURL(u)}catch(e){toast('Falha ao baixar.',1)}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='cm'||a==='cs'||a==='ch'||a==='cc'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cm'||a==='cs'||a==='ch'||a==='cc'||a==='cr'||a==='cst'||a==='ce'||a==='co'||a==='cskip'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='shopBuy'||a==='shopReroll'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
   if(a==='tab'){TAB=d.k;render()}
   else if(a.startsWith('m_')){MODE=a.slice(2);render()}
   else if(a==='login'||a==='register'||a==='forgot'||a==='reset')authgo(a)
-  else if(a==='google')location.href='/api/auth/google'
+  else if(a==='google'){if(!META.google){toast('Login com Google não configurado neste servidor. Use e-mail e senha.',1)}else location.href='/api/auth/google'}
   else if(a==='cm'){CRE.name=($('cn')||{}).value||CRE.name;CRE.mode=d.v;render()}
   else if(a==='cs'){CRE.skin=+d.i;render()}else if(a==='ch'){CRE.hair=+d.i;render()}
   else if(a==='cc'){CRE.name=($('cn')||{}).value||CRE.name;CRE.cls=d.k;render()}
+  else if(a==='cr'){CRE.name=($('cn')||{}).value||CRE.name;CRE.race=d.k;render()}
+  else if(a==='cst'){CRE.style=+d.i;render()}else if(a==='ce'){CRE.eyes=+d.i;render()}
+  else if(a==='co'){CRE.outfit=d.v;render()}
+  else if(a==='cskip'){CRE.mode='manual';CRE.file=null;PHOTO_ERR='';render()}
+  else if(a==='awakeSkip'){const o=$('awakeOv');o.className='';o.innerHTML='';clearTimeout(showAwakening._t)}
+  else if(a==='chooseClass')doAct('chooseClass',{cls:d.k})
+  else if(a==='arenaStart'){ARENA=null;ARENA_LD=false;ARK=null;BATTLE=null;await doAct('arenaStart',{vs:d.vs});await loadArena()}
+  else if(a==='arenaTurn'){await doAct('arenaTurn',{skillId:d.skill});ARENA_LD=false;await loadArena()}
+  else if(a==='shopBuy')doAct('shopBuy',{id:d.id})
+  else if(a==='guildCreate'){const nm=(($('gn')||{}).value||'').trim();if(nm.length<2){toast('Escolha um nome para a guilda.',1);return}GUILD=null;await doAct('guildCreate',{name:nm});await loadGuild()}
+  else if(a==='guildJoin'){GUILD=null;await doAct('guildJoin',{id:d.id});await loadGuild()}
+  else if(a==='guildLeave'){if(confirm('Sair da guilda?')){GUILD=null;await doAct('guildLeave',{});await loadGuild()}}
+  else if(a==='bossHit'){BOSS=null;await doAct('bossHit',{});await loadBoss()}
+  else if(a==='seasonClaim')doAct('seasonClaim',{tier:+d.tier})
+  else if(a==='floorFight')doAct('floorFight',{floor:+d.f})
+  else if(a==='streakFree')doAct('streakProtect',{free:true})
+  else if(a==='streakPaid')doAct('streakProtect',{free:false})
+  else if(a==='tradeOffer'){const nm=(($('toName')||{}).value||'').trim();const it=(($('toItem')||{}).value||'');if(!nm||!it){toast('Informe o jogador e o item.',1);return}try{await api('/api/trade',{a:'offer',toName:nm,item:it});toast('Oferta de troca enviada!');TRADES=null;await loadTrades()}catch(x){toast(x.message,1)}}
+  else if(a==='tradeConfirm'){try{await api('/api/trade',{a:'confirm',id:d.id});toast('Troca confirmada!');TRADES=null;await loadTrades()}catch(x){toast(x.message,1)}}
+  else if(a==='tradeCancel'){try{await api('/api/trade',{a:'cancel',id:d.id});TRADES=null;await loadTrades()}catch(x){toast(x.message,1)}}
+  else if(a==='diary'){try{ST._diary=await api('/api/diary')}catch(x){toast(x.message,1)}render()}
+  else if(a==='admGrant'){try{await api('/api/admin/grant',{uid:d.uid,gold:500,xp:500});toast('500 ouro e 500 XP dados.');ADM=null;await loadAdm()}catch(x){toast(x.message,1)}}
+  else if(a==='admReset'){if(confirm('Resetar a arena deste jogador?')){try{await api('/api/admin/reset-arena',{uid:d.uid});toast('Arena resetada.')}catch(x){toast(x.message,1)}}}
+  else if(a==='admLedger'){try{const l=await api('/api/admin/ledger?uid='+d.uid);toast(l.items.slice(0,3).map(x=>x.note||x.type).join(' | ')||'Sem logs.')}catch(x){toast(x.message,1)}}
+  else if(a==='shopReroll')doAct('shopReroll',{})
   else if(a==='awake')awake()
   else if(a==='op'){OPEN=OPEN===id?0:id;render()}
   else if(a==='finish')doAct('done',{id})
@@ -179,10 +400,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   else if(a==='gps')gps(id)
   else if(a==='qgen'){const t=($('qt')||{}).value||'';if(t.trim().length<3){toast('Informe o assunto.',1);return}try{ST.quiz[id]={pending:true};render();take(await api('/api/quiz/gen',{id,topic:t}))}catch(x){toast(x.message,1);await load()}render()}
   else if(a==='qsend')qsend(id)
-  else if(a==='add')doAct('add',{name:($('qn')||{}).value,xp:+($('qx')||{}).value,cat:($('qc')||{}).value,v:($('qv')||{}).value})
+  else if(a==='aiadd'){const nm=(($('qn')||{}).value||'').trim();if(nm.length<3){toast('Descreva a missão com pelo menos 3 letras.',1);return}try{AIADD=await api('/api/mission/analyze',{name:nm});render()}catch(x){toast(x.message,1)}}
+  else if(a==='aiacc'){if(!AIADD)return;const xp=Math.max(5,Math.min(60,+($('aix')||{}).value||AIADD.xp));const sug=AIADD;AIADD=null;await doAct('addAi',{name:sug.name,cat:sug.cat,v:sug.v,xp,sig:sug.sig})}
+  else if(a==='aicancel'){AIADD=null;render()}
+  else if(a==='add')doAct('add',{name:($('qn')||{}).value||($('qn2')||{}).value,xp:+($('qx')||{}).value,cat:($('qc')||{}).value,v:($('qv')||{}).value})
   else if(a==='drop')doAct('drop',{id})
   else if(a==='sug'){try{SUG=(await api('/api/suggest',{})).items}catch(x){toast(x.message,1)}render()}
   else if(a==='acc'){const s=SUG.splice(+d.i,1)[0];await doAct('add',s)}
+  else if(a==='skillUp')doAct('skillUp',{id:d.id})
+  else if(a==='skillRespec'){if(confirm('Retirar 10 SP desta habilidade por 500 de ouro?'))doAct('skillRespec',{id:d.id,n:10})}
+  else if(a==='skillUse')doAct('skillUse',{id:d.id})
+  else if(a==='arenaFight'){ARENA=null;ARENA_LD=false;ARK=null;await doAct('arenaStart',{vs:d.vs})}
   else if(a==='alloc')doAct('alloc',{k:d.k})
   else if(a==='evolve')doAct('evolve',{k:d.k})
   else if(a==='reclass'){if(confirm('Reiniciar suas evoluções? Isso custa ouro.'))doAct('reclass',{})}
@@ -204,8 +432,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='fx'){FX=t.checked;localStorage.setItem('fx',FX?1:0);render()}
   else if(t.id==='cc'){CRE.consent=t.checked}
-  else if(t.id==='cf'){CRE.file=t.files[0]||null;CRE.name=($('cn')||{}).value||CRE.name;render()}
-  else if(t.dataset.pf){const f=t.files[0];if(!f)return;try{take(await api('/api/proof',{id:+t.dataset.pf,data:await img2jpg(f,320,false,true)}));render()}catch(x){toast(x.message,1)}}});
+  else if(t.id==='cf'){const f=t.files[0]||null;const err=f?validatePhotoFile(f):'';if(err){PHOTO_ERR=err;CRE.file=null;toast(err,1)}else{PHOTO_ERR='';CRE.file=f}CRE.name=($('cn')||{}).value||CRE.name;render()}
+  else if(t.dataset.pf){const f=t.files[0];if(!f)return;const err=validatePhotoFile(f);if(err){toast(err,1);return}try{take(await api('/api/proof',{id:+t.dataset.pf,data:await img2jpg(f,320,false,true,150000)}));render()}catch(x){toast(x.message,1)}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ap'||e.key==='Enter'&&e.target.id==='ae'){const b=document.querySelector('[data-a=login],[data-a=register],[data-a=forgot],[data-a=reset]');if(b)b.click()}});
 
 function tick(){if(!ST||!ST.created)return;const sec=(ST.now.sec+(Date.now()-ST.at)/1000)%86400,c=$('clk');
