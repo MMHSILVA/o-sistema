@@ -77,7 +77,7 @@ async function mail(to, subject, text) {
   return r.ok;
 }
 
-const CLIENT_ACTIONS = new Set(['create', 'avatar', 'rename', 'add', 'drop', 'tstart', 'gps', 'quizAnswer', 'done', 'alloc', 'evolve', 'reclass', 'buy', 'use', 'equip', 'claim', 'extract', 'shUp', 'obj', 'title', 'skillUp', 'skillRespec', 'skillUse', 'arenaFight', 'chooseClass', 'arenaStart', 'arenaTurn', 'shopBuy', 'shopReroll', 'addAi', 'guildCreate', 'guildJoin', 'guildLeave', 'guildKick', 'bossHit', 'seasonClaim', 'floorFight', 'streakProtect']);
+const CLIENT_ACTIONS = new Set(['create', 'avatar', 'rename', 'add', 'drop', 'tstart', 'gps', 'quizAnswer', 'done', 'alloc', 'evolve', 'reclass', 'buy', 'use', 'equip', 'claim', 'extract', 'shUp', 'obj', 'title', 'skillUp', 'skillRespec', 'skillUse', 'arenaFight', 'arenaStrategy', 'chooseClass', 'arenaStart', 'arenaTurn', 'shopBuy', 'shopReroll', 'addAi', 'guildCreate', 'guildJoin', 'guildLeave', 'guildKick', 'bossHit', 'seasonClaim', 'floorFight', 'streakProtect']);
 const IMG = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const HEIC_MSG = 'Essa foto está em formato HEIC, que o navegador não lê. Tire outra foto ou escolha uma JPG/PNG da galeria.';
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
@@ -96,13 +96,31 @@ async function createServer() {
     return u && u.sv === d.s ? u : null;
   }
 
+  // Nomes únicos (V2.1): normalização = minúsculas + sem espaços nas
+  // pontas. "Viper", "viper" e " Viper " são o mesmo nome.
+  const normName = s => String(s || '').trim().toLowerCase();
+  const nameTakenErr = () => fail(400, 'Esse nome já está em uso, escolha outro.');
+
   async function apply(uid, req, rng) {
     for (let i = 0; i < 3; i++) {
       const row = await db.getChar(uid), S = row ? row.state : E.newState(Date.now()), ver = row ? row.version : 0;
       const before = JSON.stringify(S);
+      const oldName = S.name || '';
       const c = E.run(S, req, Date.now(), rng);
       await settleIfNeeded(uid, S, c);
       if (c.lg.some(l => l.type === 'quest')) await guildWeeklyProgress(uid, S, c);
+      // Unicidade de nomes (V2.1): checagem no servidor, com a tabela
+      // names (restrição única) como garantia atômica contra 2 criações
+      // simultâneas — só 1 consegue registrar o nome.
+      if (req && req.a === 'create' && S.created) {
+        try { await db.claimName(normName(S.name), uid, 'char'); }
+        catch (e) { if (e.nameTaken) nameTakenErr(); throw e; }
+      }
+      if (req && req.a === 'rename' && S.name !== oldName) {
+        try { await db.renameName(normName(oldName), normName(S.name), uid, 'char'); }
+        catch (e) { if (e.nameTaken) nameTakenErr(); throw e; }
+      }
+      S.lastSeen = Date.now(); // última atividade: define quem está online na arena
       if (!row || c.lg.length || JSON.stringify(S) !== before) {
         try { await db.saveChar(uid, S, ver, c.lg); } catch (e) { if (e.conflict) continue; throw e; }
       }
@@ -164,6 +182,7 @@ async function createServer() {
         }
         const c = E.run(aS, { ...req, a: 'arenaFight', defender: dS, selfUid: uid }, Date.now(), Math.random);
         await settleIfNeeded(uid, aS, c);
+        aS.lastSeen = Date.now();
         try { await db.saveChar(uid, aS, aVer, c.lg); } catch (e) { if (e.conflict) continue; throw e; }
         if (c.defender && dRow) {
           try { await db.saveChar(defUid, dS, dRow.version, c.defenderLg || []); } catch (e) { console.error('arena: falha ao salvar defensor', e.message); }
@@ -209,8 +228,13 @@ async function createServer() {
           if (!dRow || !dRow.state.created) fail(400, 'Adversário não encontrado.');
           dS = dRow.state;
         }
-        const c = E.run(aS, { ...req, defender: dS, selfUid: uid }, Date.now(), Math.random);
+        // Online = atividade nos últimos 5 min. Adversário offline: a IA
+        // joga o turno dele na hora (engine, arenaTurn). Online: ele joga
+        // quando entrar (batalha assíncrona por turnos).
+        const defenderOnline = dS ? (Date.now() - (dS.lastSeen || 0) < 5 * 60 * 1000) : false;
+        const c = E.run(aS, { ...req, defender: dS, defenderOnline, selfUid: uid }, Date.now(), Math.random);
         await settleIfNeeded(uid, aS, c);
+        aS.lastSeen = Date.now();
         try { await db.saveChar(uid, aS, aVer, c.lg); } catch (e) { if (e.conflict) continue; throw e; }
         if ((c.defenderBattle || c.defenderLg) && dRow) {
           try { await db.saveChar(defUid, dS, dRow.version, c.defenderLg || []); } catch (e) { console.error('arena: falha ao salvar adversário', e.message); }
@@ -265,6 +289,9 @@ async function createServer() {
     const wk = S.wk.key;
     if (!g.weekly || g.weekly.key !== wk) g.weekly = { key: wk, quests: 0, rewarded: false };
     g.weekly.quests = (g.weekly.quests || 0) + c.lg.filter(l => l.type === 'quest').length;
+    // Histórico de contribuição individual da semana (para o ranking da guilda).
+    if (!g.weekly.byUid) g.weekly.byUid = {};
+    g.weekly.byUid[uid] = (g.weekly.byUid[uid] || 0) + c.lg.filter(l => l.type === 'quest').length;
     const need = E.guildWeeklyNeed((g.members || []).length);
     if (g.weekly.quests >= need && !g.weekly.rewarded) {
       g.weekly.rewarded = true;
@@ -304,7 +331,10 @@ async function createServer() {
         if (c.guildOp) {
           const op = c.guildOp;
           if (op.op === 'create') {
-            if (guilds.some(x => x.name.toLowerCase() === op.name.toLowerCase())) fail(400, 'Já existe uma guilda com este nome.');
+            // Nome de guilda único (V2.1): mesma regra dos personagens —
+            // checagem no servidor com a tabela names (restrição única).
+            try { await db.claimName(normName(op.name), uid, 'guild'); }
+            catch (e) { if (e.nameTaken) nameTakenErr(); throw e; }
             guilds.push({ id: op.id, name: op.name, leaderUid: uid, members: [uid], createdAt: new Date().toISOString(), weekly: { key: S.wk.key, quests: 0, rewarded: false } });
           } else if (op.op === 'join') {
             const g = guilds.find(x => x.id === op.id); if (g && !g.members.includes(uid)) g.members.push(uid);
@@ -312,7 +342,7 @@ async function createServer() {
             const g = guilds.find(x => x.id === op.id);
             if (g) {
               g.members = (g.members || []).filter(m => m !== uid);
-              if (!g.members.length) guilds.splice(guilds.indexOf(g), 1);
+              if (!g.members.length) { guilds.splice(guilds.indexOf(g), 1); await db.releaseName(normName(g.name), 'guild'); }
               else if (g.leaderUid === uid) g.leaderUid = g.members[0]; // líder sai: o membro mais antigo assume
             }
           } else if (op.op === 'kick') {
@@ -342,20 +372,34 @@ async function createServer() {
       const ver = row ? row.version : 0;
       const c = E.run(S, { ...req, boss, selfUid: uid }, Date.now(), Math.random);
       await sysSet('boss', boss);
-      if (c.boss && c.boss.defeated) {
+      // Recompensa paga uma única vez por semana (boss.rewarded): se o chefe
+      // já foi derrotado e premiado, ninguém recebe de novo.
+      if (c.boss && c.boss.defeated && !boss.rewarded) {
+        boss.rewarded = true;
+        await sysSet('boss', boss);
         const shares = E.bossShares(boss.damage);
         for (const sh of shares) {
           if (sh.uid === uid) {
-            const c2 = E.run(S, { a: 'bossReward', gold: sh.gold, xp: sh.xp, server: true }, Date.now(), Math.random);
+            const c2 = E.run(S, { a: 'bossReward', gold: sh.gold, xp: sh.xp, week: wk, server: true }, Date.now(), Math.random);
             c.lg.push(...c2.lg); c.ev.push({ t: 'quest', m: `Chefe semanal derrotado! Sua parte: +${sh.gold} ouro, +${sh.xp} XP (${sh.dmg} de dano).` });
           } else {
             const mRow = await db.getChar(sh.uid); if (!mRow) continue;
-            const c2 = E.run(mRow.state, { a: 'bossReward', gold: sh.gold, xp: sh.xp, server: true }, Date.now(), Math.random);
-            try { await db.saveChar(sh.uid, mRow.state, mRow.version, c2.lg); } catch (e) { /* salva na próxima ação dele */ }
+            try {
+              const c2 = E.run(mRow.state, { a: 'bossReward', gold: sh.gold, xp: sh.xp, week: wk, server: true }, Date.now(), Math.random);
+              await db.saveChar(sh.uid, mRow.state, mRow.version, c2.lg);
+            } catch (e) { /* já premiado nesta semana ou conflito: não paga 2x */ }
           }
         }
       }
-      try { await db.saveChar(uid, S, ver, c.lg); } catch (e) { if (e.conflict) throw e; throw e; }
+      // Salva o desafiante com retry (conflito de versão): re-salva o mesmo
+      // estado com a versão atual, para a recompensa do chefe não se perder
+      // junto com o chefe já marcado como premiado.
+      let saved = false;
+      for (let i = 0; i < 3 && !saved; i++) {
+        const curVer = i === 0 ? ver : (await db.getChar(uid) || {}).version;
+        if (curVer == null) throw new Error('Jogador não encontrado.');
+        try { await db.saveChar(uid, S, curVer, c.lg); saved = true; } catch (e) { if (!e.conflict) throw e; if (i === 2) throw e; }
+      }
       return { state: E.view(S, Date.now()), ev: c.ev };
     });
   }
@@ -381,11 +425,18 @@ async function createServer() {
         const row = await db.getChar(uid);
         if (!row || !row.state.created) fail(400, 'Crie o personagem primeiro.');
         if (!((row.state.inv.equip || []).includes(req.item))) fail(400, 'Você não possui este equipamento.');
+        if (row.state.tradeLocks && row.state.tradeLocks[req.item]) fail(400, 'Este equipamento já está em uma troca pendente.');
         const toRow = await db.getChar(toUid);
         if (!toRow || !toRow.state.created) fail(400, 'Jogador não encontrado.');
         if (trades.some(t => t.status === 'pending' && ((t.fromUid === uid && t.toUid === toUid) || (t.fromUid === toUid && t.toUid === uid)))) fail(400, 'Já existe uma troca pendente entre vocês.');
+        if (trades.some(t => t.status === 'pending' && (t.item === req.item || t.wantItem === req.item || t.item === req.wantItem || t.wantItem === req.wantItem))) fail(400, 'Este equipamento já está em uma troca pendente.');
         const tr = { id: 'tr-' + crypto.randomUUID().slice(0, 8), fromUid: uid, toUid, item: req.item, wantItem: req.wantItem || null, wantGold, fromConfirmed: true, toConfirmed: false, status: 'pending', createdAt: new Date().toISOString() };
         trades.push(tr); await sysSet('trades', trades);
+        // Bloqueia o item ofertado enquanto a troca estiver pendente
+        // (o motor impede equipar item bloqueado).
+        if (!row.state.tradeLocks) row.state.tradeLocks = {};
+        row.state.tradeLocks[req.item] = tr.id;
+        try { await db.saveChar(uid, row.state, row.version, []); } catch (e) { /* o bloqueio é reforçado na confirmação */ }
         return { trade: tr };
       });
     }
@@ -394,6 +445,14 @@ async function createServer() {
     if (uid !== tr.fromUid && uid !== tr.toUid) fail(403, 'Esta troca não é sua.');
     if (req.a === 'cancel') {
       tr.status = 'cancelled'; await sysSet('trades', trades);
+      // Desbloqueia os itens da troca nos dois jogadores.
+      for (const u of [tr.fromUid, tr.toUid]) {
+        try {
+          const r = await db.getChar(u); if (!r) continue;
+          if (r.state.tradeLocks) { delete r.state.tradeLocks[tr.item]; if (tr.wantItem) delete r.state.tradeLocks[tr.wantItem]; }
+          await db.saveChar(u, r.state, r.version, []);
+        } catch (e) { /* desbloqueio é reforçado na próxima ação */ }
+      }
       return { trade: tr };
     }
     if (req.a === 'confirm') {
@@ -413,20 +472,42 @@ async function createServer() {
         if (!((SA.inv.equip || []).includes(tr.item))) fail(400, 'O ofertante não tem mais o item.');
         if (tr.wantItem && !((SB.inv.equip || []).includes(tr.wantItem))) fail(400, 'O outro jogador não tem mais o item pedido.');
         if (tr.wantGold && (SB.gold || 0) < tr.wantGold) fail(400, 'O outro jogador não tem o ouro pedido.');
+        // Transferência atômica: guarda os estados originais; se o 2º save
+        // falhar, restaura o 1º — a troca nunca perde nem duplica item/ouro.
+        const snapA = JSON.stringify(SA);
+        const unequip = (St, itemId) => {
+          if (St.equip && St.equip.gear && typeof St.equip.gear === 'object') {
+            const slot = D.EQUIP[itemId] && D.EQUIP[itemId].slot;
+            if (slot && St.equip.gear[slot] === itemId) delete St.equip.gear[slot];
+          }
+        };
         SA.inv.equip = SA.inv.equip.filter(x => x !== tr.item);
-        if (SA.equip.gear === tr.item) SA.equip.gear = '';
+        unequip(SA, tr.item);
         SB.inv.equip = (SB.inv.equip || []); SB.inv.equip.push(tr.item);
         if (tr.wantItem) {
           SB.inv.equip = SB.inv.equip.filter(x => x !== tr.wantItem);
-          if (SB.equip.gear === tr.wantItem) SB.equip.gear = '';
+          unequip(SB, tr.wantItem);
           SA.inv.equip.push(tr.wantItem);
         }
         if (tr.wantGold) { SB.gold -= tr.wantGold; SA.gold += tr.wantGold; }
+        if (SA.tradeLocks) delete SA.tradeLocks[tr.item];
+        if (SB.tradeLocks && tr.wantItem) delete SB.tradeLocks[tr.wantItem];
         tr.status = 'confirmed';
         const lgA = [{ type: 'trade', xp: 0, gold: tr.wantGold || 0, ref: tr.id, note: `Troca: enviou ${D.EQUIP[tr.item].n}${tr.wantItem ? `, recebeu ${D.EQUIP[tr.wantItem].n}` : ''}${tr.wantGold ? `, recebeu ${tr.wantGold} ouro` : ''}` }];
         const lgB = [{ type: 'trade', xp: 0, gold: -(tr.wantGold || 0), ref: tr.id, note: `Troca: recebeu ${D.EQUIP[tr.item].n}${tr.wantItem ? `, enviou ${D.EQUIP[tr.wantItem].n}` : ''}${tr.wantGold ? `, enviou ${tr.wantGold} ouro` : ''}` }];
-        await db.saveChar(tr.fromUid, SA, rA.version, lgA);
-        await db.saveChar(tr.toUid, SB, rB.version, lgB);
+        try {
+          await db.saveChar(tr.fromUid, SA, rA.version, lgA);
+          await db.saveChar(tr.toUid, SB, rB.version, lgB);
+        } catch (e) {
+          // Falha no meio da transferência: restaura o ofertante e marca
+          // a troca como falha, para não haver perda nem duplicação.
+          try {
+            const fresh = await db.getChar(tr.fromUid);
+            if (fresh) await db.saveChar(tr.fromUid, JSON.parse(snapA), fresh.version, []);
+          } catch (e2) { console.error('trade: falha ao restaurar ofertante', e2.message); }
+          tr.status = 'failed'; await sysSet('trades', trades);
+          fail(409, 'A troca falhou no meio da transferência e foi desfeita. Tente de novo.');
+        }
         await sysSet('trades', trades);
         return { trade: tr };
       }
@@ -453,6 +534,50 @@ async function createServer() {
   async function sysSet(k, obj) { await db.setBlob('__system__', k, JSON.stringify(obj)); }
   function weekKeyNow() { const t = E.br(Date.now()); const dt = new Date(Date.UTC(t.y, t.m - 1, t.d)); dt.setUTCDate(dt.getUTCDate() - (dt.getUTCDay() + 6) % 7); return dt.toISOString().slice(0, 10); }
 
+  // Migração de nomes duplicados (V2.1): ninguém é apagado. O primeiro
+  // criado (ordem de inserção) mantém o nome; os demais ganham sufixo
+  // automático (Nome_2, Nome_3...) e 1 renomeação gratuita (freeRename).
+  // O mesmo vale para nomes de guilda. Roda 1x a cada inicialização e é
+  // idempotente (nomes já únicos não mudam).
+  async function dedupeNames() {
+    const rows = await db.allChars();
+    const seen = new Map();
+    for (const r of rows) {
+      if (!r.state || !r.state.created || !r.state.name) continue;
+      const base = String(r.state.name).trim();
+      const norm = normName(base);
+      let owned = false;
+      try { await db.claimName(norm, r.uid, 'char'); owned = true; } catch (e) { if (!e.nameTaken) throw e; }
+      if (owned && !seen.has(norm)) { seen.set(norm, r.uid); continue; }
+      // Duplicado (ou nome já registrado por outro uid): sufixo automático.
+      let n = 2, newName = base + '_' + n;
+      while (seen.has(normName(newName))) { n++; newName = base + '_' + n; }
+      r.state.name = newName;
+      r.state.freeRename = (r.state.freeRename || 0) + 1;
+      r.state.renamedByMigration = true;
+      seen.set(normName(newName), r.uid);
+      try { await db.claimName(normName(newName), r.uid, 'char'); } catch (e) { if (!e.nameTaken) throw e; }
+      try { await db.saveChar(r.uid, r.state, r.version, [{ type: 'rename', xp: 0, gold: 0, ref: 'migration', note: `Nome duplicado migrado para ${newName} (renomeação gratuita disponível)` }]); } catch (e) { /* tenta de novo na próxima inicialização */ }
+    }
+    const guilds = await sysGet('guilds', []);
+    const gseen = new Map();
+    let guildsChanged = false;
+    for (const g of guilds) {
+      if (!g.name) continue;
+      const norm = normName(g.name);
+      let owned = false;
+      try { await db.claimName(norm, g.id, 'guild'); owned = true; } catch (e) { if (!e.nameTaken) throw e; }
+      if (owned && !gseen.has(norm)) { gseen.set(norm, g.id); continue; }
+      let n = 2, newName = String(g.name).trim() + '_' + n;
+      while (gseen.has(normName(newName))) { n++; newName = String(g.name).trim() + '_' + n; }
+      g.name = newName;
+      gseen.set(normName(newName), g.id);
+      guildsChanged = true;
+      try { await db.claimName(normName(newName), g.id, 'guild'); } catch (e) { if (!e.nameTaken) throw e; }
+    }
+    if (guildsChanged) await sysSet('guilds', guilds);
+  }
+
   async function handle(req, res) {
     const url = new URL(req.url, 'http://x'), p = url.pathname, m = req.method, ip = ipOf(req);
 
@@ -467,7 +592,8 @@ async function createServer() {
         google: !!(ENV.GOOGLE_CLIENT_ID && ENV.GOOGLE_CLIENT_SECRET && PUBLIC_URL), ai: !!ENV.ANTHROPIC_API_KEY, mail: !!ENV.RESEND_API_KEY,
         classes: D.CLASSES, evo: D.EVO, rk: D.RK, rar: D.RAR, shop: D.SHOP, sh: D.SH, tries: D.CFG.quizTries, reclass: D.CFG.reclass,
         skills: D.SKILLS, skillMain: D.SKILL_MAIN, skillCfg: { spPerLevel: D.CFG.spPerLevel, skillSpPerLevel: D.CFG.skillSpPerLevel, skillMaxLevel: D.CFG.skillMaxLevel, skillRespecGoldPerSp: D.CFG.skillRespecGoldPerSp, energyMax: D.CFG.energyMax, energyPerQuest: D.CFG.energyPerQuest },
-        bots: D.BOTS, arenaCfg: D.ARENA_CFG, races: D.RACES, raceOrder: D.RACE_ORDER, gear: D.EQUIP, shopCfg: D.SHOP_CFG
+        arenaCfg: D.ARENA_CFG, strategies: D.ARENA_STRATEGIES, classAdvantage: D.CLASS_ADVANTAGE, balance: D.BALANCE,
+        equipSlots: D.EQUIP_SLOTS, slotNames: D.SLOT_NAMES, races: D.RACES, raceOrder: D.RACE_ORDER, gear: D.EQUIP, shopCfg: D.SHOP_CFG
       });
     }
     // Ranking online: público, sem expor e-mail ou dados privados. Ordena por
@@ -479,32 +605,41 @@ async function createServer() {
         const S = r.state;
         return { uid: r.uid, name: S.name, cls: S.cls[0] || '', clsName: (D.CLASSES[S.cls[0]] || {}).n || '', race: S.race || 'humano', raceName: (D.RACES[S.race] || D.RACES.humano).n, level: S.level, xp: S.xp, clears: S.clears, streak: S.streak, rank: D.RK[S.rank] ? D.RK[S.rank].k : 'E', rankName: D.RK[S.rank] ? D.RK[S.rank].n : '' };
       });
-      // Bots aparecem no ranking de nível, marcados como BOT.
+      // Adversários simulados entram no ranking de nível como jogadores
+      // normais: nada na resposta pública os identifica (a flag fica só
+      // no servidor, para as regras internas).
       for (const b of D.BOTS) {
         const bs = E.botState(b, 1, Date.now());
-        entries.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, race: b.race || 'humano', raceName: (D.RACES[b.race] || D.RACES.humano).n, level: b.level, xp: 0, clears: 0, streak: 0, rank: D.RK[E.rankOf(bs)] ? D.RK[E.rankOf(bs)].k : 'E', rankName: D.RK[E.rankOf(bs)] ? D.RK[E.rankOf(bs)].n : '', bot: true });
+        entries.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, race: b.race || 'humano', raceName: (D.RACES[b.race] || D.RACES.humano).n, level: b.level, xp: 0, clears: 0, streak: 0, rank: D.RK[E.rankOf(bs)] ? D.RK[E.rankOf(bs)].k : 'E', rankName: D.RK[E.rankOf(bs)] ? D.RK[E.rankOf(bs)].n : '' });
       }
-      const items = E.rankList(entries).map(({ uid, ...rest }) => rest);
+      const page = Math.max(1, +url.searchParams.get('page') || 1);
+      const limit = Math.max(1, Math.min(50, +url.searchParams.get('limit') || 50));
+      const full = E.rankList(entries).map(({ uid, ...rest }) => rest);
+      const items = full.slice((page - 1) * limit, page * limit);
       let myPos = null;
       const me = await auth(req).catch(() => null);
       if (me) { const all = E.rankList(entries); const i = all.findIndex(e => e.uid === me.id); if (i >= 0) myPos = i + 1; }
-      return send(res, 200, { items, total: entries.length, myPos });
+      return send(res, 200, { items, total: entries.length, myPos, page, limit, pages: Math.max(1, Math.ceil(entries.length / limit)) });
     }
-    // Ranking da arena: público, por pontos de arena. Bots entram com 0 pontos,
-    // marcados como BOT; a recompensa semanal em ouro só vai para jogadores reais.
+    // Ranking da arena: público, por pontos de arena. Adversários simulados
+    // entram com 0 pontos, como jogadores normais; a recompensa semanal em
+    // ouro só vai para jogadores reais.
     if (p === '/api/arena/ranking' && m === 'GET') {
       if (limited('ark' + ip, 60, 6e4)) fail(429, 'Muitas consultas. Aguarde.');
       const rows = await db.allChars();
       const entries = rows.filter(r => r.state && r.state.created).map(r => {
         const S = r.state; E.ensureArena(S);
-        return { uid: r.uid, name: S.name, cls: S.cls[0] || '', clsName: (D.CLASSES[S.cls[0]] || {}).n || '', race: S.race || 'humano', raceName: (D.RACES[S.race] || D.RACES.humano).n, level: S.level, points: S.arena.points || 0, wins: S.arena.wins || 0, losses: S.arena.losses || 0, streak: S.arena.streak || 0, bot: false };
+        return { uid: r.uid, name: S.name, cls: S.cls[0] || '', clsName: (D.CLASSES[S.cls[0]] || {}).n || '', race: S.race || 'humano', raceName: (D.RACES[S.race] || D.RACES.humano).n, level: S.level, points: S.arena.points || 0, wins: S.arena.wins || 0, losses: S.arena.losses || 0, streak: S.arena.streak || 0 };
       });
-      for (const b of D.BOTS) entries.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, race: b.race || 'humano', raceName: (D.RACES[b.race] || D.RACES.humano).n, level: b.level, points: 0, wins: 0, losses: 0, streak: 0, bot: true });
-      const items = E.arenaList(entries).map(({ uid, ...rest }) => rest);
+      for (const b of D.BOTS) entries.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, race: b.race || 'humano', raceName: (D.RACES[b.race] || D.RACES.humano).n, level: b.level, points: 0, wins: 0, losses: 0, streak: 0 });
+      const page = Math.max(1, +url.searchParams.get('page') || 1);
+      const limit = Math.max(1, Math.min(50, +url.searchParams.get('limit') || 50));
+      const full = E.arenaList(entries).map(({ uid, ...rest }) => rest);
+      const items = full.slice((page - 1) * limit, page * limit);
       let myPos = null, myPoints = 0;
       const me = await auth(req).catch(() => null);
       if (me) { const all = E.arenaList(entries); const i = all.findIndex(e => e.uid === me.id); if (i >= 0) { myPos = i + 1; myPoints = all[i].points; } }
-      return send(res, 200, { items, total: entries.length, myPos, myPoints, weeklyGold: D.ARENA_CFG.weeklyGold });
+      return send(res, 200, { items, total: entries.length, myPos, myPoints, weeklyGold: D.ARENA_CFG.weeklyGold, page, limit, pages: Math.max(1, Math.ceil(entries.length / limit)) });
     }
 
     // --- autenticação ---
@@ -571,8 +706,9 @@ async function createServer() {
 
     if (p === '/api/auth/logout-all' && m === 'POST') { await db.bumpSv(uid); return send(res, 200, { ok: true }); }
     if (p === '/api/state' && m === 'GET') { const out = await act(uid, null); out.state.isAdmin = isAdmin(user); return send(res, 200, out); }
-    // Adversários da arena: jogadores reais (menos você) + bots, com o tempo
-    // de espera para desafiar cada um de novo e as batalhas que restam hoje.
+    // Adversários da arena: jogadores reais (menos você) + adversários
+    // simulados, com o tempo de espera para desafiar cada um de novo e as
+    // batalhas que restam hoje. Nada na resposta identifica os simulados.
     if (p === '/api/arena/opponents' && m === 'GET') {
       const now = Date.now();
       const row = await db.getChar(uid), S = row ? row.state : E.newState(now);
@@ -581,11 +717,11 @@ async function createServer() {
       const opps = rows.filter(r => r.state && r.state.created && r.uid !== uid).map(r => {
         const o = r.state; E.ensureArena(o, now);
         const last = (S.arena.lastVs && S.arena.lastVs[r.uid]) || 0;
-        return { uid: r.uid, name: o.name, cls: o.cls[0] || '', clsName: (D.CLASSES[o.cls[0]] || {}).n || '', race: o.race || 'humano', raceName: (D.RACES[o.race] || D.RACES.humano).n, level: o.level, rank: D.RK[o.rank] ? D.RK[o.rank].k : 'E', points: o.arena.points || 0, wins: o.arena.wins || 0, bot: false, cdLeft: Math.max(0, Math.ceil((last + D.ARENA_CFG.cooldownMs - now) / 1000)), defendedToday: o.arena.defendedToday || 0, inBattle: !!(o.arena.battle && o.arena.battle.status === 'active') };
+        return { uid: r.uid, name: o.name, cls: o.cls[0] || '', clsName: (D.CLASSES[o.cls[0]] || {}).n || '', race: o.race || 'humano', raceName: (D.RACES[o.race] || D.RACES.humano).n, level: o.level, rank: D.RK[o.rank] ? D.RK[o.rank].k : 'E', points: o.arena.points || 0, wins: o.arena.wins || 0, cdLeft: Math.max(0, Math.ceil((last + D.ARENA_CFG.cooldownMs - now) / 1000)), defendedToday: o.arena.defendedToday || 0, inBattle: !!(o.arena.battle && o.arena.battle.status === 'active') };
       });
       for (const b of D.BOTS) {
         const last = (S.arena.lastVs && S.arena.lastVs[b.id]) || 0;
-        opps.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, race: b.race || 'humano', raceName: (D.RACES[b.race] || D.RACES.humano).n, level: b.level, rank: 'E', points: 0, wins: 0, bot: true, cdLeft: Math.max(0, Math.ceil((last + D.ARENA_CFG.cooldownMs - now) / 1000)), defendedToday: 0, inBattle: false });
+        opps.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, race: b.race || 'humano', raceName: (D.RACES[b.race] || D.RACES.humano).n, level: b.level, rank: 'E', points: 0, wins: 0, cdLeft: Math.max(0, Math.ceil((last + D.ARENA_CFG.cooldownMs - now) / 1000)), defendedToday: 0, inBattle: false });
       }
       opps.sort((a, b) => (b.level - a.level) || String(a.name).localeCompare(String(b.name), 'pt-BR'));
       return send(res, 200, { opponents: opps, battlesLeft: Math.max(0, D.ARENA_CFG.maxBattlesDay - (S.arena.battlesToday || 0)), energy: S.skills ? S.skills.energy : 100, points: S.arena.points || 0 });
@@ -667,7 +803,9 @@ async function createServer() {
       if (!isAdmin(user)) fail(403, 'Acesso negado: só o administrador.');
       if (p === '/api/admin/players' && m === 'GET') {
         const rows = await db.allChars();
-        const items = rows.filter(r => r.state && r.state.created).map(r => ({ uid: r.uid, name: r.state.name, cls: r.state.cls[0] || '', clsName: (D.CLASSES[r.state.cls[0]] || {}).n || '', race: r.state.race || '', level: r.state.level, gold: r.state.gold, xp: r.state.xp, guildId: r.state.guildId || '' }));
+        const items = rows.filter(r => r.state && r.state.created).map(r => ({ uid: r.uid, name: r.state.name, cls: r.state.cls[0] || '', clsName: (D.CLASSES[r.state.cls[0]] || {}).n || '', race: r.state.race || '', level: r.state.level, gold: r.state.gold, xp: r.state.xp, guildId: r.state.guildId || '', bot: false }));
+        // Só o ADM vê quem é adversário simulado (marcado aqui, na rota admin).
+        for (const b of D.BOTS) items.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, race: b.race || '', level: b.level, gold: 0, xp: 0, guildId: '', bot: true });
         return send(res, 200, { items });
       }
       if (p === '/api/admin/ledger' && m === 'GET') {
@@ -756,7 +894,8 @@ async function createServer() {
       console.error(e); send(res, 500, { error: 'Erro no servidor.' });
     }
   });
-  return { server, db };
+  await dedupeNames(); // migração de nomes duplicados (1x por inicialização)
+  return { server, db, dedupeNames };
 }
 
 if (require.main === module) {
