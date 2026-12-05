@@ -77,7 +77,7 @@ async function mail(to, subject, text) {
   return r.ok;
 }
 
-const CLIENT_ACTIONS = new Set(['create', 'avatar', 'rename', 'add', 'drop', 'tstart', 'gps', 'quizAnswer', 'done', 'alloc', 'evolve', 'reclass', 'buy', 'use', 'equip', 'claim', 'extract', 'shUp', 'obj', 'title', 'skillUp', 'skillRespec', 'skillUse', 'arenaFight', 'arenaStrategy', 'chooseClass', 'arenaStart', 'arenaTurn', 'shopBuy', 'shopReroll', 'addAi', 'guildCreate', 'guildJoin', 'guildLeave', 'guildKick', 'bossHit', 'seasonClaim', 'floorFight', 'streakProtect', 'awakenClaim', 'regionFight', 'eventJoin', 'eventClaim', 'legendaryClaim']);
+const CLIENT_ACTIONS = new Set(['create', 'avatar', 'rpmAvatar', 'rename', 'add', 'drop', 'tstart', 'gps', 'quizAnswer', 'done', 'alloc', 'evolve', 'reclass', 'buy', 'use', 'equip', 'claim', 'extract', 'shUp', 'obj', 'title', 'skillUp', 'skillRespec', 'skillUse', 'arenaFight', 'arenaStrategy', 'chooseClass', 'arenaStart', 'arenaTurn', 'shopBuy', 'shopReroll', 'addAi', 'guildCreate', 'guildJoin', 'guildLeave', 'guildKick', 'bossHit', 'seasonClaim', 'floorFight', 'streakProtect', 'awakenClaim', 'regionFight', 'eventJoin', 'eventClaim', 'legendaryClaim']);
 const IMG = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const HEIC_MSG = 'Essa foto está em formato HEIC, que o navegador não lê. Tire outra foto ou escolha uma JPG/PNG da galeria.';
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
@@ -612,7 +612,9 @@ async function createServer() {
         equipSlots: D.EQUIP_SLOTS, slotNames: D.SLOT_NAMES, races: D.RACES, raceOrder: D.RACE_ORDER, gear: D.EQUIP, shopCfg: D.SHOP_CFG,
         // V2.2: faixas de poder, evolução visual, Despertar, mundo, eventos
         powerCfg: D.POWER_CFG, evoStages: D.EVO_STAGES, awakenStages: D.AWAKEN_STAGES, regions: D.REGIONS, events: D.EVENTS, eventNeed: D.EVENT_NEED,
-        legendaryMissions: D.LEGENDARY_MISSIONS, secretAch: D.SECRET_ACH.map(s => ({ id: s.id })), prestigeCfg: D.PRESTIGE_CFG, gearVisualSlots: D.GEAR_VISUAL_SLOTS
+        legendaryMissions: D.LEGENDARY_MISSIONS, secretAch: D.SECRET_ACH.map(s => ({ id: s.id })), prestigeCfg: D.PRESTIGE_CFG, gearVisualSlots: D.GEAR_VISUAL_SLOTS,
+        // V2.3: personagem 3D realista (Ready Player Me)
+        rpm: { host: D.RPM_CFG.host, maxUrlLen: D.RPM_CFG.maxUrlLen, examples: D.RPM_CFG.examples }
       });
     }
     // Ranking online: público, sem expor e-mail ou dados privados. Ordena por
