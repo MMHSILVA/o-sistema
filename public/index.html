@@ -166,6 +166,104 @@ body[data-fx="0"] .pt,body[data-fx="0"] .ring{animation:none}
 body[data-fx="0"] .dmgnum,body[data-fx="0"] .heroic{animation:none}
 body[data-fx="0"] .hpbar>i{transition:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- V2.2: multi-telas (responsivo) ---------- */
+/* Base (1 coluna, sem rolagem horizontal): o conteúdo nunca passa da tela. */
+html,body{overflow-x:hidden}
+img,svg,video,canvas{max-width:100%;height:auto}
+.cols{display:block}
+.cols>.w{min-width:0}
+/* Celular (até 640px): 1 coluna, botões e abas grandes para tocar, texto legível sem zoom. */
+@media (max-width:640px){
+  main{max-width:600px;padding:10px}
+  button,select{min-height:44px}
+  .tabs button{padding:10px 14px;min-height:44px}
+  .hero h1{font-size:28px}
+  .slots{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .modes{grid-template-columns:1fr}
+  .it{flex-wrap:wrap}
+  .hd{flex-wrap:wrap}
+  .fighters{gap:4px}
+  .fighter{padding:8px 4px}
+  .pod{flex-wrap:wrap}
+}
+/* Celular pequeno (até 480px): ataques e aparência em 1–2 colunas. */
+@media (max-width:480px){
+  .atk{grid-template-columns:1fr}
+  .optgrid{grid-template-columns:repeat(2,1fr)}
+}
+/* Tablet (641–1024px): intermediário — conteúdo mais largo, grades com mais colunas. */
+@media (min-width:641px) and (max-width:1024px){
+  main{max-width:860px;padding:18px}
+  .optgrid{grid-template-columns:repeat(4,1fr)}
+  .repgrid{grid-template-columns:repeat(4,1fr)}
+  .slots{grid-template-columns:repeat(3,1fr)}
+}
+/* Tablet em paisagem (900–1024px): 2 colunas de cards, como no desktop. */
+@media (min-width:900px) and (max-width:1024px){
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+  .cols>.hero{grid-column:1/-1}
+  .cols>.w:only-child{grid-column:1/-1}
+}
+/* Desktop (acima de 1024px): centralizado com largura máxima, 2 colunas de cards, abas sem rolagem. */
+@media (min-width:1025px){
+  main{max-width:1120px;padding:22px}
+  .tabs{flex-wrap:wrap;overflow-x:visible}
+  .hero h1{font-size:42px}
+  .optgrid{grid-template-columns:repeat(4,1fr)}
+  .repgrid{grid-template-columns:repeat(4,1fr)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+  .cols>.hero{grid-column:1/-1}
+  .cols>.w:only-child{grid-column:1/-1}
+}
+/* ---------- V2.2: criação — Dark Fantasy + Futuristic System + 3D ---------- */
+/* Mundo medieval escuro (pedra, névoa, portal) + interface System (painéis
+   holográficos translúcidos, ciano padrão, fundo preto/grafite azulado).
+   UM SÓ ESTILO: só a cor muda por raça/classe (--pc raça, --cc classe). */
+.term{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#05080f;border:1px solid #1d3a4d;border-radius:10px;padding:10px 12px;margin-top:10px;box-shadow:0 0 18px #0e749022 inset}
+.term .tline{display:block;color:#7dd3fc;font-size:13px;letter-spacing:.06em;animation:fadein .8s ease both}
+.term .tline.ok{color:#a5f3c8;margin-top:4px;animation-delay:.9s}
+.term .tline::after{content:'▮';color:#22d3ee;animation:blink 1s steps(2) infinite;margin-left:4px}
+@keyframes blink{50%{opacity:0}}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.step{flex:1;min-width:104px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;background:#0b0e14;border:1px solid #2b2f38;border-radius:10px;color:#9aa3b2;font-size:13px;font-weight:600}
+.step .sic{color:#7dd3fc}
+.step.on{border-color:var(--c,#7dd3fc);color:#fff;box-shadow:0 0 0 1px var(--c,#7dd3fc),0 0 16px #0e749044}
+.step.done{border-color:#1d5a3a;color:#a5f3c8}
+.wz{display:grid;grid-template-columns:.9fr 1.4fr .85fr;gap:12px;align-items:start}
+.wz-main,.wz-stage,.wz-info{min-width:0}
+.wz-nav{grid-column:1/-1;display:flex;gap:8px;justify-content:space-between}
+.wz-nav button{flex:1;min-height:44px}
+.wz-nav span{flex:1}
+.classcard.blocked{opacity:.75;border-style:dashed}
+.classcard.blocked b{opacity:.85}
+.cattabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cattab{min-height:44px;flex:1;min-width:70px;border:1px solid #2b2f38;background:#0b0e14;color:#c8d0dc;border-radius:10px;font-weight:600}
+.cattab.on{border-color:#7dd3fc;color:#fff;box-shadow:0 0 12px #0e749055}
+.stage{border-color:#1d3a4d;background:linear-gradient(180deg,#0a0f1a 0%,#07080b 100%)}
+.stage3d{position:relative;min-height:400px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 60% 45% at 50% 85%,color-mix(in srgb,var(--pc,#3aa0ff) 28%,transparent),transparent 70%),radial-gradient(ellipse 80% 60% at 50% 0%,#101827 0%,#05070a 70%);border:1px solid #1d3a4d;box-shadow:inset 0 0 60px #000c,0 0 24px color-mix(in srgb,var(--pc,#3aa0ff) 22%,transparent)}
+.stage3d::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 45% 30% at 50% 100%,color-mix(in srgb,var(--cc,#7dd3fc) 35%,transparent),transparent 70%);animation:portal 4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes portal{from{opacity:.5}to{opacity:1}}
+.stage3d canvas{position:absolute;inset:0}
+.stage-fallback{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:400px;padding:12px}
+.stage-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#7dd3fc;font-size:13px;letter-spacing:.08em;z-index:0}
+.stage-cap{margin-top:10px;font-size:15px}
+.stage-ctl button{flex:1;min-height:44px}
+@media (max-width:1024px){
+  .wz{grid-template-columns:1fr}
+  .wz-stage{order:-1}
+  .wz-nav{grid-column:auto}
+}
+@media (max-width:640px){
+  .stage3d{min-height:320px}
+  .stage-fallback{min-height:320px}
+  .step{min-width:0;flex:1 1 30%;font-size:12px;padding:8px 4px}
+  .wz-nav button{min-height:48px}
+}
+@media (prefers-reduced-motion:reduce){
+  .term .tline,.term .tline::after,.stage3d::before{animation:none}
+}
 </style>
 </head>
 <body data-fx="1">
@@ -182,7 +280,7 @@ const FRAME={f_obsidiana:'#4b5563',f_chamas:'#ff6a2b',f_celestial:'#8fd3ff',f_ab
 const VN={timer:'Cronômetro',gps:'GPS',foto:'Foto',quiz:'Quiz',manual:'Sem prova (50%)'},CAT={fisico:'Físico',mente:'Mente',trabalho:'Trabalho',outro:'Outro'};
 const ATTR=[['FOR','Força','+1% XP de missões físicas'],['INT','Inteligência','+1% XP de estudo e leitura'],['AGI','Agilidade','+1% de ouro'],['RES','Resistência','−1 XP na penalidade diária'],['VIT','Vitalidade','+2% de dano no chefe da dungeon'],['DIS','Disciplina','+1% XP de trabalho e outras']];
 let TOK=localStorage.getItem('st')||'',ST=null,META=null,TAB='mi',OPEN=0,MODE='login',RESET='',PHOTO=null,FX=localStorage.getItem('fx')!=='0',SUG=[],GW=null,GP=[],GT=0,BUSY=false,LEDG=null,RANK=null,RANK_LD=false,ARENA=null,ARENA_LD=false,ARK=null,SEL_GEAR=null;
-let CRE={race:'humano',cls:'',mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura',consent:false,file:null,name:''};
+let CRE={step:1,race:'humano',clsIntent:'',cat:'rosto',lite:false,mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura',consent:false,file:null,name:''};
 let AIADD=null;
 let PHOTO_ERR='';
 
@@ -192,7 +290,8 @@ function setTok(t){TOK=t;t?localStorage.setItem('st',t):localStorage.removeItem(
 let tt;function toast(m,bad){const t=$('toast');t.textContent=m;t.className='on'+(bad?' b':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',3200)}
 function ovl(m){if(!FX)return;const o=$('ov');o.textContent=m;o.className='on';setTimeout(()=>o.className='',2200)}
 function showEv(e){toast(e.m,e.t==='bad');if(['level','rank','evolve','awaken'].includes(e.t))ovl(e.m)}
-function take(j){if(j.state){ST=j.state;ST.at=Date.now();try{ST._uid=JSON.parse(atob(TOK.split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).u}catch(e){}}(j.ev||[]).forEach(showEv)}
+let DANGER=null;
+function take(j){if(j.state){ST=j.state;ST.at=Date.now();try{ST._uid=JSON.parse(atob(TOK.split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).u}catch(e){}}if(j.danger){DANGER=j.danger}(j.ev||[]).forEach(showEv)}
 async function doAct(a,x){if(BUSY)return;BUSY=true;try{take(await api('/api/act',{a,...x}))}catch(e){toast(e.message,1)}BUSY=false;render()}
 async function load(){try{take(await api('/api/state'));if(ST.avatar.mode==='photo'&&!PHOTO)PHOTO=(await api('/api/photo')).data}catch(e){}}
 
@@ -254,7 +353,17 @@ function avatar(S,sz=150){const c=S.calc.color,tier=S.level>=30?2:S.level>=10?1:
     : outfit==='traje real'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#7c3aed" opacity=".92"/><path d="M24 150c0-34 6-50 12-62l84 0c6 12 12 28 12 62z" fill="#4c1d95" opacity=".5"/><rect x="34" y="104" width="52" height="5" fill="#e6b422"/><path d="M52 92l8-6 8 6-8 4z" fill="#e6b422"/>`
     : `<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".85"/><path d="M28 100q10-12 22-8M92 100q-10-12-22-8" fill="none" stroke="#fff8" stroke-width="3"/>`;
   const head=PHOTO&&S.avatar.mode==='photo'?`<clipPath id="cp"><circle cx="60" cy="50" r="24"/></clipPath><image href="${PHOTO}" x="36" y="26" width="48" height="48" clip-path="url(#cp)" preserveAspectRatio="xMidYMid slice"/><circle cx="60" cy="50" r="24" fill="none" stroke="${c}" stroke-width="2"/>`:`<circle cx="60" cy="50" r="24" fill="${skin}"/>${hair}<path d="M46 36q8-10 20-8" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>${eyes}<path d="M46 46q6-4 12-1M70 45q6-3 12 1" fill="none" stroke="${hairC}" stroke-width="2.5" stroke-linecap="round"/><path d="M55 62q5 4 10 0" fill="none" stroke="#7a3b2e" stroke-width="2" stroke-linecap="round"/><ellipse cx="60" cy="70" rx="13" ry="4" fill="#000" opacity=".18"/>`;
-  return `<svg width="${sz}" height="${sz*1.25}" viewBox="0 0 120 150" role="img" aria-label="Personagem"><defs><radialGradient id="ag"><stop offset="0" stop-color="${ac}" stop-opacity=".55"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient></defs><rect x="2" y="2" width="116" height="146" rx="14" fill="#0b0d12"/><circle class="ring" cx="60" cy="80" r="56" fill="none" stroke="${c}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="4 7"/><circle class="au" cx="60" cy="80" r="62" fill="url(#ag)"/><circle class="pt" cx="22" cy="40" r="2.5" fill="${ac}"/><circle class="pt" cx="98" cy="34" r="2" fill="${ac}" style="animation-delay:.7s"/><circle class="pt" cx="104" cy="70" r="2.5" fill="${ac}" style="animation-delay:1.4s"/><circle class="pt" cx="16" cy="74" r="2" fill="${ac}" style="animation-delay:2s"/><ellipse cx="60" cy="146" rx="34" ry="5" fill="#000" opacity=".5"/>${body}<circle cx="30" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/><circle cx="90" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/><rect x="30" y="116" width="60" height="7" rx="2" fill="#0008"/><rect x="54" y="116" width="12" height="7" fill="${rk[1]}"/><path d="M60 104l6 6-6 6-6-6z" fill="${rk[1]}" opacity=".9"/><text x="60" y="138" text-anchor="middle" font-size="9" fill="${rk[1]}" opacity=".85">✦ ✦ ✦</text>${tier>=1?`<path d="M22 102q12-14 26-10v14q-14-2-26 8zM98 102q-12-14-26-10v14q14-2 26 8z" fill="#2b2f38" stroke="${c}"/>`:''}${tier>=2?`<path d="M42 28l8-10 10 8 10-8 8 10" fill="none" stroke="${rk[1]}" stroke-width="3"/>`:''}${head}<rect x="2" y="2" width="116" height="146" rx="14" fill="none" stroke="${fc}" stroke-width="4"/>${S.calc.rank.i>=3?[[6,6],[114,6],[6,144],[114,144]].map(p=>`<path d="M${p[0]} ${p[1]-5}l5 5-5 5-5-5z" fill="${rk[1]}"/>`).join(''):''}</svg>`}
+  // V2.2: evolução visual (moldura pela cor do marco de nível), Despertar
+  // (anel dourado) e equipamentos visíveis (arma e elmo equipados).
+  const evoF=(S.calc&&S.calc.evo&&S.calc.evo.frame)||fc;
+  const awStage=(S.calc&&S.calc.awaken&&S.calc.awaken.stage)||0;
+  const gv=(S.calc&&S.calc.gearVisual)||[];
+  const gvItem=s=>{const x=gv.find(y=>y.slot===s);return x?x.item:null};
+  const wArma=gvItem('arma'), wElmo=gvItem('elmo'), wBotas=gvItem('botas');
+  const weapon=wArma?`<g><rect x="102" y="60" width="5" height="52" rx="2" fill="${wArma.color}"/><path d="M100 60l4-12 4 12z" fill="${wArma.color}"/><rect x="96" y="58" width="17" height="4" rx="2" fill="#8a909b"/></g>`:'';
+  const helmet=wElmo?`<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-4-6-12-9-24-9s-20 3-24 9z" fill="${wElmo.color}" opacity=".85"/><path d="M60 26l5 6-5 6-5-6z" fill="${wElmo.color}"/>`:'';
+  const boots=wBotas?`<rect x="44" y="138" width="14" height="8" rx="2" fill="${wBotas.color}"/><rect x="62" y="138" width="14" height="8" rx="2" fill="${wBotas.color}"/>`:'';
+  return `<svg width="${sz}" height="${sz*1.25}" viewBox="0 0 120 150" role="img" aria-label="Personagem"><defs><radialGradient id="ag"><stop offset="0" stop-color="${ac}" stop-opacity=".55"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient></defs><rect x="2" y="2" width="116" height="146" rx="14" fill="#0b0d12"/><circle class="ring" cx="60" cy="80" r="56" fill="none" stroke="${c}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="4 7"/>${awStage?`<circle cx="60" cy="80" r="66" fill="none" stroke="#ffd36b" stroke-width="2" stroke-dasharray="2 6" class="ring"/>`:''}<circle class="au" cx="60" cy="80" r="62" fill="url(#ag)"/><circle class="pt" cx="22" cy="40" r="2.5" fill="${ac}"/><circle class="pt" cx="98" cy="34" r="2" fill="${ac}" style="animation-delay:.7s"/><circle class="pt" cx="104" cy="70" r="2.5" fill="${ac}" style="animation-delay:1.4s"/><circle class="pt" cx="16" cy="74" r="2" fill="${ac}" style="animation-delay:2s"/><ellipse cx="60" cy="146" rx="34" ry="5" fill="#000" opacity=".5"/>${body}${weapon}${boots}<circle cx="30" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/><circle cx="90" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/><rect x="30" y="116" width="60" height="7" rx="2" fill="#0008"/><rect x="54" y="116" width="12" height="7" fill="${rk[1]}"/><path d="M60 104l6 6-6 6-6-6z" fill="${rk[1]}" opacity=".9"/><text x="60" y="138" text-anchor="middle" font-size="9" fill="${rk[1]}" opacity=".85">✦ ✦ ✦</text>${tier>=1?`<path d="M22 102q12-14 26-10v14q-14-2-26 8zM98 102q-12-14-26-10v14q14-2 26 8z" fill="#2b2f38" stroke="${c}"/>`:''}${tier>=2?`<path d="M42 28l8-10 10 8 10-8 8 10" fill="none" stroke="${rk[1]}" stroke-width="3"/>`:''}${head}${helmet}<rect x="2" y="2" width="116" height="146" rx="14" fill="none" stroke="${evoF}" stroke-width="4"/>${S.calc.rank.i>=3?[[6,6],[114,6],[6,144],[114,144]].map(p=>`<path d="M${p[0]} ${p[1]-5}l5 5-5 5-5-5z" fill="${rk[1]}"/>`).join(''):''}</svg>`}
 
 // ---------- telas ----------
 function vAuth(){
@@ -279,27 +388,309 @@ function previewState(){
   const r=META.races[CRE.race]||META.races.humano;
   return {name:CRE.name||'Seu personagem',level:1,race:CRE.race,previewColor:r.color,avatar:{mode:CRE.mode,skin:CRE.skin,hair:CRE.hair,style:CRE.style,eyes:CRE.eyes,outfit:CRE.outfit,consent:CRE.consent},equip:{frame:'',aura:''},calc:{color:r.color,rank:{i:0}}};
 }
+// ---------- personagem 3D (criação) ----------
+// Dark Fantasy no mundo, Futuristic System na interface, personagem 3D no
+// centro. Modelo PROCEDURAL construído em código com Three.js (CDN, com
+// fallback para o avatar SVG se offline ou sem WebGL). Não há modelos GLB
+// definitivos no projeto — a arquitetura (slots + loadGLB) já está pronta
+// para recebê-los depois. Tudo aqui é só visual: não muda atributos,
+// habilidades, XP, ouro ou regras.
+const THREE_CDN='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';
+const PART_SLOTS=['cabeca','torso','bracos','pernas','armadura','arma','acessorios'];
+let C3D={ready:false,loading:false,failed:false,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{}};
+function registerPart(slot,obj){if(!PART_SLOTS.includes(slot))return false;C3D.slots[slot]=obj;return true}
+// Arquitetura pronta para modelos GLB/GLTF definitivos (ainda não existem
+// no projeto). Quando houver um .glb, importa o GLTFLoader do CDN, carrega
+// o modelo e o registra no slot, substituindo a parte procedural.
+async function loadGLB(url,slot){
+  if(!PART_SLOTS.includes(slot))return false;
+  try{
+    if(typeof THREE==='undefined')return false;
+    const mod=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+    const loader=new mod.GLTFLoader();
+    const gltf=await loader.loadAsync(url);
+    registerPart(slot,gltf.scene);
+    return true;
+  }catch(e){return false}
+}
+function reducedMotion(){try{return typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
+function loadThree(){
+  if(C3D.loading||C3D.failed||typeof THREE!=='undefined')return;
+  try{
+    const s=document.createElement('script');
+    if(!s||typeof s.addEventListener!=='function'){C3D.failed=true;return}
+    C3D.loading=true;s.src=THREE_CDN;s.async=true;
+    s.addEventListener('load',()=>{C3D.loading=false;maybeInit3D()});
+    s.addEventListener('error',()=>{C3D.loading=false;C3D.failed=true;showStageFallback()});
+    const h=document.head||(document.getElementsByTagName&&document.getElementsByTagName('head')[0]);
+    if(!h){C3D.failed=true;return}
+    h.appendChild(s);
+  }catch(e){C3D.failed=true}
+}
+function showStageFallback(){try{const fb=document.getElementById('stageSvg');if(fb)fb.style.display='';const ld=document.getElementById('stageLoad');if(ld)ld.style.display='none'}catch(e){}}
+function maybeInit3D(){
+  try{
+    const holder=document.getElementById('stage3d');
+    if(!holder){stop3D();return}
+    if(CRE.lite){stop3D();showStageFallback();return}
+    if(typeof THREE==='undefined'){loadThree();showStageFallback();return}
+    if(!C3D.renderer){init3D(holder)}else{resize3D();updateCharacter3D()}
+  }catch(e){C3D.failed=true;showStageFallback()}
+}
+function resize3D(){
+  try{
+    if(!C3D.renderer||!C3D.holder)return;
+    const w=C3D.holder.clientWidth||320,h=C3D.holder.clientHeight||400;
+    C3D.renderer.setSize(w,h,false);
+    C3D.camera.aspect=w/h;C3D.camera.updateProjectionMatrix();
+  }catch(e){}
+}
+function disposeGroup(g){
+  if(!g)return;
+  g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose&&m.dispose())}});
+}
+function buildCharacter3D(){
+  // Modelo procedural modular: cabeça/corpo/braços/pernas/armadura/arma,
+  // cores por raça/classe, cabelo e vestimenta trocando de verdade.
+  const T=THREE,race=META.races[CRE.race]||META.races.humano;
+  const clsId=CRE.clsIntent||'',cls=clsId?META.classes[clsId]:null;
+  const skin=SK[CRE.skin||0],hairC=HR[CRE.hair||0],eyeC=EYC[CRE.eyes||0];
+  const OUTF3D={'armadura':{c:'#8a909b',metal:.75,shape:'armor'},'manto':{c:null,shape:'robe'},'tunica':{c:null,shape:'robe'},'traje sombra':{c:'#1a1a2e',metal:.2,shape:'shadow'},'armadura dourada':{c:'#e6b422',metal:.85,shape:'armor'},'manto arcano':{c:'#3b82f6',metal:.1,shape:'robe'},'armadura de couro':{c:'#8b5a2b',metal:.2,shape:'armor'},'traje real':{c:'#7c3aed',metal:.3,shape:'robe'}};
+  const of=OUTF3D[CRE.outfit]||OUTF3D.armadura,oc=of.c||race.color;
+  const shadow=CRE.race==='sombra';
+  const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
+  const M=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x||0,y||0,z||0);return o};
+  if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group)}
+  const g=new T.Group(),slots={};
+  const bodyMat=mat(shadow?'#241a33':skin,{transparent:shadow,opacity:shadow?.88:1});
+  const clothMat=mat(oc,{metalness:of.metal,roughness:of.metal>.5?.35:.8,transparent:shadow,opacity:shadow?.9:1});
+  // pernas + botas
+  const legs=new T.Group();
+  legs.add(M(new T.CylinderGeometry(.085,.075,.7,10),bodyMat,-.12,.35,0));
+  legs.add(M(new T.CylinderGeometry(.085,.075,.7,10),bodyMat,.12,.35,0));
+  legs.add(M(new T.BoxGeometry(.16,.12,.26),mat('#2b2f38'),-.12,.06,.04));
+  legs.add(M(new T.BoxGeometry(.16,.12,.26),mat('#2b2f38'),.12,.06,.04));
+  g.add(legs);slots.pernas=legs;
+  // torso / vestimenta
+  const torso=new T.Group();
+  if(of.shape==='robe'){
+    const robe=M(new T.ConeGeometry(.46,1.5,12),clothMat,0,.75,0);torso.add(robe);
+    torso.add(M(new T.CylinderGeometry(.2,.24,.6,10),clothMat,0,1.15,0));
+  }else{
+    torso.add(M(new T.CylinderGeometry(.2,.24,.65,10),clothMat,0,1.05,0));
+    torso.add(M(new T.BoxGeometry(.5,.38,.3),mat(oc,{metalness:.85,roughness:.3}),0,1.12,0)); // peitoral
+    torso.add(M(new T.BoxGeometry(.52,.06,.32),mat('#00000088'),0,.92,0)); // cinto
+  }
+  g.add(torso);slots.torso=torso;
+  const armor=new T.Group();
+  if(of.shape==='armor'){
+    armor.add(M(new T.SphereGeometry(.13,10,8),mat(oc,{metalness:.8,roughness:.3}),-.3,1.32,0));
+    armor.add(M(new T.SphereGeometry(.13,10,8),mat(oc,{metalness:.8,roughness:.3}),.3,1.32,0));
+  }
+  g.add(armor);slots.armadura=armor;
+  // braços
+  const arms=new T.Group();
+  const armL=M(new T.CylinderGeometry(.065,.06,.62,10),bodyMat,-.32,1.02,0);armL.rotation.z=.18;
+  const armR=M(new T.CylinderGeometry(.065,.06,.62,10),bodyMat,.32,1.02,0);armR.rotation.z=-.18;
+  arms.add(armL,armR);
+  arms.add(M(new T.SphereGeometry(.07,8,8),bodyMat,-.42,.72,0));
+  arms.add(M(new T.SphereGeometry(.07,8,8),bodyMat,.42,.72,0));
+  g.add(arms);slots.bracos=arms;
+  // cabeça + rosto
+  const head=new T.Group();
+  head.add(M(new T.SphereGeometry(.22,16,14),bodyMat,0,1.78,0));
+  head.add(M(new T.SphereGeometry(.026,8,8),mat(eyeC,{emissive:eyeC,emissiveIntensity:.6}),-.07,1.8,.19));
+  head.add(M(new T.SphereGeometry(.026,8,8),mat(eyeC,{emissive:eyeC,emissiveIntensity:.6}),.07,1.8,.19));
+  const st=CRE.style||0,hm=mat(hairC,{roughness:.85});
+  if(st===0)head.add(M(new T.SphereGeometry(.225,14,10,0,Math.PI*2,0,Math.PI*.55),hm,0,1.8,0));
+  else if(st===1){head.add(M(new T.SphereGeometry(.225,14,10,0,Math.PI*2,0,Math.PI*.55),hm,0,1.8,0));head.add(M(new T.BoxGeometry(.3,.7,.08),hm,0,1.35,-.2))}
+  else if(st===2){for(const dx of [-.12,0,.12]){const c=M(new T.ConeGeometry(.06,.28,6),hm,dx,2.02,0);c.rotation.z=-dx*1.2;head.add(c)}}
+  else if(st===3){head.add(M(new T.SphereGeometry(.225,14,10,0,Math.PI*2,0,Math.PI*.55),hm,0,1.8,0));head.add(M(new T.CylinderGeometry(.05,.03,.55,8),hm,0,1.45,-.22))}
+  else if(st===4){head.add(M(new T.BoxGeometry(.07,.2,.34),hm,0,2.0,0))}
+  else if(st===5){const t=M(new T.SphereGeometry(.14,10,8),hm,0,1.98,.1);t.scale.set(1,.7,1);head.add(t)}
+  else if(st===6){head.add(M(new T.SphereGeometry(.225,14,10,0,Math.PI*2,0,Math.PI*.55),hm,0,1.8,0));head.add(M(new T.CylinderGeometry(.045,.03,.5,8),hm,.24,1.5,0))}
+  else if(st===7){/* careca: sem cabelo */}
+  // traços raciais
+  if(CRE.race==='elfo'){for(const s of [-1,1]){const e=M(new T.ConeGeometry(.05,.22,6),bodyMat,s*.28,1.82,0);e.rotation.z=s*-1.2;head.add(e)}}
+  if(CRE.race==='demonio'){for(const s of [-1,1]){const h=M(new T.ConeGeometry(.05,.26,6),mat('#3a0d0d',{roughness:.5}),s*.13,2.02,0);h.rotation.z=s*.35;head.add(h)}}
+  if(CRE.race==='celestial'){const halo=M(new T.TorusGeometry(.3,.02,8,32),mat('#e6b422',{emissive:'#e6b422',emissiveIntensity:.9}),0,2.12,0);halo.rotation.x=Math.PI/2;head.add(halo)}
+  g.add(head);slots.cabeca=head;
+  // arma da classe pretendida (só aparece se houver intenção escolhida)
+  const weapon=new T.Group();
+  if(cls){
+    const cc=cls.color;
+    if(clsId==='guerreiro'||clsId==='paladino'){
+      weapon.add(M(new T.BoxGeometry(.07,.85,.02),mat('#dfe6ee',{metalness:.9,roughness:.2}),.5,1.05,0));
+      weapon.add(M(new T.BoxGeometry(.2,.04,.04),mat(cc),.5,.62,0));
+      weapon.add(M(new T.CylinderGeometry(.025,.025,.18,8),mat('#3a2c1a'),.5,.52,0));
+    }
+    if(clsId==='mago'){
+      weapon.add(M(new T.CylinderGeometry(.03,.03,1.3,8),mat('#5a3a1a'),-.5,1.1,0));
+      weapon.add(M(new T.SphereGeometry(.09,10,8),mat(cc,{emissive:cc,emissiveIntensity:1}),-.5,1.82,0));
+    }
+    if(clsId==='assassino'){
+      for(const s of [-1,1]){weapon.add(M(new T.BoxGeometry(.04,.34,.015),mat('#dfe6ee',{metalness:.9,roughness:.2}),s*.5,.85,0))}
+    }
+    if(clsId==='paladino'||clsId==='guardiao'){
+      const sh=M(new T.CylinderGeometry(.3,.3,.05,20),mat(cc,{metalness:.6,roughness:.4}),-.52,1.05,0);
+      sh.rotation.z=Math.PI/2;weapon.add(sh);
+      weapon.add(M(new T.SphereGeometry(.07,8,8),mat('#e6b422',{metalness:.8}),-.52,1.05,.05));
+    }
+  }
+  g.add(weapon);slots.arma=weapon;
+  // anel de aura no chão + portal
+  const aura=new T.Group();
+  const ring=M(new T.TorusGeometry(.75,.03,8,48),mat(race.color,{emissive:race.color,emissiveIntensity:1.2}),0,.02,0);
+  ring.rotation.x=-Math.PI/2;aura.add(ring);
+  const portal=M(new T.TorusGeometry(.95,.05,8,48),mat(cls?cls.color:race.color,{emissive:cls?cls.color:race.color,emissiveIntensity:.8,transparent:true,opacity:.7}),0,.02,0);
+  portal.rotation.x=-Math.PI/2;aura.add(portal);
+  g.add(aura);slots.acessorios=aura;
+  // partículas mágicas ao redor
+  const n=70,pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,r=.6+Math.random()*1.1;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=Math.random()*2.4;pos[i*3+2]=Math.sin(a)*r}
+  const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));
+  const pts=new T.Points(pg,new T.PointsMaterial({color:race.color,size:.05,transparent:true,opacity:.85}));
+  g.add(pts);C3D.parts=pts;
+  // chão
+  const ground=M(new T.CircleGeometry(1.15,32),mat('#0a0c12',{roughness:1}),0,0,0);
+  ground.rotation.x=-Math.PI/2;g.add(ground);
+  C3D.group=g;C3D.slots=slots;
+  C3D.scene.add(g);
+}
+function updateCharacter3D(){if(!C3D.renderer||!C3D.scene)return;try{buildCharacter3D()}catch(e){}}
+function animate3D(){
+  if(!C3D.renderer)return;
+  const loop=t=>{
+    if(!C3D.renderer)return;
+    C3D.raf=(typeof requestAnimationFrame==='function')?requestAnimationFrame(loop):0;
+    if(typeof document!=='undefined'&&document.hidden)return;
+    const time=(t||0)/1000,reduce=reducedMotion();
+    if(C3D.group&&FX&&!reduce){
+      C3D.group.position.y=Math.sin(time*1.6)*.02;
+      const s=1+Math.sin(time*1.6)*.008;C3D.group.scale.set(1,s,1);
+      if(!C3D.dragging)C3D.group.rotation.y+=.0035;
+    }
+    if(C3D.spin>0&&C3D.group){C3D.group.rotation.y+=.14;C3D.spin-=.14}
+    if(C3D.parts)C3D.parts.rotation.y+=.0012;
+    try{C3D.renderer.render(C3D.scene,C3D.camera)}catch(e){}
+  };
+  C3D.raf=(typeof requestAnimationFrame==='function')?requestAnimationFrame(loop):0;
+}
+function stop3D(){
+  try{if(C3D.raf&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(C3D.raf)}catch(e){}
+  C3D.raf=0;
+  if(C3D.renderer){try{C3D.renderer.dispose()}catch(e){}C3D.renderer=null}
+  if(C3D.group){disposeGroup(C3D.group);C3D.group=null}
+  C3D.scene=null;C3D.camera=null;C3D.holder=null;
+}
+function init3D(holder){
+  try{
+    const cv=document.createElement('canvas');
+    if(!cv||typeof cv.getContext!=='function'){C3D.failed=true;return}
+    const isMobile=(typeof window!=='undefined'&&window.innerWidth<640);
+    const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!isMobile,alpha:true});
+    renderer.setPixelRatio(Math.min((typeof window!=='undefined'&&window.devicePixelRatio)||1,isMobile?1.5:2));
+    const scene=new THREE.Scene();
+    const camera=new THREE.PerspectiveCamera(42,1,.1,100);
+    camera.position.set(0,1.4,4.4);camera.lookAt(0,1.05,0);
+    scene.add(new THREE.AmbientLight(0xffffff,.75));
+    const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(2,4,3);scene.add(dl);
+    const pl=new THREE.PointLight((META.races[CRE.race]||{}).color||'#3aa0ff',12,7);pl.position.set(0,2.2,1.6);scene.add(pl);
+    C3D.renderer=renderer;C3D.scene=scene;C3D.camera=camera;C3D.holder=holder;
+    holder.appendChild(cv);
+    const fb=document.getElementById('stageSvg');if(fb)fb.style.display='none';
+    const ld=document.getElementById('stageLoad');if(ld)ld.style.display='none';
+    buildCharacter3D();resize3D();
+    cv.style.touchAction='none';cv.style.width='100%';cv.style.height='100%';cv.style.display='block';
+    cv.addEventListener('pointerdown',e=>{C3D.dragging=true;C3D.px=e.clientX;C3D.py=e.clientY;if(cv.setPointerCapture)try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+    cv.addEventListener('pointermove',e=>{if(!C3D.dragging||!C3D.group)return;const dx=e.clientX-C3D.px,dy=e.clientY-C3D.py;C3D.px=e.clientX;C3D.py=e.clientY;C3D.group.rotation.y+=dx*.008;C3D.group.rotation.x=Math.max(-.2,Math.min(.3,(C3D.group.rotation.x||0)+dy*.004))});
+    const end=()=>{C3D.dragging=false};
+    cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+    cv.addEventListener('wheel',e=>{e.preventDefault();C3D.camera.position.z=Math.max(3,Math.min(7,C3D.camera.position.z+(e.deltaY>0?.4:-.4)))},{passive:false});
+    if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',resize3D);
+    animate3D();
+  }catch(e){C3D.failed=true;C3D.renderer=null;showStageFallback()}
+}
+function classCard(id){
+  const cl=META.classes[id],r=META.races[CRE.race]||META.races.humano;
+  const allowed=r.allowed.includes(id);
+  const main=META.skills[META.skillMain[id]];
+  return `<button class="cls classcard${allowed?'':' blocked'}" data-a="ccls" data-k="${id}" aria-pressed="${CRE.clsIntent===id}" aria-disabled="${!allowed}" style="--k:${cl.color}"><b style="color:${cl.color}">⚔ ${cl.n}</b>${CRE.clsIntent===id?'<span class="chipok">pretendida</span>':''}<div class="dm">${cl.d}</div>
+  <div class="dm">Habilidade principal: <b style="color:${cl.color}">${main?main.n:''}</b></div>
+  ${allowed?`<div class="dm ok">Liberada para ${r.n} — sua classe será despertada no nível 5.</div>`:`<div class="dm bd">Bloqueada para ${r.n} — ${r.n} não pode ser ${cl.n}.</div>`}</button>`}
+const WZ_STEPS=[['Identidade','◉'],['Raça','◆'],['Classe','⚔'],['Personalização','✎'],['Despertar','✦']];
 function vCreate(){
+  const step=CRE.step||1;
+  return `<div class="w wzhead"><h2>O Despertar</h2>
+  <div class="term"><span class="tline">INICIALIZANDO PROTOCOLO DE CRIAÇÃO...</span><span class="tline ok">IDENTIDADE DO JOGADOR DETECTADA.</span></div>
+  <div class="steps" role="tablist" aria-label="Etapas da criação">${WZ_STEPS.map(([n,ic],i)=>`<button class="step${step===i+1?' on':''}${step>i+1?' done':''}" data-a="cw" data-s="${i+1}" aria-current="${step===i+1}"><span class="sic">${ic}</span><span>${i+1}. ${n}</span></button>`).join('')}</div></div>
+  <div class="wz">
+    <div class="wz-main">${vStep(step)}</div>
+    <div class="wz-stage">${stageHTML()}</div>
+    <div class="wz-info">${vStepInfo(step)}</div>
+    <div class="wz-nav">${step>1?`<button data-a="cw" data-s="${step-1}">← Voltar</button>`:'<span></span>'}${step<5?`<button class="pr" data-a="cnext">Continuar →</button>`:''}</div>
+  </div>`;
+}
+function vStep(step){
   const R=META.races,r=R[CRE.race]||R.humano;
-  const allowed=r.allowed.map(c=>META.classes[c].n).join(', ');
-  return `<div class="w"><h2>O Despertar</h2><div class="dm">Você foi escolhido. Primeiro escolha sua raça — a classe só vem no nível 5.</div><input id="cn" type="text" maxlength="24" placeholder="Nome do personagem" value="${esc(CRE.name)}" aria-label="Nome" style="margin-top:10px"></div>
-  <div class="w"><h3>Raça</h3><div class="cc">${META.raceOrder.map(raceCard).join('')}</div><div class="dm" style="margin-top:8px">Cada raça é forte contra uma e fraca contra outra. A raça não muda depois.</div></div>
-  <div class="w"><h3>Prévia do personagem</h3><div class="preview" style="--pc:${r.color}"><div class="hd"><div class="av">${avatar(previewState(),150)}</div><div style="flex:1;min-width:0"><b style="font-size:19px">${esc(CRE.name||'Seu personagem')}</b><div style="margin-top:4px"><span class="chipok">${r.n}</span> <span class="chip">nível 1</span></div><div class="dm" style="margin-top:6px">${r.d}</div><div class="dm" style="margin-top:6px">Classe: <b>bloqueada até o nível 5</b></div><div class="dm">No nível 5 você poderá ser:</div><div class="chips">${r.allowed.map(c=>`<span class="chipok">${META.classes[c].n}</span>`).join('')}</div>${CRE.mode==='photo'?'<div class="dm" style="margin-top:6px">Rosto: sua foto (enviada ao despertar). O corpo é a vestimenta escolhida abaixo.</div>':''}</div></div></div></div>
-  <div class="w"><h3>Aparência</h3><div class="add" style="margin:0"><button class="modecard" data-a="cm" data-v="manual" aria-pressed="${CRE.mode==='manual'}"><span class="mic">✎</span><span><b>Criar manualmente</b><small>Escolha pele, cabelo, olhos e roupa</small></span></button><button class="modecard" data-a="cm" data-v="photo" aria-pressed="${CRE.mode==='photo'}"><span class="mic">◉</span><span><b>Usar uma foto</b><small>Seu rosto no personagem</small></span></button></div>
-  ${CRE.mode==='manual'?`<div class="dm" style="margin-top:10px">Pele</div><div class="optgrid">${SK.map((c,i)=>`<button class="optcard" data-a="cs" data-i="${i}" aria-pressed="${CRE.skin===i}" aria-label="Pele ${SKN[i]}"><span class="swd" style="background:${c}"></span><span class="onm">${SKN[i]}</span></button>`).join('')}</div>
-  <div class="dm">Cor do cabelo</div><div class="optgrid">${HR.map((c,i)=>`<button class="optcard" data-a="ch" data-i="${i}" aria-pressed="${CRE.hair===i}" aria-label="Cabelo ${HRN[i]}"><span class="swd" style="background:${c}"></span><span class="onm">${HRN[i]}</span></button>`).join('')}</div>
-  <div class="dm">Estilo de cabelo</div><div class="add" style="margin:0">${['Curto','Longo','Espetado','Preso','Moicano','Topete','Trança','Careca'].map((n,i)=>`<button data-a="cst" data-i="${i}" aria-pressed="${CRE.style===i}">${n}</button>`).join('')}</div>
-  <div class="dm" style="margin-top:8px">Cor dos olhos</div><div class="optgrid">${EYC.map((c,i)=>`<button class="optcard" data-a="ce" data-i="${i}" aria-pressed="${CRE.eyes===i}" aria-label="Olhos ${EYN[i]}"><span class="swd" style="background:${c}"></span><span class="onm">${EYN[i]}</span></button>`).join('')}</div>
-  <div class="dm" style="margin-top:8px">Vestimenta</div><div class="optgrid">${OUTF.map(([v,n,ic,d])=>`<button class="optcard" data-a="co" data-v="${v}" aria-pressed="${CRE.outfit===v}"><span class="mic" style="font-size:20px">${ic}</span><span class="onm"><b>${n}</b></span><span class="onm dm">${d}</span></button>`).join('')}</div>`
+  if(step===1)return `<div class="w"><h3>1 · Identidade</h3><div class="dm">O Sistema detectou um novo jogador. Escolha o nome que ecoará pelo mundo — ele é único: ninguém mais pode usar o mesmo nome.</div><input id="cn" type="text" maxlength="24" placeholder="Nome do personagem" value="${esc(CRE.name)}" aria-label="Nome" style="margin-top:10px"><div class="dm" style="margin-top:6px">Mínimo 2 letras. Se o nome já existir, o Sistema avisará no Despertar.</div></div>`;
+  if(step===2)return `<div class="w"><h3>2 · Raça</h3><div class="dm">Sua origem define bônus, vantagens e quais classes você poderá despertar no nível 5. A raça não muda depois.</div><div class="cc">${META.raceOrder.map(raceCard).join('')}</div></div>`;
+  if(step===3)return `<div class="w"><h3>3 · Classe — intenção</h3><div class="dm"><b>PREVIEW:</b> sua classe será despertada no nível 5. Aqui você escolhe a classe que pretende seguir — só as permitidas para a raça ${r.n}. Você pode mudar a intenção até o nível 5.</div><div class="cc">${Object.keys(META.classes).map(classCard).join('')}</div><div class="add"><button data-a="cclsClear">Decidir depois (sem intenção)</button></div></div>`;
+  if(step===4){
+    const cats=[['rosto','Rosto'],['pele','Pele'],['cabelo','Cabelo'],['olhos','Olhos'],['vestimenta','Vestimenta']];
+    return `<div class="w"><h3>4 · Personalização</h3><div class="cattabs" role="tablist" aria-label="Categorias de personalização">${cats.map(([k,n])=>`<button class="cattab${CRE.cat===k?' on':''}" data-a="ccat" data-v="${k}">${n}</button>`).join('')}</div>${vCat(CRE.cat||'rosto')}</div>`;
+  }
+  const intent=CRE.clsIntent?META.classes[CRE.clsIntent]:null;
+  const styleNames=['Curto','Longo','Espetado','Preso','Moicano','Topete','Trança','Careca'];
+  return `<div class="w"><h3>5 · Despertar</h3><div class="dm">Tudo pronto, jogador. Revise seu destino:</div>
+  <div class="it"><span><b>Nome</b><div class="dm">${esc(CRE.name||'—')}</div></span></div>
+  <div class="it"><span><b>Raça</b><div class="dm" style="color:${r.color}">${r.n}</div></span></div>
+  <div class="it"><span><b>Classe pretendida</b><div class="dm">${intent?`<span style="color:${intent.color}">${intent.n}</span> — despertada no nível 5`:'Sem intenção — você decide no nível 5'}</div></span></div>
+  <div class="it"><span><b>Aparência</b><div class="dm">${SKN[CRE.skin]} · cabelo ${HRN[CRE.hair]} (${styleNames[CRE.style]}) · olhos ${EYN[CRE.eyes]} · ${(OUTF.find(o=>o[0]===CRE.outfit)||[])[1]||CRE.outfit}</div></span></div>
+  <div class="dm" style="margin-top:8px">A sequência vai escurecer o ambiente, erguer partículas mágicas e envolver seu personagem na energia da classe. A animação não muda atributos, habilidades ou recompensas.</div>
+  <div class="add"><button class="pr" data-a="cawake" style="width:100%">✦ Iniciar Despertar</button></div></div>`;
+}
+function vCat(cat){
+  if(cat==='pele')return `<div class="dm" style="margin-top:10px">Pele</div><div class="optgrid">${SK.map((c,i)=>`<button class="optcard" data-a="cs" data-i="${i}" aria-pressed="${CRE.skin===i}" aria-label="Pele ${SKN[i]}"><span class="swd" style="background:${c}"></span><span class="onm">${SKN[i]}</span></button>`).join('')}</div>`;
+  if(cat==='cabelo')return `<div class="dm" style="margin-top:10px">Cor do cabelo</div><div class="optgrid">${HR.map((c,i)=>`<button class="optcard" data-a="ch" data-i="${i}" aria-pressed="${CRE.hair===i}" aria-label="Cabelo ${HRN[i]}"><span class="swd" style="background:${c}"></span><span class="onm">${HRN[i]}</span></button>`).join('')}</div>
+  <div class="dm">Estilo de cabelo</div><div class="add" style="margin:0">${['Curto','Longo','Espetado','Preso','Moicano','Topete','Trança','Careca'].map((n,i)=>`<button data-a="cst" data-i="${i}" aria-pressed="${CRE.style===i}">${n}</button>`).join('')}</div>`;
+  if(cat==='olhos')return `<div class="dm" style="margin-top:10px">Cor dos olhos</div><div class="optgrid">${EYC.map((c,i)=>`<button class="optcard" data-a="ce" data-i="${i}" aria-pressed="${CRE.eyes===i}" aria-label="Olhos ${EYN[i]}"><span class="swd" style="background:${c}"></span><span class="onm">${EYN[i]}</span></button>`).join('')}</div>`;
+  if(cat==='vestimenta')return `<div class="dm" style="margin-top:10px">Vestimenta</div><div class="optgrid">${OUTF.map(([v,n,ic,d])=>`<button class="optcard" data-a="co" data-v="${v}" aria-pressed="${CRE.outfit===v}"><span class="mic" style="font-size:20px">${ic}</span><span class="onm"><b>${n}</b></span><span class="onm dm">${d}</span></button>`).join('')}</div><div class="dm" style="margin-top:6px">Preparado para capacete, peitoral, calças, botas, arma e acessórios — eles aparecerão aqui quando você equipar.</div>`;
+  // rosto (padrão)
+  return `<div class="add" style="margin:10px 0 0"><button class="modecard" data-a="cm" data-v="manual" aria-pressed="${CRE.mode==='manual'}"><span class="mic">✎</span><span><b>Criar manualmente</b><small>Escolha pele, cabelo, olhos e roupa</small></span></button><button class="modecard" data-a="cm" data-v="photo" aria-pressed="${CRE.mode==='photo'}"><span class="mic">◉</span><span><b>Usar uma foto</b><small>Seu rosto no personagem</small></span></button></div>
+  ${CRE.mode==='manual'?`<div class="dm" style="margin-top:8px">Rosto manual: o personagem usa o rosto desenhado pelo Sistema. Ajuste pele, cabelo e olhos nas outras abas.</div>`
   :`<div class="dm" style="margin:8px 0">Sua foto é usada só como rosto do personagem, fica guardada na sua conta e você pode apagá-la quando quiser. Não é enviada a nenhum serviço de IA. A vestimenta escolhida aparece no corpo, abaixo do rosto.</div>
-  <div class="dm">Vestimenta</div><div class="optgrid">${OUTF.map(([v,n,ic,d])=>`<button class="optcard" data-a="co" data-v="${v}" aria-pressed="${CRE.outfit===v}"><span class="mic" style="font-size:20px">${ic}</span><span class="onm"><b>${n}</b></span><span class="onm dm">${d}</span></button>`).join('')}</div>
   <label><input type="checkbox" id="cc" ${CRE.consent?'checked':''}> Autorizo o uso e o armazenamento da minha foto para criar meu personagem.</label>
   <div class="add"><input type="file" id="cf" accept="image/jpeg,image/png,image/webp" capture="user" aria-label="Foto"></div>
-  ${PHOTO_ERR?`<div class="bd">${esc(PHOTO_ERR)}</div><div class="add"><button data-a="cskip">Pular a foto e criar manualmente</button></div>`:''}${CRE.file?'<div class="ok">Foto selecionada.</div>':''}`}</div>
-  <button class="pr" data-a="awake" style="width:100%">Despertar</button>`}
+  ${PHOTO_ERR?`<div class="bd">${esc(PHOTO_ERR)}</div><div class="add"><button data-a="cskip">Pular a foto e criar manualmente</button></div>`:''}${CRE.file?'<div class="ok">Foto selecionada.</div>':''}`}`;
+}
+function stageHTML(){
+  const R=META.races,r=R[CRE.race]||R.humano;
+  const intent=CRE.clsIntent?META.classes[CRE.clsIntent]:null;
+  const col=intent?intent.color:r.color;
+  return `<div class="w stage" style="--pc:${r.color};--cc:${col}">
+  <h3>Prévia do personagem</h3>
+  <div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando modelo 3D…</div><div class="stage-fallback" id="stageSvg">${avatar(previewState(),170)}</div></div>
+  <div class="stage-cap"><b>${esc(CRE.name||'Seu personagem')}</b> · <span style="color:${r.color}">${r.n}</span> · nível 1${intent?` · pretende ser <span style="color:${intent.color}">${intent.n}</span>`:' · classe no nível 5'}</div>
+  <div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button></div>
+  <div class="dm">Arraste para girar · role para zoom · o modelo 3D é gerado pelo Sistema; se o aparelho for fraco ou estiver offline, aparece o avatar 2D.</div></div>`;
+}
+function vStepInfo(step){
+  const R=META.races,r=R[CRE.race]||R.humano;
+  if(step===1)return `<div class="w"><h3>O Sistema</h3><div class="dm">Você foi escolhido. O protocolo de criação tem 5 etapas e nada se perde ao navegar entre elas.</div><div class="dm" style="margin-top:6px">Nome único no servidor · raça fixa · classe no nível 5.</div></div>`;
+  if(step===2)return `<div class="w"><h3>${r.n}</h3><div class="dm">${r.d}</div><ul class="procon">${r.pros.map(p=>`<li><span class="pi g">✓</span><span>${p}</span></li>`).join('')}${r.cons.map(p=>`<li><span class="pi r">✕</span><span>${p}</span></li>`).join('')}</ul><div class="vsrow"><div class="vs"><span class="ok">▲ Forte contra</span><br><b style="color:${META.races[r.strongAgainst].color}">${META.races[r.strongAgainst].n}</b></div><div class="vs"><span class="bd">▼ Fraco contra</span><br><b style="color:${META.races[r.weakAgainst].color}">${META.races[r.weakAgainst].n}</b></div></div><div class="dm" style="margin-top:8px">Classes no nível 5: <b>${r.allowed.map(c=>META.classes[c].n).join(', ')}</b></div></div>`;
+  if(step===3){
+    const intent=CRE.clsIntent?META.classes[CRE.clsIntent]:null;
+    if(!intent)return `<div class="w"><h3>Classe pretendida</h3><div class="dm">Nenhuma intenção escolhida. Você pode deixar para decidir no nível 5 — ou escolher agora a classe que pretende seguir.</div><div class="dm" style="margin-top:6px">A escolha final acontece no nível 5, só entre as classes permitidas para a sua raça.</div></div>`;
+    const main=META.skills[META.skillMain[CRE.clsIntent]];
+    return `<div class="w"><h3 style="color:${intent.color}">${intent.n}</h3><div class="dm">${intent.d}</div><div class="dm" style="margin-top:6px">Habilidade principal: <b style="color:${intent.color}">${main?main.n:''}</b></div><div class="dm" style="margin-top:6px">Você pretende seguir <b>${intent.n}</b>. A classe será despertada no nível 5 — até lá, a intenção pode mudar.</div></div>`;
+  }
+  if(step===4)return `<div class="w"><h3>Sua aparência</h3><div class="dm">Pele <b>${SKN[CRE.skin]}</b> · cabelo <b>${HRN[CRE.hair]}</b> · olhos <b>${EYN[CRE.eyes]}</b></div><div class="dm" style="margin-top:6px">Vestimenta: <b>${(OUTF.find(o=>o[0]===CRE.outfit)||[])[1]||CRE.outfit}</b></div><div class="dm" style="margin-top:6px">Cada escolha atualiza o personagem 3D na hora. Nada aqui mostra equipamentos que você não selecionou.</div></div>`;
+  return `<div class="w"><h3>O que acontece no Despertar</h3><div class="dm">1. O ambiente escurece e as partículas mágicas se erguem.<br>2. A energia da sua classe envolve o personagem.<br>3. O Sistema anuncia: DESPERTAR CONCLUÍDO.</div><div class="dm" style="margin-top:6px">Depois do Despertar você começa no nível 1, com sua raça e sua aparência — e a classe chega no nível 5.</div></div>`;
+}
 function head(){const S=ST,c=S.calc;return `<div class="w"><div class="hd">${badge(c.rank.i,48)}<div style="flex:1"><b>${esc(S.name)}</b><div class="dm">${S.title?esc(S.titleList.find(t=>t.id===S.title).n)+' · ':''}${c.path.map(p=>p.n).join(' › ')}</div></div><div style="text-align:right"><div>Nv <b>${S.level}</b></div><div class="gd">${S.gold} ouro</div></div></div>
   <div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>Brasília <b id="clk">--:--:--</b> · encerra em <b id="rem" class="gd">--:--:--</b></span></div></div>
-  <div class="tabs" role="tablist">${[['pf','Perfil','◉'],['hb','Habilidades','✦'],['eq','Equipamentos','⬡'],['ar','Arena','⚔'],['rk','Ranking','★'],['mi','Missões','▤'],['du','Dungeon','◈'],['gu','Guilda','⚑'],['so','Sombras','◐'],['lo','Loja','◆'],['ct','Conta','⚙'],...(ST.isAdmin?[['adm','ADM','✚']]:[])].map(([k,n,ic])=>{const dot=(k==='ar'&&S.arena&&S.arena.battle&&S.arena.battle.status==='active'&&S.arena.battle.turnUid===(ST._uid||''))||(k==='mi'&&S.calc&&S.calc.season&&S.calc.season.tiers.some((t,i)=>S.calc.season.quests>=t.quests&&!S.calc.season.claimed.includes(i)));return `<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}"><span class="ti">${ic}</span>${n}${dot?'<span class="dot" title="Novidade"></span>':''}</button>`}).join('')}</div>`}
+  <div class="tabs" role="tablist">${[['pf','Perfil','◉'],['hb','Habilidades','✦'],['eq','Equipamentos','⬡'],['ar','Arena','⚔'],['rk','Ranking','★'],['mi','Missões','▤'],['du','Dungeon','◈'],['wd','Mundo','✧'],['gu','Guilda','⚑'],['so','Sombras','◐'],['lo','Loja','◆'],['ct','Conta','⚙'],...(ST.isAdmin?[['adm','ADM','✚']]:[])].map(([k,n,ic])=>{const dot=(k==='ar'&&S.arena&&S.arena.battle&&S.arena.battle.status==='active'&&S.arena.battle.turnUid===(ST._uid||''))||(k==='mi'&&S.calc&&S.calc.season&&S.calc.season.tiers.some((t,i)=>S.calc.season.quests>=t.quests&&!S.calc.season.claimed.includes(i)));return `<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}"><span class="ti">${ic}</span>${n}${dot?'<span class="dot" title="Novidade"></span>':''}</button>`}).join('')}</div>`}
 
 function vProf(){const S=ST,c=S.calc,nx=c.rank.next,race=ST.race||null;
   const classBanner=!S.cls[0]?(c.canChooseClass?`<div class="w"><h3>Sua classe está liberada!</h3><div class="dm">Você chegou ao nível 5. Escolha sua classe — só as permitidas para a raça ${race?race.n:''}:</div><div class="cc">${(race?race.allowed:[]).map(k=>`<button data-a="chooseClass" data-k="${k}"><b>${META.classes[k].n}</b><div class="dm">${META.classes[k].d}</div></button>`).join('')}</div></div>`
@@ -309,6 +700,13 @@ function vProf(){const S=ST,c=S.calc,nx=c.rank.next,race=ST.race||null;
   <div class="dm">${race?`Raça <b style="color:${race.color}">${race.n}</b> · forte contra <b>${race.strongName}</b>, fraco contra <b>${race.weakName}</b><br>`:''}Equipamentos: ${(S.calc.gearSlots||[]).map(s=>s.item?`<span class="chip" style="color:${RC[s.item.rar]}">${esc(s.item.n)}</span>`:`<span class="chip">${esc((META.slotNames||{})[s.slot]||s.slot)}: vazio</span>`).join(' ')} <button data-a="tab" data-k="eq" style="min-height:0;padding:2px 8px">Ver equipamentos</button> · melhor sequência: ${S.best} dia(s)</div>
   ${S.freeRename?`<div class="ok" style="font-size:13px;margin-top:6px">Você tem 1 renomeação gratuita — seu nome foi ajustado na migração de nomes duplicados. Troque na aba Conta.</div>`:''}</div>
   ${classBanner}
+  <div class="w">${sech('✦','Evolução visual','Seu visual evolui nos níveis 1, 10, 20, 30, 50, 75 e 100')}
+  <div class="dm">Marco atual: <b style="color:${c.evo.frame}">${esc(c.evo.n)}</b> (nível ${c.evo.lv}) · próximo marco: <b>${(META.evoStages||[]).find(s=>s.lv>S.level)?(META.evoStages.find(s=>s.lv>S.level).n+' no nível '+META.evoStages.find(s=>s.lv>S.level).lv):'máximo'}</b></div>
+  <div class="dm" style="margin-top:4px">Equipamentos visíveis no personagem: ${(c.gearVisual||[]).map(g=>g.item?`<span class="chip" style="color:${g.item.color}">${esc(g.label)}: ${esc(g.item.n)}</span>`:`<span class="chip">${esc(g.label)}: vazio</span>`).join(' ')}</div></div>
+  <div class="w">${sech('✦','Despertar','Estágios por requisitos e desafios · bônus limitados (+2% XP/ouro por estágio)')}
+  <div class="dm">Estágio atual: <b>${c.awaken.stage}/4</b>${c.awaken.next?` · próximo: <b>${esc(c.awaken.next.n)}</b> — ${esc(c.awaken.next.d)}`: ' · máximo alcançado'}</div>
+  ${c.awaken.next?`<div class="add"><button class="pr" data-a="awakenClaim" ${S.level>=c.awaken.next.lv?'':'disabled'}>Despertar (${esc(c.awaken.next.n)})</button></div>`:''}
+  <div class="dm" style="margin-top:6px">Prestígio: <b>${c.prestige.points} ponto(s)</b> (a partir do nível ${c.prestige.startLevel}). ${esc(c.prestige.note)}</div></div>
   <div class="w">${sech('🛡','Sequência',S.streakShield?'Proteção ativa — se falhar 1 dia, sua sequência não zera.':'Proteja sua sequência de falhar 1 dia.')}
   <div class="stats" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b>🔥 ${S.streak}</b><span>dias seguidos</span></div><div class="stat"><b>${S.streakShield?'<span class="ok">Ativa</span>':'Inativa'}</b><span>proteção</span></div></div>
   <div class="dm">1 proteção gratuita por mês, ou 200 ouro.</div><div class="add"><button class="pr" data-a="streakFree">Usar proteção gratuita</button><button data-a="streakPaid">Proteger por 200 ouro</button></div></div>
@@ -357,7 +755,7 @@ function vEquip(){const S=ST,c=S.calc,slots=c.gearSlots||[];
   const eq=sel?slots.find(s=>s.slot===sel.slot):null;
   const slotIcon={arma:'⚔',armadura:'🛡',elmo:'⛑',luvas:'🧤',botas:'🥾',acessorio:'💍'};
   return `<div class="w">${sech('⬡','Equipamentos','6 espaços · bônus somados sem duplicação')}
-  <div class="slots">${slots.map(s=>`<div class="slot" ${s.item?`style="border-color:${RC[s.item.rar]}"`:''}><div class="sic">${slotIcon[s.slot]||'⬡'}</div><b>${esc((META.slotNames||{})[s.slot]||s.slot)}</b>${s.item?`<div style="color:${RC[s.item.rar]};font-weight:700">${esc(s.item.n)}</div><div class="dm">${esc(['Comum','Incomum','Raro','Épico','Lendário'][s.item.rar]||'')}</div><div class="dm">${bonusTxt(s.item)}</div><div class="add" style="justify-content:center"><button data-a="equip" data-s="${s.slot}">Desequipar</button></div>`:'<div class="empty">vazio</div>'}</div>`).join('')}</div>
+  <div class="slots">${slots.map(s=>`<div class="slot" ${s.item?`style="border-color:${RC[s.item.rar]}"`:''}><div class="sic">${slotIcon[s.slot]||'⬡'}</div><b>${esc((META.gearVisualSlots||{})[s.slot]||(META.slotNames||{})[s.slot]||s.slot)}</b>${s.item?`<div style="color:${RC[s.item.rar]};font-weight:700">${esc(s.item.n)}</div><div class="dm">${esc(['Comum','Incomum','Raro','Épico','Lendário'][s.item.rar]||'')}</div><div class="dm">${bonusTxt(s.item)}</div><div class="add" style="justify-content:center"><button data-a="equip" data-s="${s.slot}">Desequipar</button></div>`:'<div class="empty">vazio</div>'}</div>`).join('')}</div>
   <div class="dm">Bônus em uso: +${c.gearBonus.dmg}% dano · +${c.gearBonus.xp}% XP · +${c.gearBonus.gold}% ouro · −${c.gearBonus.pen} penalidade · +${c.gearBonus.def}% defesa · +${c.gearBonus.crit}% crítico · +${c.gearBonus.heal}% cura · +${c.gearBonus.vit} vitalidade</div></div>
   ${sel&&eq?`<div class="cmp"><b>Comparar: ${esc(sel.n)}</b> vs ${eq.item?esc(eq.item.n):'vazio'}<div class="dm">${esc(sel.d)} · ${bonusTxt(sel)} · requer nível ${sel.req||1}${sel.cls?` · classe ${esc((META.classes[sel.cls]||{}).n||sel.cls)}`:''}</div>${eq.item?`<div class="dm">Em uso: ${esc(eq.item.d)} · ${bonusTxt(eq.item)}</div>`:''}<div class="add"><button class="pr" data-a="equip" data-s="${sel.slot}" data-id="${sel.id}">Equipar</button><button data-a="gearSel" data-id="">Fechar</button></div></div>`:''}
   <div class="w"><h3>Inventário</h3><div class="dm">Equipamentos caem de missões: missão nv 1-4 dá Comum, 5-9 Incomum, 10-19 Raro, 20+ Épico/Lendário. Toque num item para comparar.</div>${c.gearList.length?c.gearList.map(o=>{const equipped=(S.equip.gear||{})[o.slot]===o.id;return `<div class="it"><span><b style="color:${RC[o.rar]}">${o.n}</b> <span class="chip" style="color:${RC[o.rar]}">${['Comum','Incomum','Raro','Épico','Lendário'][o.rar]}</span> <span class="chip">${esc((META.slotNames||{})[o.slot]||o.slot)}</span><div class="dm">${o.d} · ${bonusTxt(o)} · requer nível ${o.req||1}${o.cls?` · ${esc((META.classes[o.cls]||{}).n||o.cls)}`:''}</div></span><span><button data-a="gearSel" data-id="${o.id}">Comparar</button> <button class="pr" data-a="equip" data-s="${o.slot}" data-id="${equipped?'':o.id}">${equipped?'Em uso':'Equipar'}</button></span></div>`}).join(''):'<div class="dm">Você ainda não tem equipamentos. Conclua missões para dropar.</div>'}</div>`}
@@ -387,6 +785,13 @@ let BATTLE=null,GUILD=null,BOSS=null,TRADES=null,ADM=null;
 async function loadArena(){if(ARENA_LD)return;ARENA_LD=true;try{ARENA=await api('/api/arena/opponents');ARK=await api('/api/arena/ranking');BATTLE=(await api('/api/arena/battle')).battle}catch(e){ARENA={opponents:[],battlesLeft:0,energy:0,points:0};ARK={items:[],myPos:null};BATTLE=null}render()}
 function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestStreak:0};
   const lb=ARENA,last=A.lastBattle,B=A.battle;
+  // V2.2: tela de perigo — adversário superior dentro da faixa permitida.
+  if(DANGER){const dg=DANGER,stronger=dg.attPower<dg.defPower;
+    return `<div class="w" style="border-color:var(--gd);box-shadow:0 0 18px color-mix(in srgb,var(--gd) 35%,transparent)"><h3>⚠️ ATENÇÃO: ADVERSÁRIO SUPERIOR</h3>
+    <div class="dm">Seu poder: <b>${dg.attPower}</b> · Poder adversário (${esc(dg.name)}): <b>${dg.defPower}</b> · Diferença: <b>${stronger?'+':''}${dg.diffPct}%</b></div>
+    <div style="margin-top:8px">${stronger?'Este adversário possui poder de combate superior ao seu. A batalha poderá apresentar um nível elevado de dificuldade. Deseja continuar?':'Você possui poder de combate superior a este adversário. A batalha poderá ser fácil demais — e o sistema protege jogadores mais fracos. Deseja continuar mesmo assim?'}</div>
+    <div class="dm" style="margin-top:6px">Faixas: até ${dg.normalPct}% desafio normal · ${dg.normalPct+1}–${dg.alertPct}% alerta · acima de ${dg.alertPct}% o mais forte não pode atacar o mais fraco.</div>
+    <div class="add"><button data-a="dangerBack">Voltar</button><button class="pr" data-a="dangerGo">Enfrentar mesmo assim</button></div></div>`}
   if(B&&B.status==='active'){
     const bv=BATTLE&&BATTLE.id===B.id?BATTLE:null;
     const meA=bv?bv.vs!==B.bUid&&B.aUid===(ST._uid||''):B.aUid===(ST._uid||''), myHp=meA?B.aHp:B.bHp, myMax=meA?B.aMaxHp:B.bMaxHp, foeHp=meA?B.bHp:B.aHp, foeMax=meA?B.bMaxHp:B.aMaxHp;
@@ -410,7 +815,9 @@ function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestS
       <div class="vs">VS</div>
       <div class="fighter ccard foe" ${cstyle(foeCls,foeRace)}><div class="avt" style="border-color:${foeCol};color:${foeCol};background:color-mix(in srgb,${foeCol} 20%,#000)">${esc(foeName[0]||'?')}</div><b>${esc(foeName)}</b><div class="dm">${esc((META.classes[foeCls]||{}).n||'')} · ${esc((META.races[foeRace]||{}).n||'')} · Nv ${foeLevel}</div><div class="hpbar"><i style="width:${foePct}%;background:${hpColor(foePct)}"></i></div><div class="hpnum">HP <b>${foeHp}/${foeMax}</b></div>${dmgVal&&dmgToFoe?`<div class="dmgnum">−${dmgVal} HP</div>`:''}</div>
     </div>
-    <div class="dm">Energia: <b>${S.skills.energy}</b>/100 · cada habilidade gasta energia e tem recarga.</div></div>
+    <div class="dm">Energia: <b>${S.skills.energy}</b>/100 · cada habilidade gasta energia e tem recarga.</div>
+    ${B.aiControlled===ST._uid?`<div class="banner">A IA está controlando você (você desconectou). <button class="pr" data-a="arenaReconnect">Reassumir controle</button></div>`:''}
+    <div class="dm"><button data-a="arenaDisconnect">Estou com problema de conexão</button> <span class="dm">Se desconectar, a batalha fica salva; após ${Math.round((META.powerCfg.disconnectToleranceMs||120000)/1000)}s a IA assume seu turno — e a derrota continua valendo.</span></div></div>
     <div class="w">${sech('✦','Seu ataque','1 ataque por turno')}
     <div class="atk">${atkBtn('basic','Ataque básico','⚔',0,0,0)}
     ${skills.map(x=>atkBtn(x.id,x.n,'✦',x.level,x.cost,x.cdLeft)).join('')}</div>
@@ -422,6 +829,7 @@ function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestS
   return `<div class="w">${sech('⚔','Arena PvP','Dois modos: automático (a IA luta por você) ou manual (1 ataque por turno)')}
   <div class="stats"><div class="stat"><b>${A.points}</b><span>pontos</span></div><div class="stat"><b>${A.wins}</b><span>vitórias</span></div><div class="stat"><b>${A.losses}</b><span>derrotas</span></div><div class="stat"><b>${A.streak}</b><span>sequência</span></div></div>
   <div class="dm">Melhor sequência: <b>${A.bestStreak}</b> · batalhas hoje: <b>${lb?lb.battlesLeft:'—'}</b>/5 · energia: <b>${S.skills.energy}</b>/100 (cada batalha custa 20)</div>
+  <div class="dm">Taxa de vitória: <b>${S.calc.arenaStats.winRate}%</b> · total de batalhas: <b>${S.calc.arenaStats.total}</b> (${S.calc.arenaStats.wins} vitórias, ${S.calc.arenaStats.losses} derrotas) · seu poder: <b>${S.calc.power}</b></div>
   <div class="dm">Vencedor: +100 ouro, +50 pontos · perdedor: −50 ouro, −25 pontos. Quem não jogar o turno em 24h perde por W.O. (metade). Recompensa semanal: top 3 ganham ${S.calc.arenaWeeklyGold.join(', ')} ouro e o título Top 3 da Arena.</div></div>
   <div class="w">${sech('✦','Estratégia da IA','Escolha antes da batalha automática — fica salva no seu perfil')}
   <div class="strats">${Object.entries(META.strategies||{}).map(([k,v])=>`<button class="stratb" data-a="arenaStrategy" data-s="${k}" aria-pressed="${(S.calc.myStrategy||'equilibrada')===k}"><b>${v.n}</b><br><span class="dm">${v.d}</span></button>`).join('')}</div>
@@ -449,6 +857,21 @@ function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestS
     return `<div class="it"><span><b>${esc(o.name)}</b> <span class="chip">${esc(o.clsName)}</span> <span class="chip" style="color:${(META.races[o.race]||{}).color||''}">${esc(o.raceName||'')}</span><div class="dm">Nv ${o.level} · Rank ${o.rank} · ${o.points} pts de arena · ${o.wins} vitórias${o.cdLeft>0?` · aguarde ${Math.ceil(o.cdLeft/60)} min`:''}${o.defendedToday>=3?' · já foi desafiado 3x hoje':''}${o.inBattle?' · em batalha':''}</div></span><span><button class="pr" data-a="arenaFight" data-vs="${esc(o.uid)}" ${dis?'disabled':''}>Desafiar · Automático</button> <button data-a="arenaStart" data-vs="${esc(o.uid)}" ${dis?'disabled':''}>Desafiar · Manual</button></span></div>`}).join(''):'<div class="dm">Nenhum adversário ainda.</div>'}</div>
   <div class="w">${sech('★','Ranking da arena','Sua posição: '+(ARK&&ARK.myPos?ARK.myPos:'—'))}${ARK&&ARK.items.length?podium(ARK.items,arkCard,r=>cstyle(r.cls,r.race))+ARK.items.slice(3).map(arkRow).join(''):'<div class="dm">Ninguém pontuou ainda.</div>'}</div>
   <div class="w">${sech('▤','Histórico da arena','Suas últimas batalhas')}${(A.history||[]).length?A.history.map(h=>`<div class="it"><span>${h.win?'Vitória':'Derrota'} contra ${esc(h.name)}${h.offline?' · offline':''}${h.wo?' · W.O.':''}${h.mode==='auto'?' · automático ('+esc((META.strategies[h.strategy]||{n:h.strategy||''}).n)+')':h.mode==='manual'?' · manual':''}<div class="dm">${new Date(h.ts).toLocaleString('pt-BR')}</div></span><span class="${h.gold<0?'bd':'ok'}">${h.gold>=0?'+':''}${h.gold} ouro · ${h.points>=0?'+':''}${h.points} pts</span></div>`).join(''):'<div class="dm">Nenhuma batalha ainda.</div>'}</div>`}
+function vWorld(){const S=ST,c=S.calc,ev=c.event;
+  const regCard=r=>{const locked=S.level<r.req;return `<div class="it" style="border-left:4px solid ${r.color}"><span><b style="color:${r.color}">${esc(r.n)}</b> <span class="chip">Nv ${r.req}+</span><div class="dm">${esc(r.d)}</div><div class="dm">Inimigos: ${r.enemies.map(esc).join(', ')} · Chefe: ${esc(r.boss)}</div><div class="dm">Vitórias: ${r.wins} · chefes: ${r.bossWins} · hoje: ${r.triesToday}/3</div></span><button class="pr" data-a="regionFight" data-id="${r.id}" ${locked||S.skills.energy<10||r.triesToday>=3?'disabled':''}>${locked?'Nv '+r.req:'Explorar (10 energia)'}</button></div>`};
+  return `<div class="w">${sech('✧','Evento global — '+ev.n,ev.d)}
+  <div class="dm">Dura esta semana · recompensa: +${ev.xp} XP, +${ev.gold} ouro · precisa de ${ev.need} missões na semana · só 1 resgate por semana.</div>
+  <div class="dm" style="margin-top:6px">Sua participação: ${ev.missions}/${ev.need} missões ${ev.claimed?'(resgatado)':''}</div>
+  <div class="add">${!ev.joined?`<button class="pr" data-a="eventJoin">Entrar no evento</button>`:ev.claimed?'':`<button class="pr" data-a="eventClaim" ${ev.missions>=ev.need?'':'disabled'}>Resgatar recompensa</button>`}</div></div>
+  <div class="w">${sech('✧','Mundo','Regiões exploráveis — a dificuldade acompanha seu nível · seu poder: '+c.power)}
+  ${c.regions.map(regCard).join('')}</div>
+  <div class="w">${sech('▤','Missões para você','Pela sua classe, raça, nível e rank')}
+  ${c.specific.map(m=>`<div class="it"><span>${esc(m.name)}<div class="dm">${CAT[m.cat]} · ${m.xp} XP · ${esc(m.why)}</div></span><button data-a="addSpec" data-n="${esc(m.name)}" data-x="${m.xp}" data-c="${m.cat}">Aceitar</button></div>`).join('')||'<div class="dm">Nenhuma sugestão agora.</div>'}</div>
+  <div class="w">${sech('★','Missões lendárias','Nível 30+ · 1x cada, nunca repetem')}
+  ${c.legendary.map(l=>`<div class="it"><span><b>${esc(l.n)}</b><div class="dm">${esc(l.d)}</div><div class="dm">${l.prog}/${l.need} · +${l.xp} XP, +${l.gold} ouro${l.done?' · concluída':''}</div></span><button class="pr" data-a="legendaryClaim" data-id="${l.id}" ${!l.done&&l.prog>=l.need&&S.level>=l.lv?'':'disabled'}>${l.done?'Concluída':'Resgatar'}</button></div>`).join('')}</div>
+  <div class="w">${sech('✦','Conquistas secretas','O nome só aparece depois de desbloquear')}
+  ${c.secrets.map(s=>`<div class="it"><span><b>${esc(s.n)}</b><div class="dm">${esc(s.d)}</div></span>${s.got?'<span class="ok">Desbloqueada</span>':'<span class="dm">???</span>'}</div>`).join('')}
+  <div class="dm" style="margin-top:8px">Prestígio: <b>${c.prestige.points} ponto(s)</b> (a partir do nível ${c.prestige.startLevel}). ${esc(c.prestige.note)}</div></div>`}
 async function loadGuild(){try{GUILD=await api('/api/guilds')}catch(e){GUILD={items:[]}}render()}
 async function loadBoss(){try{BOSS=await api('/api/boss')}catch(e){BOSS=null}render()}
 async function loadTrades(){try{TRADES=await api('/api/trades')}catch(e){TRADES={items:[]}}render()}
@@ -498,10 +921,11 @@ function vAcc(){const D=ST._diary;
   <div class="cc"><button data-a="ledger">Histórico de transações</button><button data-a="export">Baixar meus dados</button><button data-a="photodel" ${ST.avatar.mode==='photo'?'':'disabled'}>Apagar minha foto</button><button data-a="out">Sair</button><button data-a="outall">Sair de todos os aparelhos</button><button data-a="del" style="border-color:var(--bad);color:var(--bad)">Excluir minha conta e dados</button></div></div>
   ${LEDG?`<div class="w"><h3>Histórico</h3>${LEDG.length?LEDG.map(l=>`<div class="it"><span>${esc(l.note||l.type)}<div class="dm">${new Date(l.ts).toLocaleString('pt-BR')}</div></span><span class="${l.xp<0||l.gold<0?'bd':'ok'}">${l.xp?(l.xp>0?'+':'')+l.xp+' XP ':''}${l.gold?(l.gold>0?'+':'')+l.gold+' ouro':''}</span></div>`).join(''):'<div class="dm">Sem transações.</div>'}</div>`:''}`}
 function render(){document.body.dataset.fx=FX?1:0;const a=$('app');
-  if(!TOK||!ST){a.innerHTML=TOK?'<div class="w dm">Carregando...</div>':vAuth();return}
-  if(!ST.created){document.documentElement.style.setProperty('--c',(META.races[CRE.race]||META.races.humano).color);a.innerHTML=vCreate();return}
+  if(!TOK||!ST){a.innerHTML=TOK?'<div class="w dm">Carregando...</div>':'<div class="cols">'+vAuth()+'</div>';return}
+  if(!ST.created){document.documentElement.style.setProperty('--c',(META.races[CRE.race]||META.races.humano).color);a.innerHTML='<div class="cols">'+vCreate()+'</div>';maybeInit3D();return}
+  stop3D();
   document.documentElement.style.setProperty('--c',ST.calc.color);
-  a.innerHTML=head()+({pf:vProf,hb:vSkills,eq:vEquip,ar:vArena,rk:vRank,mi:vMis,du:vDun,gu:vGuild,so:vSh,lo:vShop,ct:vAcc,adm:vAdmin}[TAB]||vProf)();tick()
+  a.innerHTML=head()+'<div class="cols">'+({pf:vProf,hb:vSkills,eq:vEquip,ar:vArena,rk:vRank,mi:vMis,du:vDun,wd:vWorld,gu:vGuild,so:vSh,lo:vShop,ct:vAcc,adm:vAdmin}[TAB]||vProf)()+'</div>';tick()
   if(TAB==='rk'&&!RANK)loadRank()
   if(TAB==='ar'&&!ARENA)loadArena()
   if(TAB==='gu'&&!GUILD)loadGuild()
@@ -519,8 +943,9 @@ function showAwakening(){
   const col=(ST.race&&ST.race.color)||ST.calc.color||'#3aa0ff';
   const ov=$('awakeOv'); ov.style.setProperty('--ac',col);
   ov.innerHTML=`<div class="portal"><div class="av">${avatar(ST,150)}</div></div>
-  <div class="awkTxt" style="margin-top:18px">Você despertou</div>
-  <div class="dm" style="color:#fff">${esc(ST.name)} · ${esc(ST.race?ST.race.n:'')} ${ST.cls[0]?esc(META.classes[ST.cls[0]].n):'· classe no nível 5'}</div>
+  <div class="awkTxt" style="margin-top:18px">DESPERTAR CONCLUÍDO</div>
+  <div class="dm" style="color:#fff">Você despertou</div>
+  <div class="dm" style="color:#fff">${esc(ST.name)} · ${esc(ST.race?ST.race.n:'')} ${ST.cls[0]?esc(META.classes[ST.cls[0]].n):(ST.clsIntent?'· pretende ser '+esc(META.classes[ST.clsIntent].n):'· classe no nível 5')}</div>
   <div class="awkTxt" style="font-size:18px;margin-top:6px">O SISTEMA</div>
   <button class="pr" data-a="awakeSkip" style="margin-top:18px">Pular</button>`;
   ov.className='on';
@@ -530,7 +955,9 @@ function showAwakening(){
 async function awake(){const nm=($('cn')||{}).value||CRE.name;CRE.name=nm;
   if(CRE.mode==='photo'&&(!CRE.consent||!CRE.file)){toast('Autorize e escolha uma foto, ou crie manualmente.',1);return}
   const payload={name:nm,race:CRE.race,avatar:{mode:CRE.mode,skin:CRE.skin,hair:CRE.hair,style:CRE.style,eyes:CRE.eyes,outfit:CRE.outfit,consent:CRE.consent}};
-  if(CRE.cls) payload.cls=CRE.cls;
+  // A classe na criação é só uma intenção (preview) — a classe efetiva vem
+  // no nível 5. Nunca enviar `cls` aqui: o servidor atribuiria a classe já.
+  if(CRE.clsIntent) payload.clsIntent=CRE.clsIntent;
   await doAct('create',payload);
   if(ST&&ST.created){
     if(CRE.mode==='photo'&&CRE.file){
@@ -539,6 +966,22 @@ async function awake(){const nm=($('cn')||{}).value||CRE.name;CRE.name=nm;
     }
     showAwakening(); render();
   }}
+// Etapa 5 do assistente de criação: sequência cinematográfica do Despertar.
+// Só visual — não muda atributos, habilidades ou recompensas.
+async function startAwakening(){
+  const nm=($('cn')||{}).value||CRE.name;CRE.name=nm;
+  if((nm||'').trim().length<2){toast('Escolha um nome com pelo menos 2 letras.',1);CRE.step=1;render();return}
+  if(CRE.mode==='photo'&&(!CRE.consent||!CRE.file)){toast('Autorize e escolha uma foto, ou crie manualmente.',1);CRE.step=4;CRE.cat='rosto';render();return}
+  const col=(META.races[CRE.race]||{}).color||'#3aa0ff';
+  const ov=$('awakeOv');ov.style.setProperty('--ac',col);
+  ov.innerHTML=`<div class="portal"><div class="av">${avatar(previewState(),150)}</div></div>
+  <div class="awkTxt" style="margin-top:18px">DESPERTAR INICIADO</div>
+  <div class="dm" style="color:#fff">${esc(nm)} · ${esc((META.races[CRE.race]||{}).n||'')} — a energia do Sistema envolve você...</div>`;
+  ov.className='on';
+  await new Promise(r=>setTimeout(r,1800));
+  ov.className='';ov.innerHTML='';
+  await awake();
+}
 function gps(id){if(GW!==null){navigator.geolocation.clearWatch(GW);GW=null;flush(id);render();return}
   if(!navigator.geolocation){toast('GPS indisponível neste aparelho.',1);return}
   GP=[];GT=Date.now();GW=navigator.geolocation.watchPosition(p=>{const c=p.coords;GP.push({la:c.latitude,lo:c.longitude,t:p.timestamp,ac:c.accuracy});if(GP.length>=12||Date.now()-GT>30000)flush(id)},()=>{GW=null;toast('Permita a localização para usar o GPS.',1);render()},{enableHighAccuracy:true,maximumAge:0});render()}
@@ -546,15 +989,22 @@ async function flush(id){if(!GP.length)return;const pts=GP.splice(0);GT=Date.now
 async function qsend(id){const ans=[0,1,2].map(i=>{const c=document.querySelector('input[name=qa'+i+']:checked');return c?+c.value:-1});if(ans.includes(-1)){toast('Responda as 3 perguntas.',1);return}
   await doAct('quizAnswer',{id,ans});if(ST.quizOk[id])await doAct('done',{id})}
 async function dl(){try{const r=await fetch('/api/export',{headers:{Authorization:'Bearer '+TOK}}),u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download='meus-dados.json';a.click();URL.revokeObjectURL(u)}catch(e){toast('Falha ao baixar.',1)}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cm'||a==='cs'||a==='ch'||a==='cc'||a==='cr'||a==='cst'||a==='ce'||a==='co'||a==='cskip'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='shopBuy'||a==='shopReroll'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cm'||a==='cs'||a==='ch'||a==='cw'||a==='cnext'||a==='ccls'||a==='cclsClear'||a==='ccat'||a==='c3drot'||a==='c3dlite'||a==='cawake'||a==='cr'||a==='cst'||a==='ce'||a==='co'||a==='cskip'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='arenaReconnect'||a==='arenaDisconnect'||a==='dangerGo'||a==='dangerBack'||a==='regionFight'||a==='eventJoin'||a==='eventClaim'||a==='legendaryClaim'||a==='awakenClaim'||a==='addSpec'||a==='shopBuy'||a==='shopReroll'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
   if(a==='tab'){TAB=d.k;render()}
   else if(a.startsWith('m_')){MODE=a.slice(2);render()}
   else if(a==='login'||a==='register'||a==='forgot'||a==='reset')authgo(a)
   else if(a==='google'){if(!META.google){toast('Login com Google não configurado neste servidor. Use e-mail e senha.',1)}else location.href='/api/auth/google'}
   else if(a==='cm'){CRE.name=($('cn')||{}).value||CRE.name;CRE.mode=d.v;render()}
   else if(a==='cs'){CRE.name=($('cn')||{}).value||CRE.name;CRE.skin=+d.i;render()}else if(a==='ch'){CRE.name=($('cn')||{}).value||CRE.name;CRE.hair=+d.i;render()}
-  else if(a==='cc'){CRE.name=($('cn')||{}).value||CRE.name;CRE.cls=d.k;render()}
-  else if(a==='cr'){CRE.name=($('cn')||{}).value||CRE.name;CRE.race=d.k;render()}
+  else if(a==='cw'){CRE.name=($('cn')||{}).value||CRE.name;CRE.step=Math.max(1,Math.min(5,+d.s||1));render()}
+  else if(a==='cnext'){CRE.name=($('cn')||{}).value||CRE.name;if((CRE.step||1)===1&&(CRE.name||'').trim().length<2){toast('Escolha um nome com pelo menos 2 letras.',1);render()}else{CRE.step=Math.min(5,(CRE.step||1)+1);render()}}
+  else if(a==='ccls'){const r=META.races[CRE.race]||META.races.humano;if(!r.allowed.includes(d.k)){toast(META.classes[d.k].n+' é bloqueada para '+r.n+'. Escolha outra classe.',1)}else{CRE.clsIntent=d.k}render()}
+  else if(a==='cclsClear'){CRE.clsIntent='';render()}
+  else if(a==='ccat'){CRE.name=($('cn')||{}).value||CRE.name;CRE.cat=d.v;render()}
+  else if(a==='c3drot'){if(C3D.renderer&&C3D.group){C3D.spin=Math.PI*2}else{toast(C3D.failed?'Modelo 3D indisponível neste aparelho — usando o avatar 2D.':'O modelo 3D ainda está carregando — tente de novo em instantes.',1)}}
+  else if(a==='c3dlite'){CRE.lite=!CRE.lite;render()}
+  else if(a==='cawake')startAwakening()
+  else if(a==='cr'){CRE.name=($('cn')||{}).value||CRE.name;CRE.race=d.k;const r=META.races[d.k];if(CRE.clsIntent&&r&&!r.allowed.includes(CRE.clsIntent)){CRE.clsIntent='';toast('Sua intenção de classe não é permitida para essa raça e foi limpa.',1)}render()}
   else if(a==='cst'){CRE.name=($('cn')||{}).value||CRE.name;CRE.style=+d.i;render()}else if(a==='ce'){CRE.name=($('cn')||{}).value||CRE.name;CRE.eyes=+d.i;render()}
   else if(a==='co'){CRE.name=($('cn')||{}).value||CRE.name;CRE.outfit=d.v;render()}
   else if(a==='cskip'){CRE.mode='manual';CRE.file=null;PHOTO_ERR='';render()}
@@ -562,6 +1012,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   else if(a==='chooseClass')doAct('chooseClass',{cls:d.k})
   else if(a==='arenaStart'){ARENA=null;ARENA_LD=false;ARK=null;BATTLE=null;await doAct('arenaStart',{vs:d.vs});await loadArena()}
   else if(a==='arenaTurn'){await doAct('arenaTurn',{skillId:d.skill});ARENA_LD=false;await loadArena()}
+  else if(a==='arenaReconnect'){await doAct('arenaTurn',{reconnect:true});ARENA_LD=false;await loadArena()}
+  else if(a==='arenaDisconnect'){await doAct('arenaTurn',{disconnect:true});ARENA_LD=false;await loadArena()}
+  else if(a==='dangerBack'){DANGER=null;render()}
+  else if(a==='dangerGo'){const dg=DANGER;DANGER=null;if(!dg)render();else{ARENA=null;ARENA_LD=false;ARK=null;BATTLE=null;if(dg.mode==='manual'){await doAct('arenaStart',{vs:dg.vs,confirm:true})}else{const idem='af-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);await doAct('arenaFight',{vs:dg.vs,idem,confirm:true})}await loadArena()}}
+  else if(a==='regionFight')doAct('regionFight',{region:d.id})
+  else if(a==='eventJoin')doAct('eventJoin',{})
+  else if(a==='eventClaim')doAct('eventClaim',{})
+  else if(a==='legendaryClaim')doAct('legendaryClaim',{id:d.id})
+  else if(a==='awakenClaim')doAct('awakenClaim',{})
+  else if(a==='addSpec')doAct('add',{name:b.dataset.n,xp:+b.dataset.x,cat:b.dataset.c,v:'manual'})
   else if(a==='shopBuy')doAct('shopBuy',{id:d.id})
   else if(a==='guildCreate'){const nm=(($('gn')||{}).value||'').trim();if(nm.length<2){toast('Escolha um nome para a guilda.',1);return}GUILD=null;await doAct('guildCreate',{name:nm});await loadGuild()}
   else if(a==='guildJoin'){GUILD=null;await doAct('guildJoin',{id:d.id});await loadGuild()}
