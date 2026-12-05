@@ -164,6 +164,13 @@ a{color:var(--c)}small{color:var(--dm)}
 .ring{animation:spin 14s linear infinite;transform-origin:60px 80px}
 @keyframes spin{to{transform:rotate(360deg)}}
 body[data-fx="0"] .pt,body[data-fx="0"] .ring{animation:none}
+/* ---------- Modo 2D premium: respiração, portal girando, aura ---------- */
+.av-breathe{animation:breathe 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes breathe{50%{transform:translateY(-3px)}}
+.ring2{animation:spin 22s linear infinite reverse;transform-origin:60px 80px}
+.av-lite .av-breathe,.av-lite .ring,.av-lite .ring2,.av-lite .au,.av-lite .pt{animation:none}
+body[data-fx="0"] .av-breathe,body[data-fx="0"] .ring2{animation:none}
+.fighter .avt2d{margin:0 auto 4px}.fighter .avt2d svg{display:block}
 body[data-fx="0"] .dmgnum,body[data-fx="0"] .heroic{animation:none}
 body[data-fx="0"] .hpbar>i{transition:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -345,7 +352,9 @@ function avatar(S,sz=150){const c=S.calc.color,tier=S.level>=30?2:S.level>=10?1:
     : style===6?`<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-6-8-14-11-24-11s-18 3-24 11z" fill="${hairC}"/><path d="M84 46c6 12 2 24-4 30" fill="none" stroke="${hairC}" stroke-width="6" stroke-linecap="round"/><circle cx="82" cy="60" r="4" fill="${hairC}"/><circle cx="80" cy="72" r="4" fill="${hairC}"/>`
     : style===7?`<path d="M44 32q16-8 32 0" fill="none" stroke="${skin}" stroke-width="1" opacity=".3"/>`
     : `<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-6-8-14-11-24-11s-18 3-24 11z" fill="${hairC}"/>`;
-  const eyes=`<circle cx="52" cy="52" r="3.5" fill="${eyeC}"/><circle cx="68" cy="52" r="3.5" fill="${eyeC}"/><circle cx="53" cy="51" r="1" fill="#fff"/><circle cx="69" cy="51" r="1" fill="#fff"/>`;
+  // Modo 2D premium: olhos com brilho (halo + ponto de luz) e sombra/luz no rosto.
+  const eyes=`<circle cx="52" cy="52" r="5.5" fill="${eyeC}" opacity=".3"/><circle cx="68" cy="52" r="5.5" fill="${eyeC}" opacity=".3"/><circle cx="52" cy="52" r="3.5" fill="${eyeC}"/><circle cx="68" cy="52" r="3.5" fill="${eyeC}"/><circle cx="53" cy="51" r="1" fill="#fff"/><circle cx="69" cy="51" r="1" fill="#fff"/>`;
+  const faceShade=`<ellipse cx="52" cy="60" rx="7" ry="3" fill="#000" opacity=".08"/><ellipse cx="68" cy="60" rx="7" ry="3" fill="#000" opacity=".08"/><path d="M60 54v6q0 2-2 2" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="60" cy="68" rx="6" ry="2" fill="#000" opacity=".1"/><path d="M48 30q8-5 16-2" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>`;
   const body = outfit==='manto'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".9"/><path d="M52 96h16l-8 54z" fill="#0006"/>`
     : outfit==='tunica'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".85"/><rect x="34" y="108" width="52" height="6" fill="#0008"/>`
     : outfit==='traje sombra'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#1a1a2e" stroke="#a855f7" stroke-width="2"/>`
@@ -354,7 +363,7 @@ function avatar(S,sz=150){const c=S.calc.color,tier=S.level>=30?2:S.level>=10?1:
     : outfit==='armadura de couro'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#8b5a2b" opacity=".92"/><rect x="30" y="100" width="60" height="5" fill="#5a3a1a"/><rect x="30" y="118" width="60" height="5" fill="#5a3a1a"/><circle cx="60" cy="102" r="3" fill="#d9b36c"/><circle cx="60" cy="120" r="3" fill="#d9b36c"/>`
     : outfit==='traje real'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#7c3aed" opacity=".92"/><path d="M24 150c0-34 6-50 12-62l84 0c6 12 12 28 12 62z" fill="#4c1d95" opacity=".5"/><rect x="34" y="104" width="52" height="5" fill="#e6b422"/><path d="M52 92l8-6 8 6-8 4z" fill="#e6b422"/>`
     : `<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".85"/><path d="M28 100q10-12 22-8M92 100q-10-12-22-8" fill="none" stroke="#fff8" stroke-width="3"/>`;
-  const head=PHOTO&&S.avatar.mode==='photo'?`<clipPath id="cp"><circle cx="60" cy="50" r="24"/></clipPath><image href="${PHOTO}" x="36" y="26" width="48" height="48" clip-path="url(#cp)" preserveAspectRatio="xMidYMid slice"/><circle cx="60" cy="50" r="24" fill="none" stroke="${c}" stroke-width="2"/>`:`<circle cx="60" cy="50" r="24" fill="${skin}"/>${hair}<path d="M46 36q8-10 20-8" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>${eyes}<path d="M46 46q6-4 12-1M70 45q6-3 12 1" fill="none" stroke="${hairC}" stroke-width="2.5" stroke-linecap="round"/><path d="M55 62q5 4 10 0" fill="none" stroke="#7a3b2e" stroke-width="2" stroke-linecap="round"/><ellipse cx="60" cy="70" rx="13" ry="4" fill="#000" opacity=".18"/>`;
+  const head=PHOTO&&S.avatar.mode==='photo'?`<clipPath id="cp"><circle cx="60" cy="50" r="24"/></clipPath><image href="${PHOTO}" x="36" y="26" width="48" height="48" clip-path="url(#cp)" preserveAspectRatio="xMidYMid slice"/><circle cx="60" cy="50" r="24" fill="none" stroke="${c}" stroke-width="2"/>`:`<circle cx="60" cy="50" r="24" fill="${skin}"/>${faceShade}${hair}<path d="M46 36q8-10 20-8" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>${eyes}<path d="M46 46q6-4 12-1M70 45q6-3 12 1" fill="none" stroke="${hairC}" stroke-width="2.5" stroke-linecap="round"/><path d="M55 62q5 4 10 0" fill="none" stroke="#7a3b2e" stroke-width="2" stroke-linecap="round"/><ellipse cx="60" cy="70" rx="13" ry="4" fill="#000" opacity=".18"/>`;
   // V2.2: evolução visual (moldura pela cor do marco de nível), Despertar
   // (anel dourado) e equipamentos visíveis (arma e elmo equipados).
   const evoF=(S.calc&&S.calc.evo&&S.calc.evo.frame)||fc;
@@ -365,7 +374,16 @@ function avatar(S,sz=150){const c=S.calc.color,tier=S.level>=30?2:S.level>=10?1:
   const weapon=wArma?`<g><rect x="102" y="60" width="5" height="52" rx="2" fill="${wArma.color}"/><path d="M100 60l4-12 4 12z" fill="${wArma.color}"/><rect x="96" y="58" width="17" height="4" rx="2" fill="#8a909b"/></g>`:'';
   const helmet=wElmo?`<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-4-6-12-9-24-9s-20 3-24 9z" fill="${wElmo.color}" opacity=".85"/><path d="M60 26l5 6-5 6-5-6z" fill="${wElmo.color}"/>`:'';
   const boots=wBotas?`<rect x="44" y="138" width="14" height="8" rx="2" fill="${wBotas.color}"/><rect x="62" y="138" width="14" height="8" rx="2" fill="${wBotas.color}"/>`:'';
-  return `<svg width="${sz}" height="${sz*1.25}" viewBox="0 0 120 150" role="img" aria-label="Personagem"><defs><radialGradient id="ag"><stop offset="0" stop-color="${ac}" stop-opacity=".55"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient></defs><rect x="2" y="2" width="116" height="146" rx="14" fill="#0b0d12"/><circle class="ring" cx="60" cy="80" r="56" fill="none" stroke="${c}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="4 7"/>${awStage?`<circle cx="60" cy="80" r="66" fill="none" stroke="#ffd36b" stroke-width="2" stroke-dasharray="2 6" class="ring"/>`:''}<circle class="au" cx="60" cy="80" r="62" fill="url(#ag)"/><circle class="pt" cx="22" cy="40" r="2.5" fill="${ac}"/><circle class="pt" cx="98" cy="34" r="2" fill="${ac}" style="animation-delay:.7s"/><circle class="pt" cx="104" cy="70" r="2.5" fill="${ac}" style="animation-delay:1.4s"/><circle class="pt" cx="16" cy="74" r="2" fill="${ac}" style="animation-delay:2s"/><ellipse cx="60" cy="146" rx="34" ry="5" fill="#000" opacity=".5"/>${body}${weapon}${boots}<circle cx="30" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/><circle cx="90" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/><rect x="30" y="116" width="60" height="7" rx="2" fill="#0008"/><rect x="54" y="116" width="12" height="7" fill="${rk[1]}"/><path d="M60 104l6 6-6 6-6-6z" fill="${rk[1]}" opacity=".9"/><text x="60" y="138" text-anchor="middle" font-size="9" fill="${rk[1]}" opacity=".85">✦ ✦ ✦</text>${tier>=1?`<path d="M22 102q12-14 26-10v14q-14-2-26 8zM98 102q-12-14-26-10v14q14-2 26 8z" fill="#2b2f38" stroke="${c}"/>`:''}${tier>=2?`<path d="M42 28l8-10 10 8 10-8 8 10" fill="none" stroke="${rk[1]}" stroke-width="3"/>`:''}${head}${helmet}<rect x="2" y="2" width="116" height="146" rx="14" fill="none" stroke="${evoF}" stroke-width="4"/>${S.calc.rank.i>=3?[[6,6],[114,6],[6,144],[114,144]].map(p=>`<path d="M${p[0]} ${p[1]-5}l5 5-5 5-5-5z" fill="${rk[1]}"/>`).join(''):''}</svg>`}
+  // Modo 2D premium: todos os 6 espaços aparecem com a cor da raridade.
+  const wArm=gvItem('armadura'), wLuv=gvItem('luvas'), wAcs=gvItem('acessorio');
+  const armor2=wArm?`<path d="M28 100q10-12 22-8M92 100q-10-12-22-8" fill="none" stroke="${wArm.color}" stroke-width="3"/><rect x="46" y="104" width="28" height="14" rx="3" fill="${wArm.color}" opacity=".35"/><path d="M60 106l4 5-4 5-4-5z" fill="${wArm.color}"/>`:'';
+  const gloves=wLuv?`<circle cx="30" cy="98" r="9" fill="${wLuv.color}"/><circle cx="90" cy="98" r="9" fill="${wLuv.color}"/>`:'';
+  const amulet=wAcs?`<path d="M52 88q8 6 16 0" fill="none" stroke="${wAcs.color}" stroke-width="1.5"/><circle cx="60" cy="96" r="7" fill="none" stroke="${wAcs.color}" stroke-width="1" opacity=".6"/><circle cx="60" cy="96" r="4" fill="${wAcs.color}"/>`:'';
+  const lite=(typeof CRE!=='undefined'&&CRE.lite);  return `<svg class="av2d${lite?' av-lite':''}" width="${sz}" height="${sz*1.25}" viewBox="0 0 120 150" role="img" aria-label="Personagem"><defs><radialGradient id="ag"><stop offset="0" stop-color="${ac}" stop-opacity=".55"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient><radialGradient id="bg2" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="${ac}" stop-opacity=".38"/><stop offset=".6" stop-color="#0b0d12"/><stop offset="1" stop-color="#05070a"/></radialGradient></defs><rect x="2" y="2" width="116" height="146" rx="14" fill="url(#bg2)"/><circle class="ring" cx="60" cy="80" r="56" fill="none" stroke="${c}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="4 7"/><circle class="ring2" cx="60" cy="80" r="70" fill="none" stroke="${ac}" stroke-opacity=".25" stroke-width="1" stroke-dasharray="2 8"/>${awStage?`<circle cx="60" cy="80" r="66" fill="none" stroke="#ffd36b" stroke-width="2" stroke-dasharray="2 6" class="ring"/>`:''}<circle class="au" cx="60" cy="80" r="62" fill="url(#ag)"/><circle class="pt" cx="22" cy="40" r="2.5" fill="${ac}"/><circle class="pt" cx="98" cy="34" r="2" fill="${ac}" style="animation-delay:.7s"/><circle class="pt" cx="104" cy="70" r="2.5" fill="${ac}" style="animation-delay:1.4s"/><circle class="pt" cx="16" cy="74" r="2" fill="${ac}" style="animation-delay:2s"/><ellipse cx="60" cy="146" rx="34" ry="5" fill="#000" opacity=".5"/><g class="av-breathe">${body}<path d="M36 100l20 34M52 96l14 26" stroke="#fff" stroke-opacity=".12" stroke-width="5" stroke-linecap="round"/>${weapon}${boots}${armor2}${amulet}${gloves||`<circle cx="30" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/><circle cx="90" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/>`}<rect x="30" y="116" width="60" height="7" rx="2" fill="#0008"/><rect x="54" y="116" width="12" height="7" fill="${rk[1]}"/><path d="M60 104l6 6-6 6-6-6z" fill="${rk[1]}" opacity=".9"/><text x="60" y="138" text-anchor="middle" font-size="9" fill="${rk[1]}" opacity=".85">✦ ✦ ✦</text>${tier>=1?`<path d="M22 102q12-14 26-10v14q-14-2-26 8zM98 102q-12-14-26-10v14q14-2 26 8z" fill="#2b2f38" stroke="${c}"/>`:''}${tier>=2?`<path d="M42 28l8-10 10 8 10-8 8 10" fill="none" stroke="${rk[1]}" stroke-width="3"/>`:''}${head}${helmet}</g><rect x="2" y="2" width="116" height="146" rx="14" fill="none" stroke="${evoF}" stroke-width="4"/>${S.calc.rank.i>=3?[[6,6],[114,6],[6,144],[114,144]].map(p=>`<path d="M${p[0]} ${p[1]-5}l5 5-5 5-5-5z" fill="${rk[1]}"/>`).join(''):''}</svg>`}
+
+// Arena: estado mínimo para desenhar o avatar 2D premium do lutador
+// (o adversário só tem classe/raça/nível — o resto usa os padrões).
+function fighterState(clsId,raceId,level){const rc=(META.races[raceId]||META.races.humano),cc=(META.classes[clsId]||{}).color||rc.color;return {name:'',level:level||1,race:raceId,previewColor:rc.color,avatar:{mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura'},equip:{frame:'',aura:''},calc:{color:cc,rank:{i:0},evo:{frame:''},awaken:{stage:0},gearVisual:[]}}}
 
 // ---------- telas ----------
 function vAuth(){
@@ -398,9 +416,12 @@ function previewState(){
 // modelo REALISTA (loadRPM + GLTFLoader, via importmap); se falhar, volta
 // ao procedural. Tudo aqui é só visual: não muda atributos, habilidades,
 // XP, ouro ou regras.
-const THREE_CDN='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';
+// HOTFIX V2.3: cadeia de CDNs — um único CDN falhando (bloqueado ou lento
+// no celular) não pode mais matar o 3D para sempre. Tenta em sequência.
+const THREE_CDNS=['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js','https://unpkg.com/three@0.160.0/build/three.min.js'];
+const THREE_CDN=THREE_CDNS[1]; // compat: a URL antiga continua válida
 const PART_SLOTS=['cabeca','torso','bracos','pernas','armadura','arma','acessorios'];
-let C3D={ready:false,loading:false,failed:false,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{},rpm:false,rpmUrl:'',rpmFailed:false,rpmLoading:false,fx:null};
+let C3D={ready:false,loading:false,failed:false,failReason:'',cdnIdx:0,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{},rpm:false,rpmUrl:'',rpmFailed:false,rpmLoading:false,fx:null};
 function registerPart(slot,obj){if(!PART_SLOTS.includes(slot))return false;C3D.slots[slot]=obj;return true}
 // Validação no cliente (mesma regra do servidor): só https://models.readyplayer.me/*.glb
 function rpmUrlOk(u){return /^https:\/\/models\.readyplayer\.me\/\S+\.glb(\?.*)?$/i.test(String(u||'').trim())}
@@ -512,19 +533,27 @@ async function refreshStage(){
 }
 function showStageModel(){try{const fb=document.getElementById('stageSvg');if(fb)fb.style.display='none';const ld=document.getElementById('stageLoad');if(ld)ld.style.display='none'}catch(e){}}
 function reducedMotion(){try{return typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
+// Mensagem ESPECÍFICA por motivo da falha — nunca mais o toast genérico.
+function failReasonMsg(){return C3D.failReason==='cdn'?'Não consegui baixar o Three.js — verifique a internet e toque em “Tentar o 3D novamente”.':C3D.failReason==='webgl'?'O WebGL está desativado neste navegador/aparelho — ative a aceleração de hardware nas configurações do Chrome e tente de novo.':C3D.failReason==='rpm'?'Não foi possível carregar o avatar 3D realista — usando o modelo do Sistema.':'Não consegui iniciar o modelo 3D neste aparelho — usando o Modo 2D premium.'}
+function set3DFailed(reason){const was=C3D.failed;C3D.failed=true;C3D.failReason=reason||'init';C3D.loading=false;if(!was)toast(failReasonMsg(),1);showStageFallback()}
 function loadThree(){
-  if(C3D.loading||C3D.failed||typeof THREE!=='undefined')return;
+  if(C3D.loading||typeof THREE!=='undefined')return;
+  if(C3D.failed)return; // falha é recuperável: use retry3D() para tentar de novo
   try{
+    const url=THREE_CDNS[C3D.cdnIdx||0];
+    if(!url){set3DFailed('cdn');return}
     const s=document.createElement('script');
-    if(!s||typeof s.addEventListener!=='function'){C3D.failed=true;return}
-    C3D.loading=true;s.src=THREE_CDN;s.async=true;
+    if(!s||typeof s.addEventListener!=='function'){set3DFailed('init');return}
+    C3D.loading=true;s.src=url;s.async=true;
     s.addEventListener('load',()=>{C3D.loading=false;maybeInit3D()});
-    s.addEventListener('error',()=>{C3D.loading=false;C3D.failed=true;showStageFallback()});
+    s.addEventListener('error',()=>{C3D.loading=false;C3D.cdnIdx=(C3D.cdnIdx||0)+1;if(C3D.cdnIdx<THREE_CDNS.length){loadThree()}else{set3DFailed('cdn')}});
     const h=document.head||(document.getElementsByTagName&&document.getElementsByTagName('head')[0]);
-    if(!h){C3D.failed=true;return}
+    if(!h){set3DFailed('init');return}
     h.appendChild(s);
-  }catch(e){C3D.failed=true}
+  }catch(e){set3DFailed('init')}
 }
+// Retry de verdade: zera a falha e tenta o 3D de novo do zero.
+function retry3D(){CRE.name=(($('cn')||{}).value||CRE.name);C3D.failed=false;C3D.failReason='';C3D.loading=false;C3D.cdnIdx=0;toast('Tentando carregar o 3D novamente…');render()}
 function showStageFallback(){try{const fb=document.getElementById('stageSvg');if(fb)fb.style.display='';const ld=document.getElementById('stageLoad');if(ld)ld.style.display='none'}catch(e){}}
 function maybeInit3D(){
   try{
@@ -533,7 +562,7 @@ function maybeInit3D(){
     if(CRE.lite){stop3D();showStageFallback();return}
     if(typeof THREE==='undefined'){loadThree();showStageFallback();return}
     if(!C3D.renderer){init3D(holder)}else{resize3D();refreshStage()}
-  }catch(e){C3D.failed=true;showStageFallback()}
+  }catch(e){set3DFailed(C3D.failReason||'init')}
 }
 function resize3D(){
   try{
@@ -677,7 +706,7 @@ function animate3D(){
 }
 function stop3D(){
   try{if(C3D.raf&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(C3D.raf)}catch(e){}
-  C3D.raf=0;
+  C3D.raf=0;C3D.failed=false;C3D.failReason='';C3D.loading=false;C3D.cdnIdx=0;
   if(C3D.renderer){try{C3D.renderer.dispose()}catch(e){}C3D.renderer=null}
   if(C3D.group){disposeGroup(C3D.group);C3D.group=null}
   C3D.fx=null;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmLoading=false;
@@ -686,9 +715,14 @@ function stop3D(){
 function init3D(holder){
   try{
     const cv=document.createElement('canvas');
-    if(!cv||typeof cv.getContext!=='function'){C3D.failed=true;return}
+    if(!cv||typeof cv.getContext!=='function'){set3DFailed('webgl');return}
+    // Checagem de WebGL ANTES do renderer: sem contexto WebGL não há 3D.
+    let gl=null;try{gl=cv.getContext('webgl2')||cv.getContext('webgl')}catch(_){}
+    if(!gl){set3DFailed('webgl');return}
     const isMobile=(typeof window!=='undefined'&&window.innerWidth<640);
-    const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!isMobile,alpha:true});
+    // Renderer tolerante no celular: não recusa aparelho fraco e não exige
+    // alta performance (failIfMajorPerformanceCaveat:false, powerPreference default).
+    const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!isMobile,alpha:true,failIfMajorPerformanceCaveat:false,powerPreference:'default'});
     renderer.setPixelRatio(Math.min((typeof window!=='undefined'&&window.devicePixelRatio)||1,isMobile?1.5:2));
     const scene=new THREE.Scene();
     const camera=new THREE.PerspectiveCamera(42,1,.1,100);
@@ -709,7 +743,7 @@ function init3D(holder){
     cv.addEventListener('wheel',e=>{e.preventDefault();C3D.camera.position.z=Math.max(3,Math.min(7,C3D.camera.position.z+(e.deltaY>0?.4:-.4)))},{passive:false});
     if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',resize3D);
     animate3D();
-  }catch(e){C3D.failed=true;C3D.renderer=null;showStageFallback()}
+  }catch(e){C3D.renderer=null;set3DFailed(/webgl|context/i.test(String(e&&e.message||''))?'webgl':(C3D.failReason||'init'))}
 }
 function classCard(id){
   const cl=META.classes[id],r=META.races[CRE.race]||META.races.humano;
@@ -789,8 +823,8 @@ function stageHTML(){
   <h3>Prévia do personagem</h3>
   <div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando modelo 3D…</div><div class="stage-fallback" id="stageSvg">${avatar(previewState(),170)}</div></div>
   <div class="stage-cap"><b>${esc(CRE.name||'Seu personagem')}</b> · <span style="color:${r.color}">${r.n}</span> · nível 1${intent?` · pretende ser <span style="color:${intent.color}">${intent.n}</span>`:' · classe no nível 5'}</div>
-  <div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button></div>
-  <div class="dm">Arraste para girar · role para zoom · ${CRE.rpmUrl?'Modelo 3D realista (Ready Player Me). Se não carregar, aparece o modelo do Sistema.':'o modelo 3D é gerado pelo Sistema; se o aparelho for fraco ou estiver offline, aparece o avatar 2D.'}${C3D.rpmFailed?' <b class="bd">Não foi possível carregar o avatar realista — usando o modelo do Sistema.</b>':''}</div></div>`;
+  <div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}</div>
+  <div class="dm">Arraste para girar · role para zoom · ${C3D.failed?`<b class="bd">Modo 2D premium</b> — ${failReasonMsg()}`:CRE.rpmUrl?'Modelo 3D realista (Ready Player Me). Se não carregar, aparece o modelo do Sistema.':'o modelo 3D é gerado pelo Sistema; se o aparelho for fraco ou estiver offline, aparece o Modo 2D premium.'}${C3D.rpmFailed?' <b class="bd">Não foi possível carregar o avatar realista — usando o modelo do Sistema.</b>':''}</div></div>`;
 }
 function vStepInfo(step){
   const R=META.races,r=R[CRE.race]||R.humano;
@@ -822,7 +856,7 @@ function vProf(){const S=ST,c=S.calc,nx=c.rank.next,race=ST.race||null;
   <div class="add"><input type="text" id="rpmUrlProf" placeholder="https://models.readyplayer.me/seu-avatar.glb" value="${esc((ST.avatar&&ST.avatar.rpmUrl)||'')}" aria-label="URL do avatar Ready Player Me"><button class="pr" data-a="rpmSave">Salvar avatar 3D</button></div>
   <div class="add">${(META.rpm&&META.rpm.examples||[]).map((e,i)=>`<button data-a="rpmExample" data-i="${i}">${esc(e.n)} (exemplo)</button>`).join('')}<button data-a="rpmClear">Remover avatar 3D</button><button data-a="prof3d">${PROF3D?'Fechar palco 3D':'Ver em 3D'}</button></div>
   <div class="dm" style="margin-top:6px">Como criar o seu: abra <b>readyplayer.me</b>, crie seu avatar e cole aqui a URL .glb dele. No modelo realista valem de verdade a aura e o portal (cor da raça/classe), a arma da classe em exposição e a iluminação — pele, cabelo, olhos e vestimenta só mudam o avatar do Sistema, porque as roupas do Ready Player Me são modernas. Precisa de internet; se o modelo não carregar, o Sistema mostra o modelo procedural.</div>
-  ${PROF3D?`<div class="w stage" style="--pc:${(ST.race||{}).color||'#3aa0ff'};--cc:${ST.calc.color}"><h3>Seu personagem em 3D</h3><div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando modelo 3D…</div><div class="stage-fallback" id="stageSvg">${avatar(ST,170)}</div></div><div class="stage-cap"><b>${esc(ST.name)}</b> · <span style="color:${(ST.race||{}).color||'#3aa0ff'}">${esc((ST.race||{}).n||'')}</span> · nível ${ST.level}${(ST.avatar&&ST.avatar.rpmUrl)?' · <span class="chip">3D realista</span>':''}</div><div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button></div><div class="dm">Arraste para girar · role para zoom${(ST.avatar&&ST.avatar.rpmUrl)?' · modelo 3D realista (Ready Player Me).':''}</div></div>`:''}</div>
+  ${PROF3D?`<div class="w stage" style="--pc:${(ST.race||{}).color||'#3aa0ff'};--cc:${ST.calc.color}"><h3>Seu personagem em 3D</h3><div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando modelo 3D…</div><div class="stage-fallback" id="stageSvg">${avatar(ST,170)}</div></div><div class="stage-cap"><b>${esc(ST.name)}</b> · <span style="color:${(ST.race||{}).color||'#3aa0ff'}">${esc((ST.race||{}).n||'')}</span> · nível ${ST.level}${(ST.avatar&&ST.avatar.rpmUrl)?' · <span class="chip">3D realista</span>':''}</div><div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}</div><div class="dm">Arraste para girar · role para zoom${(ST.avatar&&ST.avatar.rpmUrl)?' · modelo 3D realista (Ready Player Me).':''}${C3D.failed?` · <b class="bd">Modo 2D premium</b> — ${failReasonMsg()}`:' · se o 3D não carregar, aparece o Modo 2D premium.'}</div></div>`:''}</div>
   <div class="w">${sech('✦','Evolução visual','Seu visual evolui nos níveis 1, 10, 20, 30, 50, 75 e 100')}
   <div class="dm">Marco atual: <b style="color:${c.evo.frame}">${esc(c.evo.n)}</b> (nível ${c.evo.lv}) · próximo marco: <b>${(META.evoStages||[]).find(s=>s.lv>S.level)?(META.evoStages.find(s=>s.lv>S.level).n+' no nível '+META.evoStages.find(s=>s.lv>S.level).lv):'máximo'}</b></div>
   <div class="dm" style="margin-top:4px">Equipamentos visíveis no personagem: ${(c.gearVisual||[]).map(g=>g.item?`<span class="chip" style="color:${g.item.color}">${esc(g.label)}: ${esc(g.item.n)}</span>`:`<span class="chip">${esc(g.label)}: vazio</span>`).join(' ')}</div></div>
@@ -934,9 +968,9 @@ function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestS
     return `<div class="w">${sech('⚔','Batalha na arena','Turno '+B.round+' · a batalha expira em 24h sem jogar')}
     <div class="turn ${myTurn?'me':'foe'}">${myTurn?'⚔ SUA VEZ — escolha 1 ataque!':'Vez do adversário — aguarde o turno dele.'}</div>
     <div class="fighters">
-      <div class="fighter ccard me" ${cstyle(myCls,myRace)}><div class="avt" style="border-color:${myCol};color:${myCol};background:color-mix(in srgb,${myCol} 20%,#000)">${esc(myName[0]||'?')}</div><b>${esc(myName)}</b><div class="dm">${esc((META.classes[myCls]||{}).n||'')} · ${esc((META.races[myRace]||{}).n||'')} · Nv ${S.level}</div><div class="hpbar"><i style="width:${myPct}%;background:${hpColor(myPct)}"></i></div><div class="hpnum">HP <b>${myHp}/${myMax}</b></div>${dmgVal&&!dmgToFoe?`<div class="dmgnum">−${dmgVal} HP</div>`:''}</div>
+      <div class="fighter ccard me" ${cstyle(myCls,myRace)}><div class="avt2d">${avatar(S,56)}</div><b>${esc(myName)}</b><div class="dm">${esc((META.classes[myCls]||{}).n||'')} · ${esc((META.races[myRace]||{}).n||'')} · Nv ${S.level}</div><div class="hpbar"><i style="width:${myPct}%;background:${hpColor(myPct)}"></i></div><div class="hpnum">HP <b>${myHp}/${myMax}</b></div>${dmgVal&&!dmgToFoe?`<div class="dmgnum">−${dmgVal} HP</div>`:''}</div>
       <div class="vs">VS</div>
-      <div class="fighter ccard foe" ${cstyle(foeCls,foeRace)}><div class="avt" style="border-color:${foeCol};color:${foeCol};background:color-mix(in srgb,${foeCol} 20%,#000)">${esc(foeName[0]||'?')}</div><b>${esc(foeName)}</b><div class="dm">${esc((META.classes[foeCls]||{}).n||'')} · ${esc((META.races[foeRace]||{}).n||'')} · Nv ${foeLevel}</div><div class="hpbar"><i style="width:${foePct}%;background:${hpColor(foePct)}"></i></div><div class="hpnum">HP <b>${foeHp}/${foeMax}</b></div>${dmgVal&&dmgToFoe?`<div class="dmgnum">−${dmgVal} HP</div>`:''}</div>
+      <div class="fighter ccard foe" ${cstyle(foeCls,foeRace)}><div class="avt2d">${avatar(fighterState(foeCls,foeRace,foeLevel),56)}</div><b>${esc(foeName)}</b><div class="dm">${esc((META.classes[foeCls]||{}).n||'')} · ${esc((META.races[foeRace]||{}).n||'')} · Nv ${foeLevel}</div><div class="hpbar"><i style="width:${foePct}%;background:${hpColor(foePct)}"></i></div><div class="hpnum">HP <b>${foeHp}/${foeMax}</b></div>${dmgVal&&dmgToFoe?`<div class="dmgnum">−${dmgVal} HP</div>`:''}</div>
     </div>
     <div class="dm">Energia: <b>${S.skills.energy}</b>/100 · cada habilidade gasta energia e tem recarga.</div>
     ${B.aiControlled===ST._uid?`<div class="banner">A IA está controlando você (você desconectou). <button class="pr" data-a="arenaReconnect">Reassumir controle</button></div>`:''}
@@ -1113,7 +1147,7 @@ async function flush(id){if(!GP.length)return;const pts=GP.splice(0);GT=Date.now
 async function qsend(id){const ans=[0,1,2].map(i=>{const c=document.querySelector('input[name=qa'+i+']:checked');return c?+c.value:-1});if(ans.includes(-1)){toast('Responda as 3 perguntas.',1);return}
   await doAct('quizAnswer',{id,ans});if(ST.quizOk[id])await doAct('done',{id})}
 async function dl(){try{const r=await fetch('/api/export',{headers:{Authorization:'Bearer '+TOK}}),u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download='meus-dados.json';a.click();URL.revokeObjectURL(u)}catch(e){toast('Falha ao baixar.',1)}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cm'||a==='cs'||a==='ch'||a==='cw'||a==='cnext'||a==='ccls'||a==='cclsClear'||a==='ccat'||a==='c3drot'||a==='c3dlite'||a==='cawake'||a==='cr'||a==='cst'||a==='ce'||a==='co'||a==='cskip'||a==='crpmSet'||a==='crpmExample'||a==='crpmClear'||a==='rpmSave'||a==='rpmExample'||a==='rpmClear'||a==='prof3d'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='arenaReconnect'||a==='arenaDisconnect'||a==='dangerGo'||a==='dangerBack'||a==='regionFight'||a==='eventJoin'||a==='eventClaim'||a==='legendaryClaim'||a==='awakenClaim'||a==='addSpec'||a==='shopBuy'||a==='shopReroll'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cm'||a==='cs'||a==='ch'||a==='cw'||a==='cnext'||a==='ccls'||a==='cclsClear'||a==='ccat'||a==='c3drot'||a==='c3dretry'||a==='c3dlite'||a==='cawake'||a==='cr'||a==='cst'||a==='ce'||a==='co'||a==='cskip'||a==='crpmSet'||a==='crpmExample'||a==='crpmClear'||a==='rpmSave'||a==='rpmExample'||a==='rpmClear'||a==='prof3d'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='arenaReconnect'||a==='arenaDisconnect'||a==='dangerGo'||a==='dangerBack'||a==='regionFight'||a==='eventJoin'||a==='eventClaim'||a==='legendaryClaim'||a==='awakenClaim'||a==='addSpec'||a==='shopBuy'||a==='shopReroll'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
   if(a==='tab'){TAB=d.k;render()}
   else if(a.startsWith('m_')){MODE=a.slice(2);render()}
   else if(a==='login'||a==='register'||a==='forgot'||a==='reset')authgo(a)
@@ -1125,7 +1159,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   else if(a==='ccls'){const r=META.races[CRE.race]||META.races.humano;if(!r.allowed.includes(d.k)){toast(META.classes[d.k].n+' é bloqueada para '+r.n+'. Escolha outra classe.',1)}else{CRE.clsIntent=d.k}render()}
   else if(a==='cclsClear'){CRE.clsIntent='';render()}
   else if(a==='ccat'){CRE.name=($('cn')||{}).value||CRE.name;CRE.cat=d.v;render()}
-  else if(a==='c3drot'){if(C3D.renderer&&C3D.group){C3D.spin=Math.PI*2}else{toast(C3D.failed?'Modelo 3D indisponível neste aparelho — usando o avatar 2D.':'O modelo 3D ainda está carregando — tente de novo em instantes.',1)}}
+  else if(a==='c3drot'){if(C3D.renderer&&C3D.group){C3D.spin=Math.PI*2}else if(C3D.failed){retry3D()}else{toast('O modelo 3D ainda está carregando — tente de novo em instantes.',1)}}
+  else if(a==='c3dretry'){retry3D()}
   else if(a==='c3dlite'){CRE.lite=!CRE.lite;render()}
   else if(a==='cawake')startAwakening()
   else if(a==='cr'){CRE.name=($('cn')||{}).value||CRE.name;CRE.race=d.k;const r=META.races[d.k];if(CRE.clsIntent&&r&&!r.allowed.includes(CRE.clsIntent)){CRE.clsIntent='';toast('Sua intenção de classe não é permitida para essa raça e foi limpa.',1)}render()}
