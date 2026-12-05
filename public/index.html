@@ -47,6 +47,26 @@ button.google{background:#fff;color:#111;border-color:#fff;font-weight:700;width
 button.google:hover{border-color:#fff}
 .race{border-left:4px solid var(--k,var(--c))}.race[aria-pressed=true]{background:color-mix(in srgb,var(--k) 22%,var(--p2));border-color:var(--k)}
 .race .blk{color:var(--bad);text-decoration:line-through}
+/* ---------- criação: card de raça, prévia e aparência ---------- */
+.procon{list-style:none;margin:6px 0 0;padding:0}
+.procon li{display:flex;gap:7px;align-items:flex-start;padding:3px 0;font-size:13px}
+.procon .pi{flex:none;font-weight:800;width:16px;text-align:center}
+.procon .pi.g{color:var(--ok)}.procon .pi.r{color:var(--bad)}
+.vsrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.vsrow .vs{flex:1;min-width:130px;border:1px solid var(--ln);border-radius:8px;padding:6px 8px}
+.vsrow .vs b{font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chipok{font-size:12px;border:1px solid var(--c);border-radius:20px;padding:2px 9px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.chipblk{font-size:12px;border:1px solid var(--ln);border-radius:20px;padding:2px 9px;color:var(--dm);text-decoration:line-through}
+.preview{border:2px solid var(--pc,#a855f7);border-radius:14px;padding:14px;background:radial-gradient(220px 160px at 50% 0%,color-mix(in srgb,var(--pc,#a855f7) 22%,transparent),var(--p) 70%);box-shadow:0 0 22px color-mix(in srgb,var(--pc,#a855f7) 30%,transparent)}
+.modecard{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;flex:1;min-width:150px}
+.modecard .mic{font-size:22px;flex:none}
+.modecard small{display:block;color:var(--dm);font-size:12px}
+.optgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+.optcard{padding:8px 4px;text-align:center;min-height:56px}
+.optcard .swd{width:26px;height:26px;border-radius:50%;margin:0 auto 4px;border:2px solid var(--ln)}
+.optcard .onm{font-size:12px;display:block}
+.optcard[aria-pressed=true]{outline:2px solid var(--c);outline-offset:1px;border-color:var(--c)}
 #awakeOv{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#000;z-index:20;text-align:center;padding:20px}
 #awakeOv.on{display:flex}
 .portal{width:220px;height:220px;border-radius:50%;border:4px solid var(--ac,#3aa0ff);box-shadow:0 0 60px var(--ac,#3aa0ff),inset 0 0 60px var(--ac,#3aa0ff);animation:portal 3.5s ease forwards;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -62,6 +82,89 @@ button.google:hover{border-color:#fff}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0));transform:translateX(-50%) translateY(30px);background:var(--p);border:1px solid var(--c);border-radius:10px;padding:11px 16px;opacity:0;transition:.3s;pointer-events:none;text-align:center;max-width:90%;z-index:10}
 #toast.on{opacity:1;transform:translateX(-50%)}#toast.b{border-color:var(--bad)}
 a{color:var(--c)}small{color:var(--dm)}
+/* ---------- organização visual: seções, pódio, batalha, habilidades ---------- */
+.sech{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.sech .sic{width:40px;height:40px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:color-mix(in srgb,var(--c) 22%,var(--p2));border:1px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 25%,transparent)}
+.sech h3{margin:0}
+.sech .dm{margin-top:1px}
+.heroic{width:64px;height:64px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--c);border:2px solid var(--c);box-shadow:0 0 30px var(--c);animation:pu 3s ease-in-out infinite}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.stat{background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:8px 4px;text-align:center}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:11px;color:var(--dm)}
+.banner{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent),transparent);border:1px solid var(--c);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.pod{display:flex;gap:8px;align-items:flex-end;margin:12px 0 4px}
+.podc{flex:1;text-align:center;background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:12px 6px;min-width:0;overflow-wrap:anywhere}
+.podc.p1{border-color:var(--gd);box-shadow:0 0 18px color-mix(in srgb,var(--gd) 30%,transparent);padding-top:20px}
+.podc.p2{border-color:#c0c7d1}
+.podc.p3{border-color:#cd7f32}
+.medal{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#000}
+.m1{background:linear-gradient(180deg,#ffe27a,#e6b422)}
+.m2{background:linear-gradient(180deg,#f2f5f8,#9aa3ad)}
+.m3{background:linear-gradient(180deg,#f0a35e,#9a5a1e)}
+.podc .nm{font-weight:700}
+.rkrow{border-radius:10px;padding:9px 8px}
+.rkrow.me{border:1px solid var(--c);background:color-mix(in srgb,var(--c) 12%,var(--p));box-shadow:0 0 12px color-mix(in srgb,var(--c) 20%,transparent)}
+.fighters{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin:10px 0}
+.fighter{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:10px 6px;text-align:center;min-width:0;overflow-wrap:anywhere}
+.fighter.me{border-color:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 30%,transparent)}
+.fighter.foe{border-color:var(--bad)}
+.fighter .avt{width:56px;height:56px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;border:2px solid}
+.vs{align-self:center;font-weight:800;color:var(--gd);font-size:20px;text-shadow:0 0 12px var(--gd)}
+.hpbar{height:13px;background:#0b0d12;border:1px solid var(--ln);border-radius:7px;margin:8px 0 2px;overflow:hidden}
+.hpbar>i{display:block;height:100%;transition:width .5s ease}
+.hpnum{font-size:13px}
+.dmgnum{font-weight:800;color:var(--bad);animation:dmg .6s ease}
+@keyframes dmg{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+.turn{border-radius:10px;padding:10px;text-align:center;font-weight:700;margin:0 0 10px}
+.turn.me{background:color-mix(in srgb,var(--c) 25%,var(--p2));border:1px solid var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 30%,transparent)}
+/* ---------- V2.1: arena automática, relatório e equipamentos ---------- */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.modeb{text-align:left;padding:10px}
+.modeb[aria-pressed=true]{outline:2px solid var(--c);border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--p2))}
+.modeb small{display:block;color:var(--dm);font-size:12px;margin-top:2px}
+.strats{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.stratb[aria-pressed=true]{outline:2px solid var(--gd);border-color:var(--gd);background:color-mix(in srgb,var(--gd) 15%,var(--p2))}
+.repgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.repstat{background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:8px;text-align:center}
+.repstat b{display:block;font-size:17px}
+.repstat span{font-size:11px;color:var(--dm)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.slot{background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:10px 6px;text-align:center;min-height:86px}
+.slot b{display:block;font-size:12px}
+.slot .sic{font-size:22px}
+.slot .empty{color:var(--dm);font-size:12px}
+.cmp{background:var(--p2);border:1px solid var(--c);border-radius:10px;padding:10px;margin:10px 0}
+.turn.foe{background:var(--p2);border:1px solid var(--ln);color:var(--dm)}
+.atk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.atkb{text-align:left;padding:10px;border-radius:10px;min-height:64px}
+.atkb .aic{font-size:18px;margin-right:6px}
+.atkb .why{display:block;font-size:11px;color:var(--dm);margin-top:4px}
+.atkb:disabled .why{color:var(--bad)}
+.logline{padding:7px 9px;border-left:3px solid var(--c);background:var(--p2);border-radius:6px;margin:0 0 6px;font-size:13px}
+.logline.crit{border-color:var(--gd);background:color-mix(in srgb,var(--gd) 12%,var(--p2))}
+.logline.adv{border-color:var(--ok)}
+.logline.bad{border-color:var(--bad)}
+.skhead{display:flex;gap:10px;align-items:center}
+.skic{width:46px;height:46px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;background:color-mix(in srgb,var(--c) 25%,#000);border:1px solid var(--c)}
+.sk .bar{margin:6px 0 2px}
+.spbar{height:7px;background:#0b0d12;border:1px solid var(--ln);border-radius:5px;margin:4px 0;overflow:hidden}
+.spbar>i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#000),var(--c))}
+/* ---------- tema Opção 1: roxo neon de base, cor da classe + raça ---------- */
+.ccard{border-color:var(--kc,var(--c));background:linear-gradient(160deg,color-mix(in srgb,var(--kc,#a855f7) 16%,var(--p)),var(--p) 65%);box-shadow:0 0 16px color-mix(in srgb,var(--kr,var(--c)) 32%,transparent)}
+.podc.ccard{border-width:2px}
+.tabs button{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tabs .ti{font-size:15px;line-height:1}
+.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--c) 30%,var(--p2));border-color:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 45%,transparent);color:#fff;font-weight:700}
+.tabs button .dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--gd);box-shadow:0 0 8px var(--gd);display:inline-block}
+/* ---------- avatar: aura, partículas e portal ---------- */
+.pt{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px);opacity:.35}}
+.ring{animation:spin 14s linear infinite;transform-origin:60px 80px}
+@keyframes spin{to{transform:rotate(360deg)}}
+body[data-fx="0"] .pt,body[data-fx="0"] .ring{animation:none}
+body[data-fx="0"] .dmgnum,body[data-fx="0"] .heroic{animation:none}
+body[data-fx="0"] .hpbar>i{transition:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -74,11 +177,11 @@ const fmt=n=>(n%1?n.toFixed(1):''+n).replace('.',','),p2=n=>String(n).padStart(2
 const hms=s=>{s=Math.max(0,Math.floor(s));const h=s/3600|0;return(h?h+':':'')+p2(s%3600/60|0)+':'+p2(s%60)};
 const RM=[['#4b4f57','#8a909b'],['#8a4f22','#d9945a'],['#9aa3ae','#f1f4f8'],['#b8860b','#ffe27a'],['#7fc4de','#ffffff'],['#ff4d6d','#ffd36b']];
 const RC=['#9aa3b2','#4ade80','#3b9eff','#a855f7','#f59e0b','#ff4d6d'];
-const SK=['#f2c6a0','#e0a878','#c98b5a','#a96a3c','#7b4a28','#4b2c18'],HR=['#1a1a1a','#4a2c12','#8b5a2b','#d9b36c','#c0392b','#e8e8ee'];
+const SK=['#f2c6a0','#e0a878','#c98b5a','#a96a3c','#7b4a28','#4b2c18'],SKN=['Clara','Bege','Morena clara','Morena','Marrom','Escura'],HR=['#1a1a1a','#4a2c12','#8b5a2b','#d9b36c','#c0392b','#e8e8ee'],HRN=['Preto','Castanho escuro','Castanho','Loiro','Ruivo','Branco'],EYC=['#3b2f2f','#2f6b3a','#2f5a8a','#7a5a2b','#6b3a8a','#8a8a8a'],EYN=['Castanho','Verde','Azul','Mel','Violeta','Cinza'],OUTF=[['armadura','Armadura','⛨','Proteção pesada'],['manto','Manto','✦','Magia e mistério'],['tunica','Túnica','◈','Leve e ágil'],['traje sombra','Traje sombra','◐','Furtivo e escuro'],['armadura dourada','Armadura dourada','♛','Brilho de campeão'],['manto arcano','Manto arcano','✧','Runas de poder'],['armadura de couro','Armadura de couro','⬡','Resistente e leve'],['traje real','Traje real','♦','Nobreza do Sistema']];
 const FRAME={f_obsidiana:'#4b5563',f_chamas:'#ff6a2b',f_celestial:'#8fd3ff',f_abissal:'#7c3aed',f_eterna:'#ffd36b'},AUC={a_brisa:'#9be7ff',a_faiscas:'#ffe066',a_nevoa:'#b8b8d0',a_tempestade:'#6ea8ff',a_monarca:'#a855f7'};
 const VN={timer:'Cronômetro',gps:'GPS',foto:'Foto',quiz:'Quiz',manual:'Sem prova (50%)'},CAT={fisico:'Físico',mente:'Mente',trabalho:'Trabalho',outro:'Outro'};
 const ATTR=[['FOR','Força','+1% XP de missões físicas'],['INT','Inteligência','+1% XP de estudo e leitura'],['AGI','Agilidade','+1% de ouro'],['RES','Resistência','−1 XP na penalidade diária'],['VIT','Vitalidade','+2% de dano no chefe da dungeon'],['DIS','Disciplina','+1% XP de trabalho e outras']];
-let TOK=localStorage.getItem('st')||'',ST=null,META=null,TAB='mi',OPEN=0,MODE='login',RESET='',PHOTO=null,FX=localStorage.getItem('fx')!=='0',SUG=[],GW=null,GP=[],GT=0,BUSY=false,LEDG=null,RANK=null,RANK_LD=false,ARENA=null,ARENA_LD=false,ARK=null;
+let TOK=localStorage.getItem('st')||'',ST=null,META=null,TAB='mi',OPEN=0,MODE='login',RESET='',PHOTO=null,FX=localStorage.getItem('fx')!=='0',SUG=[],GW=null,GP=[],GT=0,BUSY=false,LEDG=null,RANK=null,RANK_LD=false,ARENA=null,ARENA_LD=false,ARK=null,SEL_GEAR=null;
 let CRE={race:'humano',cls:'',mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura',consent:false,file:null,name:''};
 let AIADD=null;
 let PHOTO_ERR='';
@@ -131,26 +234,34 @@ async function img2jpg(f,max,sq,stamp,maxLen){
   throw new Error('Essa foto ficou muito grande mesmo comprimida. Tire outra foto com menos qualidade.');
 }
 const badge=(i,sz=56)=>{const m=RM[i];return `<svg class="bdg${i===5?' lg':''}" width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="Rank ${META.rk[i].k}"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[0]}"/></linearGradient></defs><path d="M32 3l24 8v18c0 16-10 27-24 32C18 56 8 45 8 29V11z" fill="url(#g${i})" stroke="${m[1]}" stroke-width="2"/>${i>=3?`<path d="M32 9l18 6v14c0 12-7 21-18 26" fill="none" stroke="#fff6" stroke-width="1"/>`:''}<text x="32" y="40" text-anchor="middle" font-size="26" font-weight="700" fill="#000a">${META.rk[i].k}</text></svg>`};
-function avatar(S,sz=150){const c=S.calc.color,tier=S.level>=30?2:S.level>=10?1:0,rk=RM[S.calc.rank.i],fc=FRAME[S.equip.frame]||rk[1],ac=AUC[S.equip.aura]||c;
-  const av=S.avatar||{},skin=SK[av.skin||0],hairC=HR[av.hair||0],eyeC=['#3b2f2f','#2f6b3a','#2f5a8a','#7a5a2b','#6b3a8a','#8a8a8a'][av.eyes||0],style=av.style||0,outfit=av.outfit||'armadura';
+function avatar(S,sz=150){const c=S.calc.color,tier=S.level>=30?2:S.level>=10?1:0,rk=RM[S.calc.rank.i],fc=S.previewColor||FRAME[S.equip.frame]||rk[1],ac=AUC[S.equip.aura]||c;
+  const av=S.avatar||{},skin=SK[av.skin||0],hairC=HR[av.hair||0],eyeC=EYC[av.eyes||0],style=av.style||0,outfit=av.outfit||'armadura';
   const hair = style===1?`<path d="M36 48c0-16 10-24 24-24s24 8 24 24v26c-4 2-8 2-10-2V48c-4-4-10-6-14-6s-10 2-14 6v24c-2 4-6 4-10 2z" fill="${hairC}"/>`
     : style===2?`<path d="M36 50l6-14 6 8 6-12 6 10 6-12 6 10 6-8 6 12c-2-14-12-22-24-22S38 36 36 50z" fill="${hairC}"/>`
     : style===3?`<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-6-8-14-11-24-11s-18 3-24 11z" fill="${hairC}"/><circle cx="86" cy="40" r="9" fill="${hairC}"/><path d="M86 48c6 10 4 20 0 26" fill="none" stroke="${hairC}" stroke-width="5"/>`
+    : style===4?`<path d="M54 28l6-14 6 14-3 8h-6z" fill="${hairC}"/><path d="M54 30q6-6 12 0" fill="none" stroke="${hairC}" stroke-width="4"/>`
+    : style===5?`<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-8-12-18-14-28-10-6 2-12 0-20 10z" fill="${hairC}"/><path d="M48 30q12-10 24-2" fill="none" stroke="${hairC}" stroke-width="4" stroke-linecap="round"/>`
+    : style===6?`<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-6-8-14-11-24-11s-18 3-24 11z" fill="${hairC}"/><path d="M84 46c6 12 2 24-4 30" fill="none" stroke="${hairC}" stroke-width="6" stroke-linecap="round"/><circle cx="82" cy="60" r="4" fill="${hairC}"/><circle cx="80" cy="72" r="4" fill="${hairC}"/>`
+    : style===7?`<path d="M44 32q16-8 32 0" fill="none" stroke="${skin}" stroke-width="1" opacity=".3"/>`
     : `<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-6-8-14-11-24-11s-18 3-24 11z" fill="${hairC}"/>`;
   const eyes=`<circle cx="52" cy="52" r="3.5" fill="${eyeC}"/><circle cx="68" cy="52" r="3.5" fill="${eyeC}"/><circle cx="53" cy="51" r="1" fill="#fff"/><circle cx="69" cy="51" r="1" fill="#fff"/>`;
   const body = outfit==='manto'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".9"/><path d="M52 96h16l-8 54z" fill="#0006"/>`
     : outfit==='tunica'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".85"/><rect x="34" y="108" width="52" height="6" fill="#0008"/>`
     : outfit==='traje sombra'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#1a1a2e" stroke="#a855f7" stroke-width="2"/>`
+    : outfit==='armadura dourada'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#e6b422" opacity=".92"/><path d="M40 96h40l-6 12H46z" fill="#b8860b"/><path d="M60 100l6 6-6 6-6-6z" fill="#fff3b0"/><path d="M28 100q10-12 22-8M92 100q-10-12-22-8" fill="none" stroke="#fff3b0" stroke-width="3"/>`
+    : outfit==='manto arcano'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#3b82f6" opacity=".9"/><path d="M60 88l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z" fill="#fff"/><circle cx="44" cy="120" r="2" fill="#fff"/><circle cx="76" cy="118" r="2" fill="#fff"/>`
+    : outfit==='armadura de couro'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#8b5a2b" opacity=".92"/><rect x="30" y="100" width="60" height="5" fill="#5a3a1a"/><rect x="30" y="118" width="60" height="5" fill="#5a3a1a"/><circle cx="60" cy="102" r="3" fill="#d9b36c"/><circle cx="60" cy="120" r="3" fill="#d9b36c"/>`
+    : outfit==='traje real'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#7c3aed" opacity=".92"/><path d="M24 150c0-34 6-50 12-62l84 0c6 12 12 28 12 62z" fill="#4c1d95" opacity=".5"/><rect x="34" y="104" width="52" height="5" fill="#e6b422"/><path d="M52 92l8-6 8 6-8 4z" fill="#e6b422"/>`
     : `<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".85"/><path d="M28 100q10-12 22-8M92 100q-10-12-22-8" fill="none" stroke="#fff8" stroke-width="3"/>`;
-  const head=PHOTO&&S.avatar.mode==='photo'?`<clipPath id="cp"><circle cx="60" cy="50" r="24"/></clipPath><image href="${PHOTO}" x="36" y="26" width="48" height="48" clip-path="url(#cp)" preserveAspectRatio="xMidYMid slice"/><circle cx="60" cy="50" r="24" fill="none" stroke="${c}" stroke-width="2"/>`:`<circle cx="60" cy="50" r="24" fill="${skin}"/>${hair}${eyes}`;
-  return `<svg width="${sz}" height="${sz*1.25}" viewBox="0 0 120 150" role="img" aria-label="Personagem"><defs><radialGradient id="ag"><stop offset="0" stop-color="${ac}" stop-opacity=".55"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient></defs><rect x="2" y="2" width="116" height="146" rx="14" fill="#0b0d12"/><circle class="au" cx="60" cy="80" r="62" fill="url(#ag)"/>${body}${tier>=1?`<path d="M22 102q12-14 26-10v14q-14-2-26 8zM98 102q-12-14-26-10v14q14-2 26 8z" fill="#2b2f38" stroke="${c}"/>`:''}${tier>=2?`<path d="M42 28l8-10 10 8 10-8 8 10" fill="none" stroke="${rk[1]}" stroke-width="3"/>`:''}${head}<rect x="2" y="2" width="116" height="146" rx="14" fill="none" stroke="${fc}" stroke-width="4"/>${S.calc.rank.i>=3?[[6,6],[114,6],[6,144],[114,144]].map(p=>`<path d="M${p[0]} ${p[1]-5}l5 5-5 5-5-5z" fill="${rk[1]}"/>`).join(''):''}</svg>`}
+  const head=PHOTO&&S.avatar.mode==='photo'?`<clipPath id="cp"><circle cx="60" cy="50" r="24"/></clipPath><image href="${PHOTO}" x="36" y="26" width="48" height="48" clip-path="url(#cp)" preserveAspectRatio="xMidYMid slice"/><circle cx="60" cy="50" r="24" fill="none" stroke="${c}" stroke-width="2"/>`:`<circle cx="60" cy="50" r="24" fill="${skin}"/>${hair}<path d="M46 36q8-10 20-8" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>${eyes}<path d="M46 46q6-4 12-1M70 45q6-3 12 1" fill="none" stroke="${hairC}" stroke-width="2.5" stroke-linecap="round"/><path d="M55 62q5 4 10 0" fill="none" stroke="#7a3b2e" stroke-width="2" stroke-linecap="round"/><ellipse cx="60" cy="70" rx="13" ry="4" fill="#000" opacity=".18"/>`;
+  return `<svg width="${sz}" height="${sz*1.25}" viewBox="0 0 120 150" role="img" aria-label="Personagem"><defs><radialGradient id="ag"><stop offset="0" stop-color="${ac}" stop-opacity=".55"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient></defs><rect x="2" y="2" width="116" height="146" rx="14" fill="#0b0d12"/><circle class="ring" cx="60" cy="80" r="56" fill="none" stroke="${c}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="4 7"/><circle class="au" cx="60" cy="80" r="62" fill="url(#ag)"/><circle class="pt" cx="22" cy="40" r="2.5" fill="${ac}"/><circle class="pt" cx="98" cy="34" r="2" fill="${ac}" style="animation-delay:.7s"/><circle class="pt" cx="104" cy="70" r="2.5" fill="${ac}" style="animation-delay:1.4s"/><circle class="pt" cx="16" cy="74" r="2" fill="${ac}" style="animation-delay:2s"/><ellipse cx="60" cy="146" rx="34" ry="5" fill="#000" opacity=".5"/>${body}<circle cx="30" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/><circle cx="90" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/><rect x="30" y="116" width="60" height="7" rx="2" fill="#0008"/><rect x="54" y="116" width="12" height="7" fill="${rk[1]}"/><path d="M60 104l6 6-6 6-6-6z" fill="${rk[1]}" opacity=".9"/><text x="60" y="138" text-anchor="middle" font-size="9" fill="${rk[1]}" opacity=".85">✦ ✦ ✦</text>${tier>=1?`<path d="M22 102q12-14 26-10v14q-14-2-26 8zM98 102q-12-14-26-10v14q14-2 26 8z" fill="#2b2f38" stroke="${c}"/>`:''}${tier>=2?`<path d="M42 28l8-10 10 8 10-8 8 10" fill="none" stroke="${rk[1]}" stroke-width="3"/>`:''}${head}<rect x="2" y="2" width="116" height="146" rx="14" fill="none" stroke="${fc}" stroke-width="4"/>${S.calc.rank.i>=3?[[6,6],[114,6],[6,144],[114,144]].map(p=>`<path d="M${p[0]} ${p[1]-5}l5 5-5 5-5-5z" fill="${rk[1]}"/>`).join(''):''}</svg>`}
 
 // ---------- telas ----------
 function vAuth(){
   if(RESET)return `<div class="w"><h2>Nova senha</h2><input id="ap" type="password" placeholder="Nova senha (mín. 8)" autocomplete="new-password" aria-label="Nova senha"><div class="add"><button class="pr" data-a="reset">Salvar senha</button></div></div>`;
   const t={login:'Entrar',register:'Criar conta',forgot:'Recuperar senha'}[MODE];
   const gTxt=MODE==='register'?'Criar conta com Google':'Entrar com Google';
-  return `<div class="hero"><h1>O SISTEMA</h1><p>Você foi escolhido. Desperte, evolua e conquiste seu lugar.</p></div>
+  return `<div class="hero"><div class="heroic">✦</div><h1>O SISTEMA</h1><p>Você foi escolhido. Desperte, evolua e conquiste seu lugar.</p></div>
   <div class="w"><h2>${t}</h2>
   <button class="google" data-a="google">${gTxt}</button>
   <div class="dm" style="text-align:center;margin:8px 0">ou use e-mail e senha</div>
@@ -160,44 +271,48 @@ function vAuth(){
 function raceCard(id){
   const r=META.races[id],strong=META.races[r.strongAgainst],weak=META.races[r.weakAgainst];
   const allowed=r.allowed.map(c=>META.classes[c].n),blocked=Object.keys(META.classes).filter(c=>!r.allowed.includes(c)).map(c=>META.classes[c].n);
-  return `<button class="cls race" data-a="cr" data-k="${id}" aria-pressed="${CRE.race===id}" style="--k:${r.color}"><b style="color:${r.color}">${r.n}</b><div class="dm">${r.d}</div>
-  <div class="dm"><b class="ok">Prós:</b> ${r.pros.join(' · ')}</div><div class="dm"><b class="bd">Contras:</b> ${r.cons.join(' · ')}</div>
-  <div class="dm">Forte contra <b>${strong.n}</b> · fraco contra <b>${weak.n}</b></div>
-  <div class="dm">Classes no nível 5: <b>${allowed.join(', ')}</b>${blocked.length?` · <span class="blk">bloqueado: ${blocked.join(', ')}</span>`:''}</div></button>`}
+  return `<button class="cls race" data-a="cr" data-k="${id}" aria-pressed="${CRE.race===id}" style="--k:${r.color}"><b style="color:${r.color}">◉ ${r.n}</b><div class="dm">${r.d}</div>
+  <ul class="procon">${r.pros.map(p=>`<li><span class="pi g">✓</span><span><b class="ok">Pró:</b> ${p}</span></li>`).join('')}${r.cons.map(p=>`<li><span class="pi r">✕</span><span><b class="bd">Contra:</b> ${p}</span></li>`).join('')}</ul>
+  <div class="vsrow"><div class="vs"><span class="ok">▲ Forte contra</span><br><b style="color:${strong.color}">${strong.n}</b></div><div class="vs"><span class="bd">▼ Fraco contra</span><br><b style="color:${weak.color}">${weak.n}</b></div></div>
+  <div class="dm" style="margin-top:8px">Classes no nível 5:</div><div class="chips">${allowed.map(n=>`<span class="chipok">${n}</span>`).join('')}${blocked.map(n=>`<span class="chipblk">${n}</span>`).join('')}</div></button>`}
 function previewState(){
   const r=META.races[CRE.race]||META.races.humano;
-  return {name:CRE.name||'Seu personagem',level:1,avatar:{mode:CRE.mode,skin:CRE.skin,hair:CRE.hair,style:CRE.style,eyes:CRE.eyes,outfit:CRE.outfit,consent:CRE.consent},equip:{frame:'',aura:''},calc:{color:r.color,rank:{i:0}}};
+  return {name:CRE.name||'Seu personagem',level:1,race:CRE.race,previewColor:r.color,avatar:{mode:CRE.mode,skin:CRE.skin,hair:CRE.hair,style:CRE.style,eyes:CRE.eyes,outfit:CRE.outfit,consent:CRE.consent},equip:{frame:'',aura:''},calc:{color:r.color,rank:{i:0}}};
 }
 function vCreate(){
   const R=META.races,r=R[CRE.race]||R.humano;
   const allowed=r.allowed.map(c=>META.classes[c].n).join(', ');
   return `<div class="w"><h2>O Despertar</h2><div class="dm">Você foi escolhido. Primeiro escolha sua raça — a classe só vem no nível 5.</div><input id="cn" type="text" maxlength="24" placeholder="Nome do personagem" value="${esc(CRE.name)}" aria-label="Nome" style="margin-top:10px"></div>
   <div class="w"><h3>Raça</h3><div class="cc">${META.raceOrder.map(raceCard).join('')}</div><div class="dm" style="margin-top:8px">Cada raça é forte contra uma e fraca contra outra. A raça não muda depois.</div></div>
-  <div class="w"><h3>Prévia do personagem</h3><div class="hd"><div class="av">${avatar(previewState(),120)}</div><div style="flex:1"><b>${esc(CRE.name||'Seu personagem')}</b><div class="dm" style="color:${r.color}">${r.n} · nível 1</div><div class="dm">${r.d}</div><div class="dm">Classe: <b>bloqueada até o nível 5</b><br>No nível 5 você poderá ser: ${allowed}</div></div></div></div>
-  <div class="w"><h3>Aparência</h3><div class="add" style="margin:0"><button data-a="cm" data-v="manual" aria-pressed="${CRE.mode==='manual'}">Criar manualmente</button><button data-a="cm" data-v="photo" aria-pressed="${CRE.mode==='photo'}">Usar uma foto</button></div>
-  ${CRE.mode==='manual'?`<div class="dm" style="margin-top:8px">Pele</div><div class="sw">${SK.map((c,i)=>`<button data-a="cs" data-i="${i}" aria-pressed="${CRE.skin===i}" style="background:${c}" aria-label="Pele ${i+1}"></button>`).join('')}</div>
-  <div class="dm">Cor do cabelo</div><div class="sw">${HR.map((c,i)=>`<button data-a="ch" data-i="${i}" aria-pressed="${CRE.hair===i}" style="background:${c}" aria-label="Cor do cabelo ${i+1}"></button>`).join('')}</div>
-  <div class="dm">Estilo de cabelo</div><div class="add" style="margin:0">${['Curto','Longo','Espetado','Preso'].map((n,i)=>`<button data-a="cst" data-i="${i}" aria-pressed="${CRE.style===i}">${n}</button>`).join('')}</div>
-  <div class="dm" style="margin-top:8px">Cor dos olhos</div><div class="sw">${['#3b2f2f','#2f6b3a','#2f5a8a','#7a5a2b','#6b3a8a','#8a8a8a'].map((c,i)=>`<button data-a="ce" data-i="${i}" aria-pressed="${CRE.eyes===i}" style="background:${c}" aria-label="Olhos ${i+1}"></button>`).join('')}</div>
-  <div class="dm" style="margin-top:8px">Vestimenta</div><div class="add" style="margin:0">${['Armadura','Manto','Túnica','Traje sombra'].map((n,i)=>`<button data-a="co" data-v="${['armadura','manto','tunica','traje sombra'][i]}" aria-pressed="${CRE.outfit===['armadura','manto','tunica','traje sombra'][i]}">${n}</button>`).join('')}</div>`
+  <div class="w"><h3>Prévia do personagem</h3><div class="preview" style="--pc:${r.color}"><div class="hd"><div class="av">${avatar(previewState(),150)}</div><div style="flex:1;min-width:0"><b style="font-size:19px">${esc(CRE.name||'Seu personagem')}</b><div style="margin-top:4px"><span class="chipok">${r.n}</span> <span class="chip">nível 1</span></div><div class="dm" style="margin-top:6px">${r.d}</div><div class="dm" style="margin-top:6px">Classe: <b>bloqueada até o nível 5</b></div><div class="dm">No nível 5 você poderá ser:</div><div class="chips">${r.allowed.map(c=>`<span class="chipok">${META.classes[c].n}</span>`).join('')}</div>${CRE.mode==='photo'?'<div class="dm" style="margin-top:6px">Rosto: sua foto (enviada ao despertar). O corpo é a vestimenta escolhida abaixo.</div>':''}</div></div></div></div>
+  <div class="w"><h3>Aparência</h3><div class="add" style="margin:0"><button class="modecard" data-a="cm" data-v="manual" aria-pressed="${CRE.mode==='manual'}"><span class="mic">✎</span><span><b>Criar manualmente</b><small>Escolha pele, cabelo, olhos e roupa</small></span></button><button class="modecard" data-a="cm" data-v="photo" aria-pressed="${CRE.mode==='photo'}"><span class="mic">◉</span><span><b>Usar uma foto</b><small>Seu rosto no personagem</small></span></button></div>
+  ${CRE.mode==='manual'?`<div class="dm" style="margin-top:10px">Pele</div><div class="optgrid">${SK.map((c,i)=>`<button class="optcard" data-a="cs" data-i="${i}" aria-pressed="${CRE.skin===i}" aria-label="Pele ${SKN[i]}"><span class="swd" style="background:${c}"></span><span class="onm">${SKN[i]}</span></button>`).join('')}</div>
+  <div class="dm">Cor do cabelo</div><div class="optgrid">${HR.map((c,i)=>`<button class="optcard" data-a="ch" data-i="${i}" aria-pressed="${CRE.hair===i}" aria-label="Cabelo ${HRN[i]}"><span class="swd" style="background:${c}"></span><span class="onm">${HRN[i]}</span></button>`).join('')}</div>
+  <div class="dm">Estilo de cabelo</div><div class="add" style="margin:0">${['Curto','Longo','Espetado','Preso','Moicano','Topete','Trança','Careca'].map((n,i)=>`<button data-a="cst" data-i="${i}" aria-pressed="${CRE.style===i}">${n}</button>`).join('')}</div>
+  <div class="dm" style="margin-top:8px">Cor dos olhos</div><div class="optgrid">${EYC.map((c,i)=>`<button class="optcard" data-a="ce" data-i="${i}" aria-pressed="${CRE.eyes===i}" aria-label="Olhos ${EYN[i]}"><span class="swd" style="background:${c}"></span><span class="onm">${EYN[i]}</span></button>`).join('')}</div>
+  <div class="dm" style="margin-top:8px">Vestimenta</div><div class="optgrid">${OUTF.map(([v,n,ic,d])=>`<button class="optcard" data-a="co" data-v="${v}" aria-pressed="${CRE.outfit===v}"><span class="mic" style="font-size:20px">${ic}</span><span class="onm"><b>${n}</b></span><span class="onm dm">${d}</span></button>`).join('')}</div>`
   :`<div class="dm" style="margin:8px 0">Sua foto é usada só como rosto do personagem, fica guardada na sua conta e você pode apagá-la quando quiser. Não é enviada a nenhum serviço de IA. A vestimenta escolhida aparece no corpo, abaixo do rosto.</div>
-  <div class="dm">Vestimenta</div><div class="add" style="margin:0">${['Armadura','Manto','Túnica','Traje sombra'].map((n,i)=>`<button data-a="co" data-v="${['armadura','manto','tunica','traje sombra'][i]}" aria-pressed="${CRE.outfit===['armadura','manto','tunica','traje sombra'][i]}">${n}</button>`).join('')}</div>
+  <div class="dm">Vestimenta</div><div class="optgrid">${OUTF.map(([v,n,ic,d])=>`<button class="optcard" data-a="co" data-v="${v}" aria-pressed="${CRE.outfit===v}"><span class="mic" style="font-size:20px">${ic}</span><span class="onm"><b>${n}</b></span><span class="onm dm">${d}</span></button>`).join('')}</div>
   <label><input type="checkbox" id="cc" ${CRE.consent?'checked':''}> Autorizo o uso e o armazenamento da minha foto para criar meu personagem.</label>
   <div class="add"><input type="file" id="cf" accept="image/jpeg,image/png,image/webp" capture="user" aria-label="Foto"></div>
   ${PHOTO_ERR?`<div class="bd">${esc(PHOTO_ERR)}</div><div class="add"><button data-a="cskip">Pular a foto e criar manualmente</button></div>`:''}${CRE.file?'<div class="ok">Foto selecionada.</div>':''}`}</div>
   <button class="pr" data-a="awake" style="width:100%">Despertar</button>`}
 function head(){const S=ST,c=S.calc;return `<div class="w"><div class="hd">${badge(c.rank.i,48)}<div style="flex:1"><b>${esc(S.name)}</b><div class="dm">${S.title?esc(S.titleList.find(t=>t.id===S.title).n)+' · ':''}${c.path.map(p=>p.n).join(' › ')}</div></div><div style="text-align:right"><div>Nv <b>${S.level}</b></div><div class="gd">${S.gold} ouro</div></div></div>
   <div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>Brasília <b id="clk">--:--:--</b> · encerra em <b id="rem" class="gd">--:--:--</b></span></div></div>
-  <div class="tabs" role="tablist">${[['pf','Perfil'],['hb','Habilidades'],['ar','Arena'],['rk','Ranking'],['mi','Missões'],['du','Dungeon'],['gu','Guilda'],['so','Sombras'],['lo','Loja'],['ct','Conta'],...(ST.isAdmin?[['adm','ADM']]:[])].map(([k,n])=>`<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}">${n}</button>`).join('')}</div>`}
+  <div class="tabs" role="tablist">${[['pf','Perfil','◉'],['hb','Habilidades','✦'],['eq','Equipamentos','⬡'],['ar','Arena','⚔'],['rk','Ranking','★'],['mi','Missões','▤'],['du','Dungeon','◈'],['gu','Guilda','⚑'],['so','Sombras','◐'],['lo','Loja','◆'],['ct','Conta','⚙'],...(ST.isAdmin?[['adm','ADM','✚']]:[])].map(([k,n,ic])=>{const dot=(k==='ar'&&S.arena&&S.arena.battle&&S.arena.battle.status==='active'&&S.arena.battle.turnUid===(ST._uid||''))||(k==='mi'&&S.calc&&S.calc.season&&S.calc.season.tiers.some((t,i)=>S.calc.season.quests>=t.quests&&!S.calc.season.claimed.includes(i)));return `<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}"><span class="ti">${ic}</span>${n}${dot?'<span class="dot" title="Novidade"></span>':''}</button>`}).join('')}</div>`}
 
 function vProf(){const S=ST,c=S.calc,nx=c.rank.next,race=ST.race||null;
   const classBanner=!S.cls[0]?(c.canChooseClass?`<div class="w"><h3>Sua classe está liberada!</h3><div class="dm">Você chegou ao nível 5. Escolha sua classe — só as permitidas para a raça ${race?race.n:''}:</div><div class="cc">${(race?race.allowed:[]).map(k=>`<button data-a="chooseClass" data-k="${k}"><b>${META.classes[k].n}</b><div class="dm">${META.classes[k].d}</div></button>`).join('')}</div></div>`
   :`<div class="w"><h3>Classe</h3><div class="dm">Sua classe será liberada no nível 5. Faltam <b>${5-S.level}</b> nível(is). Quando liberar, você poderá escolher entre: <b>${race?race.allowed.map(k=>META.classes[k].n).join(', '):''}</b></div></div>`):'';
-  return `<div class="w"><div class="hd"><div class="av">${avatar(S,120)}</div><div style="flex:1"><div class="r" style="justify-content:flex-start;gap:8px">${badge(c.rank.i,44)}<div><b>Rank ${c.rank.k} · ${c.rank.n}</b><div class="dm">${nx?`Próximo: ${nx.k} (${nx.n}) no nível ${nx.lv}${nx.cl?` e ${nx.cl} dungeons`:''}`:'Rank máximo'}</div></div></div>
-  <div class="dm" style="margin-top:8px">${race?`Raça: <b style="color:${race.color}">${race.n}</b> · forte contra ${race.strongName}, fraco contra ${race.weakName}<br>`:''}Sequência: <b>${S.streak}</b> dia(s) · melhor: ${S.best}<br>Dungeons: ${S.clears} · Missões: ${S.ctr.quests}<br>Equipamento: <b>${S.equip.gear&&META.gear[S.equip.gear]?META.gear[S.equip.gear].n:'nenhum'}</b></div></div></div></div>
+  return `<div class="w ccard" ${cstyle(S.cls[0],race&&race.id)}><div class="hd"><div class="av">${avatar(S,130)}</div><div style="flex:1"><div style="font-size:21px;font-weight:800;line-height:1.2">${esc(S.name)}</div><div class="dm">${S.title?esc(S.titleList.find(t=>t.id===S.title).n)+' · ':''}${c.path.map(p=>p.n).join(' › ')||'Sem classe ainda — libera no nível 5'}</div><div class="r" style="margin-top:6px"><span><span class="chip">Nv ${S.level}</span> <span class="chip">Rank ${c.rank.k}</span></span><span class="gd"><b>◉ ${S.gold} ouro</b></span></div><div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>próximo rank: ${nx?nx.k+' no nível '+nx.lv:'máximo'}</span></div></div></div>
+  <div class="stats"><div class="stat"><b>${race?`<span style="color:${race.color}">◆</span> ${race.n}`:'—'}</b><span>raça · forte vs ${race?race.strongName:'—'}</span></div><div class="stat"><b>🔥 ${S.streak}</b><span>dias de sequência</span></div><div class="stat"><b>◈ ${S.clears}</b><span>dungeons</span></div><div class="stat"><b>✓ ${S.ctr.quests}</b><span>missões feitas</span></div></div>
+  <div class="dm">${race?`Raça <b style="color:${race.color}">${race.n}</b> · forte contra <b>${race.strongName}</b>, fraco contra <b>${race.weakName}</b><br>`:''}Equipamentos: ${(S.calc.gearSlots||[]).map(s=>s.item?`<span class="chip" style="color:${RC[s.item.rar]}">${esc(s.item.n)}</span>`:`<span class="chip">${esc((META.slotNames||{})[s.slot]||s.slot)}: vazio</span>`).join(' ')} <button data-a="tab" data-k="eq" style="min-height:0;padding:2px 8px">Ver equipamentos</button> · melhor sequência: ${S.best} dia(s)</div>
+  ${S.freeRename?`<div class="ok" style="font-size:13px;margin-top:6px">Você tem 1 renomeação gratuita — seu nome foi ajustado na migração de nomes duplicados. Troque na aba Conta.</div>`:''}</div>
   ${classBanner}
-  <div class="w"><h3>Sequência</h3><div class="dm">Proteção de sequência: ${S.streakShield?'<b class="ok">ativa</b> — se falhar 1 dia, sua sequência não zera.':'inativa.'} 1 proteção gratuita por mês, ou 200 ouro.</div><div class="add"><button data-a="streakFree">Usar proteção gratuita</button><button data-a="streakPaid">Proteger por 200 ouro</button></div></div>
-  <div class="w"><h3>Atributos <small>(${S.points} pontos)</small></h3>${ATTR.map(([k,n,d])=>`<div class="it"><span>${n} <b>${S.stats[k]}</b><div class="dm">${d}</div></span><button data-a="alloc" data-k="${k}" ${S.points?'':'disabled'} aria-label="Aumentar ${n}">+</button></div>`).join('')}</div>
+  <div class="w">${sech('🛡','Sequência',S.streakShield?'Proteção ativa — se falhar 1 dia, sua sequência não zera.':'Proteja sua sequência de falhar 1 dia.')}
+  <div class="stats" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b>🔥 ${S.streak}</b><span>dias seguidos</span></div><div class="stat"><b>${S.streakShield?'<span class="ok">Ativa</span>':'Inativa'}</b><span>proteção</span></div></div>
+  <div class="dm">1 proteção gratuita por mês, ou 200 ouro.</div><div class="add"><button class="pr" data-a="streakFree">Usar proteção gratuita</button><button data-a="streakPaid">Proteger por 200 ouro</button></div></div>
+  <div class="w">${sech('💪','Atributos',S.points+' ponto(s) para distribuir')}${ATTR.map(([k,n,d])=>`<div class="it"><span><b>${n}</b> <span class="chip">${S.stats[k]}</span><div class="dm">${d}</div></span><button class="pr" data-a="alloc" data-k="${k}" ${S.points?'':'disabled'} aria-label="Aumentar ${n}">+ Aumentar</button></div>`).join('')}</div>
   <div class="w"><h3>Habilidades <small>(${S.skills.sp} SP · ${S.skills.energy}/${S.skills.energyMax} energia)</small></h3><div class="dm">Bônus ativos: +${S.calc.skillBonus.dmg}% dano na dungeon, +${S.calc.skillBonus.xp}% XP, +${S.calc.skillBonus.gold}% ouro, −${S.calc.skillBonus.pen} XP de penalidade.</div><div class="add"><button class="pr" data-a="tab" data-k="hb">Ver árvore de habilidades</button></div></div>
   <div class="w"><h3>Classe</h3>${c.path.map((p,i)=>`<div class="it"><span><b>${p.n}</b><div class="dm">${i?'Evolução '+i:'Classe inicial'}: ${p.d}</div></span></div>`).join('')}
   ${c.evo.length?`<div style="margin-top:8px">Evolução disponível:</div><div class="cc">${c.evo.map(e=>`<button data-a="evolve" data-k="${e.k}"><b>${e.n}</b><div class="dm">${e.d}</div></button>`).join('')}</div>`:c.evoLv?`<div class="dm" style="margin-top:8px">Próxima evolução no nível ${c.evoLv}, apenas dentro da sua classe.</div>`:'<div class="dm" style="margin-top:8px">Evolução máxima.</div>'}
@@ -222,9 +337,12 @@ function vSkills(){const S=ST,sk=S.skills,tot=sk.sp+sk.investedTotal;
   if(!S.cls[0]) return `<div class="w"><h3>Habilidades</h3><div class="dm">Você ainda não tem classe. A classe é liberada no nível 5 — ${S.level>=5?'escolha sua classe no Perfil!':`faltam ${5-S.level} nível(is)`}. Depois disso, suas habilidades aparecem aqui.</div></div>`;
   const card=s=>{const locked=!s.unlocked,max=s.level>=sk.maxLevel,cd=s.cdLeft>0;
     const fx=d=>Object.entries(d||{}).map(([k,v])=>`${k==='dmg'?'+'+v+'% dano':k==='xp'?'+'+v+'% XP':k==='gold'?'+'+v+'% ouro':'−'+v+' penalidade'}`).join(' · ');
-    return `<div class="sk ${locked?'lk':''} ${s.level>=10?'mx':''} ${s.level>=5? 'lvlup':''}"><div class="r"><b>${esc(s.n)}</b><span class="chip">${s.cat}${s.level>=10?' · <span class="mst">DOMÍNIO</span>':s.level>=5?' · <span class="mst">'+esc(s.milestone)+'</span>':''}</span></div>
-    <div class="dm">${esc(s.d)}</div><div class="dm">Nível ${s.level}/10 · ${s.invested} SP investidos · custo ${s.cost} energia · recarga ${s.cd?Math.floor(s.cd/60)+' min': '—'} · potência +${s.pot}%${s.fx? ' · '+fx(s.fx):''}${s.level>=5&&s.fx5?' · nv5: '+fx(s.fx5):''}${s.level>=10&&s.fx10?' · nv10: '+fx(s.fx10):''}</div>
-    <div class="bar"><i style="width:${s.level*10}%"></i></div>
+    const spNext=s.invested%10, spPct=Math.round(spNext/10*100);
+    const kc=(META.classes[S.cls[0]]||{}).color||'#a855f7';
+    return `<div class="sk ccard ${locked?'lk':''} ${s.level>=10?'mx':''} ${s.level>=5? 'lvlup':''}" ${cstyle(S.cls[0],ST.race&&ST.race.id)}><div class="skhead"><span class="skic" style="border-color:${kc};color:${kc}">${esc(s.n[0]||'✦')}</span><div style="flex:1"><div class="r"><b>${esc(s.n)}</b><span class="chip">${s.cat}${s.level>=10?' · <span class="mst">DOMÍNIO</span>':s.level>=5?' · <span class="mst">'+esc(s.milestone)+'</span>':''}</span></div>
+    <div class="dm">${esc(s.d)}</div></div></div><div class="dm">Nível ${s.level}/10 · ${s.invested} SP investidos · custo ${s.cost} energia · recarga ${s.cd?Math.floor(s.cd/60)+' min': '—'} · potência +${s.pot}%${s.fx? ' · '+fx(s.fx):''}${s.level>=5&&s.fx5?' · nv5: '+fx(s.fx5):''}${s.level>=10&&s.fx10?' · nv10: '+fx(s.fx10):''}</div>
+    <div class="bar"><i style="width:${s.level*10}%"></i></div><div class="dm">Progresso de nível: ${s.level}/10</div>
+    <div class="spbar"><i style="width:${locked?0:spPct}%"></i></div><div class="dm">${locked?'Bloqueada — evolua para desbloquear':max?'Nível máximo atingido':spNext+' SP de 10 para o próximo nível'}</div>
     ${locked?`<div class="bd">Bloqueada — requer nível ${s.req}</div>`:''}
     <div class="add"><button class="pr" data-a="skillUp" data-id="${s.id}" ${max||sk.sp<10?'disabled':''}>Evoluir (10 SP)</button>
     <button data-a="skillRespec" data-id="${s.id}" ${s.invested<10||S.gold<500?'disabled':''}>Redistribuir 10 SP (500 ouro)</button>
@@ -233,37 +351,104 @@ function vSkills(){const S=ST,sk=S.skills,tot=sk.sp+sk.investedTotal;
   <div class="r"><span>SP disponível: <b>${sk.sp}</b></span><span>Energia: <b>${sk.energy}/${sk.energyMax}</b></span></div>
   <div class="bar"><i style="width:${tot?sk.investedTotal/tot*100:0}%"></i></div><div class="dm">${sk.investedTotal} SP investidos de ${tot} ganhos · concluir missões recarrega +10 de energia · bônus: +${S.calc.skillBonus.dmg}% dano, +${S.calc.skillBonus.xp}% XP, +${S.calc.skillBonus.gold}% ouro, −${S.calc.skillBonus.pen} penalidade</div></div>
   <div class="w"><h3>Árvore de habilidades</h3>${sk.list.map(card).join('')}</div>`}
+function vEquip(){const S=ST,c=S.calc,slots=c.gearSlots||[];
+  const bonusTxt=g=>{const b=g.b||{};return Object.entries(b).map(([k,v])=>({dmg:'+'+v+'% dano',xp:'+'+v+'% XP',gold:'+'+v+'% ouro',pen:'−'+v+' penalidade',def:'+'+v+'% defesa',crit:'+'+v+'% crítico',heal:'+'+v+'% cura',vit:'+'+v+' vitalidade'})[k]||k+': '+v).join(' · ')};
+  const sel=SEL_GEAR?c.gearList.find(o=>o.id===SEL_GEAR):null;
+  const eq=sel?slots.find(s=>s.slot===sel.slot):null;
+  const slotIcon={arma:'⚔',armadura:'🛡',elmo:'⛑',luvas:'🧤',botas:'🥾',acessorio:'💍'};
+  return `<div class="w">${sech('⬡','Equipamentos','6 espaços · bônus somados sem duplicação')}
+  <div class="slots">${slots.map(s=>`<div class="slot" ${s.item?`style="border-color:${RC[s.item.rar]}"`:''}><div class="sic">${slotIcon[s.slot]||'⬡'}</div><b>${esc((META.slotNames||{})[s.slot]||s.slot)}</b>${s.item?`<div style="color:${RC[s.item.rar]};font-weight:700">${esc(s.item.n)}</div><div class="dm">${esc(['Comum','Incomum','Raro','Épico','Lendário'][s.item.rar]||'')}</div><div class="dm">${bonusTxt(s.item)}</div><div class="add" style="justify-content:center"><button data-a="equip" data-s="${s.slot}">Desequipar</button></div>`:'<div class="empty">vazio</div>'}</div>`).join('')}</div>
+  <div class="dm">Bônus em uso: +${c.gearBonus.dmg}% dano · +${c.gearBonus.xp}% XP · +${c.gearBonus.gold}% ouro · −${c.gearBonus.pen} penalidade · +${c.gearBonus.def}% defesa · +${c.gearBonus.crit}% crítico · +${c.gearBonus.heal}% cura · +${c.gearBonus.vit} vitalidade</div></div>
+  ${sel&&eq?`<div class="cmp"><b>Comparar: ${esc(sel.n)}</b> vs ${eq.item?esc(eq.item.n):'vazio'}<div class="dm">${esc(sel.d)} · ${bonusTxt(sel)} · requer nível ${sel.req||1}${sel.cls?` · classe ${esc((META.classes[sel.cls]||{}).n||sel.cls)}`:''}</div>${eq.item?`<div class="dm">Em uso: ${esc(eq.item.d)} · ${bonusTxt(eq.item)}</div>`:''}<div class="add"><button class="pr" data-a="equip" data-s="${sel.slot}" data-id="${sel.id}">Equipar</button><button data-a="gearSel" data-id="">Fechar</button></div></div>`:''}
+  <div class="w"><h3>Inventário</h3><div class="dm">Equipamentos caem de missões: missão nv 1-4 dá Comum, 5-9 Incomum, 10-19 Raro, 20+ Épico/Lendário. Toque num item para comparar.</div>${c.gearList.length?c.gearList.map(o=>{const equipped=(S.equip.gear||{})[o.slot]===o.id;return `<div class="it"><span><b style="color:${RC[o.rar]}">${o.n}</b> <span class="chip" style="color:${RC[o.rar]}">${['Comum','Incomum','Raro','Épico','Lendário'][o.rar]}</span> <span class="chip">${esc((META.slotNames||{})[o.slot]||o.slot)}</span><div class="dm">${o.d} · ${bonusTxt(o)} · requer nível ${o.req||1}${o.cls?` · ${esc((META.classes[o.cls]||{}).n||o.cls)}`:''}</div></span><span><button data-a="gearSel" data-id="${o.id}">Comparar</button> <button class="pr" data-a="equip" data-s="${o.slot}" data-id="${equipped?'':o.id}">${equipped?'Em uso':'Equipar'}</button></span></div>`}).join(''):'<div class="dm">Você ainda não tem equipamentos. Conclua missões para dropar.</div>'}</div>`}
+function sech(icon,title,sub){return `<div class="sech"><span class="sic">${icon}</span><div><h3>${title}</h3>${sub?`<div class="dm">${sub}</div>`:''}</div></div>`}
+function hpColor(p){return p>50?'#4ade80':p>25?'#f5c542':'#ff5d6c'}
+function shade(hex,f){const n=parseInt(String(hex||'#a855f7').slice(1),16),r=Math.min(255,Math.round(((n>>16)&255)*f)),g=Math.min(255,Math.round(((n>>8)&255)*f)),b=Math.min(255,Math.round((n&255)*f));return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0')}
+function pair(clsId,raceId){const kc=(META.classes[clsId]||{}).color||'#a855f7',rc=(META.races[raceId]||{}).color||'#3aa0ff';return kc.toLowerCase()===rc.toLowerCase()?{kc,kr:shade(kc,.55)}:{kc,kr:rc}}
+function cstyle(clsId,raceId){const p=pair(clsId,raceId);return `style="--kc:${p.kc};--kr:${p.kr}"`}
+function podium(items,card,sty){
+  if(!items||!items.length)return '';
+  const top=items.slice(0,3),disp=[];
+  if(top[1])disp.push([top[1],'p2','m2']); if(top[0])disp.push([top[0],'p1','m1']); if(top[2])disp.push([top[2],'p3','m3']);
+  return `<div class="pod">${disp.map(([r,c,m])=>`<div class="podc ccard ${c}" ${sty?sty(r):''}><div class="medal ${m}">${r.pos}º</div><div class="nm">${esc(r.name)}</div>${card(r)}</div>`).join('')}</div>`;
+}
+function logLine(l){
+  const cls=l.includes('CRÍTICO')?'crit':l.includes('Vantagem')?'adv':l.includes('Desvantagem')?'bad':'';
+  return `<div class="logline ${cls}">${esc(l)}</div>`;
+}
 async function loadRank(){if(RANK_LD)return;RANK_LD=true;try{RANK=await api('/api/ranking')}catch(e){RANK={items:[],total:0,myPos:null}}render()}
 function vRank(){if(!RANK)return `<div class="w dm">Carregando ranking...</div>`;
-  return `<div class="w"><h3>Ranking online</h3><div class="dm">${RANK.total} jogador(es) · sua posição: <b>${RANK.myPos||'—'}</b></div>
-  ${RANK.items.length?RANK.items.map(r=>`<div class="it"><span><b>#${r.pos}</b> ${esc(r.name)} ${r.bot?'<span class="chip">BOT</span>':''} <span class="chip">${esc(r.clsName)}</span><div class="dm">Rank ${r.rank} (${esc(r.rankName)}) · sequência ${r.streak} dia(s) · ${r.clears} chefes</div></span><span><b>Nv ${r.level}</b><div class="dm">${r.xp} XP</div></span></div>`).join(''):'<div class="dm">Nenhum jogador ainda.</div>'}</div>`}
+  const row=r=>`<div class="it rkrow${r.pos===RANK.myPos?' me':''}"><span><b>#${r.pos}</b> ${esc(r.name)}${r.pos===RANK.myPos?' <span class="chip">Você</span>':''} <span class="chip">${esc(r.clsName)}</span> <span class="chip" style="color:${(META.races[r.race]||{}).color||''}">${esc(r.raceName||'')}</span><div class="dm">Rank ${r.rank} (${esc(r.rankName)}) · sequência ${r.streak} dia(s) · ${r.clears} chefes</div></span><span><b>Nv ${r.level}</b><div class="dm">${r.xp} XP</div></span></div>`;
+  const card=r=>`<span class="chip">${esc(r.clsName)}</span> <span class="chip" style="color:${(META.races[r.race]||{}).color||''}">${esc(r.raceName||'')}</span><div class="dm">Nv ${r.level} · ${r.xp} XP<br>Rank ${r.rank} · ${r.clears} chefes</div>`;
+  const meOut=RANK.myPos&&RANK.myPos>50?`<div class="it rkrow me"><span><b>#${RANK.myPos}</b> ${esc(ST.name)} <span class="chip">Você</span> <span class="chip">${esc(ST.cls[0]?META.classes[ST.cls[0]].n:'')}</span><div class="dm">Você está fora do top 50 — suba de nível para entrar!</div></span><span><b>Nv ${ST.level}</b><div class="dm">${ST.xp} XP</div></span></div>`:'';
+  return `<div class="w">${sech('★','Ranking online',RANK.total+' jogador(es) · sua posição: '+(RANK.myPos||'—'))}
+  ${RANK.items.length?podium(RANK.items,card,r=>cstyle(r.cls,r.race))+RANK.items.slice(3).map(row).join('')+meOut:'<div class="dm">Nenhum jogador ainda.</div>'}</div>`}
 let BATTLE=null,GUILD=null,BOSS=null,TRADES=null,ADM=null;
 async function loadArena(){if(ARENA_LD)return;ARENA_LD=true;try{ARENA=await api('/api/arena/opponents');ARK=await api('/api/arena/ranking');BATTLE=(await api('/api/arena/battle')).battle}catch(e){ARENA={opponents:[],battlesLeft:0,energy:0,points:0};ARK={items:[],myPos:null};BATTLE=null}render()}
-function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestStreak:0,botWins:0};
+function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestStreak:0};
   const lb=ARENA,last=A.lastBattle,B=A.battle;
   if(B&&B.status==='active'){
     const bv=BATTLE&&BATTLE.id===B.id?BATTLE:null;
     const meA=bv?bv.vs!==B.bUid&&B.aUid===(ST._uid||''):B.aUid===(ST._uid||''), myHp=meA?B.aHp:B.bHp, myMax=meA?B.aMaxHp:B.bMaxHp, foeHp=meA?B.bHp:B.aHp, foeMax=meA?B.bMaxHp:B.aMaxHp;
     const myTurn=bv?bv.myTurn:B.turnUid===(ST._uid||'');
-    const myName=meA?B.aName:B.bName, foeName=meA?B.bName:B.aName, foeRace=meA?B.bRace:B.aRace;
+    const myName=meA?B.aName:B.bName, foeName=meA?B.bName:B.aName, foeRace=meA?B.bRace:B.aRace, foeCls=meA?B.bCls:B.aCls, foeLevel=meA?B.bLevel:B.aLevel;
+    const myCls=meA?B.aCls:B.bCls, myRace=meA?B.aRace:B.bRace;
+    const myCol=(META.classes[myCls]||{}).color||S.calc.color, foeCol=(META.classes[foeCls]||{}).color||'#ff5d6c';
+    const myPct=myMax?Math.round(myHp/myMax*100):0, foePct=foeMax?Math.round(foeHp/foeMax*100):0;
     const skills=S.skills.list.filter(x=>x.cat==='ativa');
-    return `<div class="w"><h3>Batalha na arena — turno ${B.round}</h3>
-    <div class="r"><span><b>${esc(myName)}</b> (${esc(ST.race?ST.race.n:'' )})</span><span>HP <b>${myHp}/${myMax}</b></span></div><div class="bar hp"><i style="width:${myHp/myMax*100}%"></i></div>
-    <div class="r"><span><b>${esc(foeName)}</b> ${B.bot?'<span class="chip">BOT</span>':''} · ${esc((META.races[foeRace]||{}).n||'')}</span><span>HP <b>${foeHp}/${foeMax}</b></span></div><div class="bar hp"><i style="width:${foeHp/foeMax*100}%"></i></div>
-    <div class="dm">${myTurn?'É o seu turno! Escolha 1 ataque.':'Aguardando o turno do adversário. A batalha expira em 24h sem jogar.'}</div>
-    <div class="dm" style="margin-top:8px">${B.log.map(esc).join('<br>')}</div></div>
-    <div class="w"><h3>Seu ataque</h3><div class="add"><button class="pr" data-a="arenaTurn" data-skill="basic" ${myTurn?'':'disabled'}>Ataque básico</button>
-    ${skills.map(x=>`<button data-a="arenaTurn" data-skill="${x.id}" ${myTurn&&!x.cdLeft&&S.skills.energy>=x.cost?'':'disabled'}>${esc(x.n)} (nv ${x.level}) · ${x.cost} energia${x.cdLeft?' · recarga '+x.cdLeft+'s':''}</button>`).join('')}</div>
-    <div class="dm">Cada turno você usa 1 ataque. Habilidades gastam energia e têm recarga.</div></div>`;
+    const lastLine=B.log[B.log.length-1]||'', dm=lastLine.match(/causou (\d+) de dano/);
+    const dmgToFoe=!!(dm&&lastLine.startsWith('Turno '+B.round+': '+myName));
+    const dmgVal=dm?+dm[1]:0;
+    const atkBtn=(skillId,label,icon,nv,cost,cdLeft)=>{
+      const why=!myTurn?'Aguarde seu turno':cdLeft?'Recarga '+cdLeft+'s':S.skills.energy<cost?'Sem energia ('+S.skills.energy+'/'+cost+')':'Pronto para usar';
+      const dis=!myTurn||cdLeft||S.skills.energy<cost;
+      return `<button class="atkb" data-a="arenaTurn" data-skill="${skillId}" ${dis?'disabled':''}><span class="aic">${icon}</span><b>${esc(label)}</b>${nv?` · nv ${nv}`:''}<br><span class="dm">${cost?cost+' energia':'Sem custo'}</span><span class="why">${why}</span></button>`};
+    return `<div class="w">${sech('⚔','Batalha na arena','Turno '+B.round+' · a batalha expira em 24h sem jogar')}
+    <div class="turn ${myTurn?'me':'foe'}">${myTurn?'⚔ SUA VEZ — escolha 1 ataque!':'Vez do adversário — aguarde o turno dele.'}</div>
+    <div class="fighters">
+      <div class="fighter ccard me" ${cstyle(myCls,myRace)}><div class="avt" style="border-color:${myCol};color:${myCol};background:color-mix(in srgb,${myCol} 20%,#000)">${esc(myName[0]||'?')}</div><b>${esc(myName)}</b><div class="dm">${esc((META.classes[myCls]||{}).n||'')} · ${esc((META.races[myRace]||{}).n||'')} · Nv ${S.level}</div><div class="hpbar"><i style="width:${myPct}%;background:${hpColor(myPct)}"></i></div><div class="hpnum">HP <b>${myHp}/${myMax}</b></div>${dmgVal&&!dmgToFoe?`<div class="dmgnum">−${dmgVal} HP</div>`:''}</div>
+      <div class="vs">VS</div>
+      <div class="fighter ccard foe" ${cstyle(foeCls,foeRace)}><div class="avt" style="border-color:${foeCol};color:${foeCol};background:color-mix(in srgb,${foeCol} 20%,#000)">${esc(foeName[0]||'?')}</div><b>${esc(foeName)}</b><div class="dm">${esc((META.classes[foeCls]||{}).n||'')} · ${esc((META.races[foeRace]||{}).n||'')} · Nv ${foeLevel}</div><div class="hpbar"><i style="width:${foePct}%;background:${hpColor(foePct)}"></i></div><div class="hpnum">HP <b>${foeHp}/${foeMax}</b></div>${dmgVal&&dmgToFoe?`<div class="dmgnum">−${dmgVal} HP</div>`:''}</div>
+    </div>
+    <div class="dm">Energia: <b>${S.skills.energy}</b>/100 · cada habilidade gasta energia e tem recarga.</div></div>
+    <div class="w">${sech('✦','Seu ataque','1 ataque por turno')}
+    <div class="atk">${atkBtn('basic','Ataque básico','⚔',0,0,0)}
+    ${skills.map(x=>atkBtn(x.id,x.n,'✦',x.level,x.cost,x.cdLeft)).join('')}</div>
+    <div class="dm">Habilidades gastam energia e têm recarga. Sem energia, use o ataque básico.</div></div>
+    <div class="w">${sech('▤','Registro da batalha','O que aconteceu em cada turno')}${B.log.map(logLine).join('')||'<div class="dm">A batalha começou.</div>'}</div>`;
   }
-  return `<div class="w"><h3>Arena PvP</h3><div class="r"><span>Pontos: <b>${A.points}</b></span><span>Vitórias <b>${A.wins}</b> · Derrotas <b>${A.losses}</b></span></div>
-  <div class="dm">Sequência: <b>${A.streak}</b> · melhor: ${A.bestStreak} · bots derrotados: ${A.botWins} · batalhas hoje: <b>${lb?lb.battlesLeft:'—'}</b>/5 · energia: <b>${S.skills.energy}</b>/100 (cada batalha custa 20)</div>
-  <div class="dm">Agora a luta é por turnos: você escolhe 1 ataque por turno. Vencedor: +100 ouro, +50 pontos · perdedor: −50 ouro, −25 pontos. Quem não jogar o turno em 24h perde por W.O. (metade). Recompensa semanal: top 3 ganham ${S.calc.arenaWeeklyGold.join(', ')} ouro e o título Top 3 da Arena.</div>
-  ${last?`<div class="dm" style="margin-top:8px"><b>Última batalha:</b> ${last.win?'Vitória':'Derrota'} contra ${esc(last.name)}${last.bot?' (BOT)':''}<br>${last.log.map(esc).join('<br>')}</div>`:''}</div>
-  <div class="w"><h3>Adversários</h3>${!lb?'<div class="dm">Carregando adversários...</div>':lb.opponents.length?lb.opponents.map(o=>{const dis=lb.battlesLeft<=0||o.cdLeft>0||S.skills.energy<20||(o.defendedToday>=3&&!o.bot)||o.inBattle;
-    return `<div class="it"><span><b>${esc(o.name)}</b> ${o.bot?'<span class="chip">BOT</span>':''} <span class="chip">${esc(o.clsName)}</span> <span class="chip" style="color:${(META.races[o.race]||{}).color||''}">${esc(o.raceName||'')}</span><div class="dm">Nv ${o.level} · Rank ${o.rank} · ${o.points} pts de arena · ${o.wins} vitórias${o.cdLeft>0?` · aguarde ${Math.ceil(o.cdLeft/60)} min`:''}${!o.bot&&o.defendedToday>=3?' · já foi desafiado 3x hoje':''}${o.inBattle?' · em batalha':''}</div></span><button class="pr" data-a="arenaStart" data-vs="${esc(o.uid)}" ${dis?'disabled':''}>Desafiar</button></div>`}).join(''):'<div class="dm">Nenhum adversário ainda. Os bots aparecem aqui.</div>'}</div>
-  <div class="w"><h3>Ranking da arena</h3><div class="dm">Sua posição: <b>${ARK&&ARK.myPos?ARK.myPos:'—'}</b></div>${ARK&&ARK.items.length?ARK.items.map(r=>`<div class="it"><span><b>#${r.pos}</b> ${esc(r.name)} ${r.bot?'<span class="chip">BOT</span>':''} <span class="chip">${esc(r.clsName)}</span><div class="dm">Nv ${r.level} · ${r.wins} vitórias · sequência ${r.streak}</div></span><span><b>${r.points} pts</b></span></div>`).join(''):'<div class="dm">Ninguém pontuou ainda.</div>'}</div>
-  <div class="w"><h3>Histórico da arena</h3>${(A.history||[]).length?A.history.map(h=>`<div class="it"><span>${h.win?'Vitória':'Derrota'} contra ${esc(h.name)}${h.bot?' (BOT)':''}${h.offline?' · offline':''}${h.wo?' · W.O.':''}<div class="dm">${new Date(h.ts).toLocaleString('pt-BR')}</div></span><span class="${h.gold<0?'bd':'ok'}">${h.gold>=0?'+':''}${h.gold} ouro · ${h.points>=0?'+':''}${h.points} pts</span></div>`).join(''):'<div class="dm">Nenhuma batalha ainda.</div>'}</div>`}
+  const arkRow=r=>`<div class="it rkrow${r.pos===(ARK&&ARK.myPos)?' me':''}"><span><b>#${r.pos}</b> ${esc(r.name)}${r.pos===(ARK&&ARK.myPos)?' <span class="chip">Você</span>':''} <span class="chip">${esc(r.clsName)}</span> <span class="chip" style="color:${(META.races[r.race]||{}).color||''}">${esc(r.raceName||'')}</span><div class="dm">Nv ${r.level} · ${r.wins} vitórias · sequência ${r.streak}</div></span><span><b>${r.points} pts</b></span></div>`;
+  const arkCard=r=>`<span class="chip">${esc(r.clsName)}</span> <span class="chip" style="color:${(META.races[r.race]||{}).color||''}">${esc(r.raceName||'')}</span><div class="dm">Nv ${r.level} · ${r.wins} vitórias<br><b>${r.points} pts</b> de arena</div>`;
+  return `<div class="w">${sech('⚔','Arena PvP','Dois modos: automático (a IA luta por você) ou manual (1 ataque por turno)')}
+  <div class="stats"><div class="stat"><b>${A.points}</b><span>pontos</span></div><div class="stat"><b>${A.wins}</b><span>vitórias</span></div><div class="stat"><b>${A.losses}</b><span>derrotas</span></div><div class="stat"><b>${A.streak}</b><span>sequência</span></div></div>
+  <div class="dm">Melhor sequência: <b>${A.bestStreak}</b> · batalhas hoje: <b>${lb?lb.battlesLeft:'—'}</b>/5 · energia: <b>${S.skills.energy}</b>/100 (cada batalha custa 20)</div>
+  <div class="dm">Vencedor: +100 ouro, +50 pontos · perdedor: −50 ouro, −25 pontos. Quem não jogar o turno em 24h perde por W.O. (metade). Recompensa semanal: top 3 ganham ${S.calc.arenaWeeklyGold.join(', ')} ouro e o título Top 3 da Arena.</div></div>
+  <div class="w">${sech('✦','Estratégia da IA','Escolha antes da batalha automática — fica salva no seu perfil')}
+  <div class="strats">${Object.entries(META.strategies||{}).map(([k,v])=>`<button class="stratb" data-a="arenaStrategy" data-s="${k}" aria-pressed="${(S.calc.myStrategy||'equilibrada')===k}"><b>${v.n}</b><br><span class="dm">${v.d}</span></button>`).join('')}</div>
+  <div class="dm">No modo automático, a IA usa essa estratégia por você. No modo manual, você escolhe 1 ataque por turno; se o adversário estiver offline, a IA joga por ele com a estratégia dele.</div></div>
+  ${last&&last.mode==='auto'?`<div class="w">${sech(last.win?'🏆':'💀',last.win?'Vitória na arena!':'Derrota na arena','Batalha automática · estratégia '+(META.strategies[last.myStrategy]||{n:last.myStrategy}).n)}
+  <div class="fighters">
+    <div class="fighter me"><b>${esc(S.name)}</b><div class="dm">Você</div><div class="hpbar"><i style="width:${last.attMaxHp?Math.round(last.attHp/last.attMaxHp*100):0}%;background:${hpColor(last.attMaxHp?last.attHp/last.attMaxHp*100:0)}"></i></div><div class="hpnum">HP <b>${last.attHp}/${last.attMaxHp}</b></div><div class="dm">Poder ${last.attPower}</div></div>
+    <div class="vs">VS</div>
+    <div class="fighter foe"><b>${esc(last.name)}</b><div class="dm">Adversário</div><div class="hpbar"><i style="width:${last.defMaxHp?Math.round(last.defHp/last.defMaxHp*100):0}%;background:${hpColor(last.defMaxHp?last.defHp/last.defMaxHp*100:0)}"></i></div><div class="hpnum">HP <b>${last.defHp}/${last.defMaxHp}</b></div><div class="dm">Poder ${last.defPower}</div></div>
+  </div>
+  <div class="repgrid">
+    <div class="repstat"><b>${last.attDmg}</b><span>dano causado</span></div>
+    <div class="repstat"><b>${last.defDmg}</b><span>dano recebido</span></div>
+    <div class="repstat"><b>${last.rounds} turnos</b><span>duração ${last.durationSec||0}s</span></div>
+    <div class="repstat"><b class="${last.gold<0?'bd':'ok'}">${last.gold>=0?'+':''}${last.gold} ouro</b><span>${last.points>=0?'+':''}${last.points} pts</span></div>
+  </div>
+  <div class="dm">Sua estratégia: <b>${esc((META.strategies[last.myStrategy]||{n:last.myStrategy}).n)}</b> · adversário: <b>${esc((META.strategies[last.foeStrategy]||{n:last.foeStrategy}).n)}</b></div>
+  <div class="dm">Habilidades usadas: ${last.attSkills&&last.attSkills.length?esc(last.attSkills.join(', ')):'nenhuma'} · adversário: ${last.defSkills&&last.defSkills.length?esc(last.defSkills.join(', ')):'nenhuma'}</div>
+  ${last.classAdv?`<div class="dm">${last.classAdv>0?'▲ Vantagem de classe (+15% de dano)':'▼ Desvantagem de classe (−15% de dano)'}</div>`:''}
+  ${last.raceAdv?`<div class="dm">${last.raceAdv>0?'▲ Vantagem de raça (+10% de dano)':'▼ Desvantagem de raça (−10% de dano)'}</div>`:''}
+  ${last.log?last.log.map(logLine).join(''):''}</div>`
+  :last?`<div class="w"><div class="banner"><b>Última batalha (manual):</b> ${last.win?'Vitória':'Derrota'} contra ${esc(last.name)}<br>${(last.log||[]).map(esc).join('<br>')}</div></div>`:''}
+  <div class="w">${sech('⚔','Adversários','Escolha o modo e desafie')}
+  ${!lb?'<div class="dm">Carregando adversários...</div>':lb.opponents.length?lb.opponents.map(o=>{const dis=lb.battlesLeft<=0||o.cdLeft>0||S.skills.energy<20||o.defendedToday>=3||o.inBattle;
+    return `<div class="it"><span><b>${esc(o.name)}</b> <span class="chip">${esc(o.clsName)}</span> <span class="chip" style="color:${(META.races[o.race]||{}).color||''}">${esc(o.raceName||'')}</span><div class="dm">Nv ${o.level} · Rank ${o.rank} · ${o.points} pts de arena · ${o.wins} vitórias${o.cdLeft>0?` · aguarde ${Math.ceil(o.cdLeft/60)} min`:''}${o.defendedToday>=3?' · já foi desafiado 3x hoje':''}${o.inBattle?' · em batalha':''}</div></span><span><button class="pr" data-a="arenaFight" data-vs="${esc(o.uid)}" ${dis?'disabled':''}>Desafiar · Automático</button> <button data-a="arenaStart" data-vs="${esc(o.uid)}" ${dis?'disabled':''}>Desafiar · Manual</button></span></div>`}).join(''):'<div class="dm">Nenhum adversário ainda.</div>'}</div>
+  <div class="w">${sech('★','Ranking da arena','Sua posição: '+(ARK&&ARK.myPos?ARK.myPos:'—'))}${ARK&&ARK.items.length?podium(ARK.items,arkCard,r=>cstyle(r.cls,r.race))+ARK.items.slice(3).map(arkRow).join(''):'<div class="dm">Ninguém pontuou ainda.</div>'}</div>
+  <div class="w">${sech('▤','Histórico da arena','Suas últimas batalhas')}${(A.history||[]).length?A.history.map(h=>`<div class="it"><span>${h.win?'Vitória':'Derrota'} contra ${esc(h.name)}${h.offline?' · offline':''}${h.wo?' · W.O.':''}${h.mode==='auto'?' · automático ('+esc((META.strategies[h.strategy]||{n:h.strategy||''}).n)+')':h.mode==='manual'?' · manual':''}<div class="dm">${new Date(h.ts).toLocaleString('pt-BR')}</div></span><span class="${h.gold<0?'bd':'ok'}">${h.gold>=0?'+':''}${h.gold} ouro · ${h.points>=0?'+':''}${h.points} pts</span></div>`).join(''):'<div class="dm">Nenhuma batalha ainda.</div>'}</div>`}
 async function loadGuild(){try{GUILD=await api('/api/guilds')}catch(e){GUILD={items:[]}}render()}
 async function loadBoss(){try{BOSS=await api('/api/boss')}catch(e){BOSS=null}render()}
 async function loadTrades(){try{TRADES=await api('/api/trades')}catch(e){TRADES={items:[]}}render()}
@@ -271,50 +456,52 @@ async function loadAdm(){try{ADM=await api('/api/admin/players')}catch(e){ADM={i
 function vGuild(){const S=ST;
   if(!GUILD) return `<div class="w dm">Carregando guildas...</div>`;
   const mine=GUILD.items.find(g=>g.id===S.guildId);
-  return `<div class="w"><h3>Guilda</h3>${mine?`<div class="dm"><b>${esc(mine.name)}</b> · ${mine.count}/${mine.maxMembers} membros · missão semanal: ${mine.weeklyQuests}/${mine.weeklyNeed} missões ${mine.weeklyRewarded?'(recompensa já entregue)':''}<br>Membros: ${mine.members.map(m=>esc(m.name)+' (Nv '+m.level+')').join(', ')}</div><div class="add"><button data-a="guildLeave">Sair da guilda</button></div>`
+  return `<div class="w">${sech('⚑','Guilda',mine?mine.name+' · '+mine.count+'/'+mine.maxMembers+' membros':'Crie ou entre em uma guilda')}${mine?`<div class="dm">Missão semanal: ${mine.weeklyQuests}/${mine.weeklyNeed} missões ${mine.weeklyRewarded?'(recompensa já entregue)':''}<br>Membros: ${mine.members.map(m=>esc(m.name)+' (Nv '+m.level+')').join(', ')}</div><div class="add"><button data-a="guildLeave">Sair da guilda</button></div>`
   :`<div class="dm">Criar uma guilda custa 500 ouro. Limite: 20 membros. Missão semanal da guilda: todos os membros juntos concluem missões e, ao bater a meta, todos ganham 100 ouro e 100 XP.</div><div class="add"><input id="gn" type="text" maxlength="24" placeholder="Nome da guilda" aria-label="Nome da guilda"><button class="pr" data-a="guildCreate">Criar (500 ouro)</button></div>`}</div>
-  <div class="w"><h3>Ranking de guildas</h3>${GUILD.items.length?GUILD.items.map((g,i)=>`<div class="it"><span><b>#${i+1}</b> ${esc(g.name)} <span class="chip">Líder: ${esc(g.leaderName)}</span><div class="dm">${g.count} membros · ${g.score} missões esta semana · missão semanal ${g.weeklyQuests}/${g.weeklyNeed}</div></span>${!mine?`<button data-a="guildJoin" data-id="${g.id}">Entrar</button>`:''}</div>`).join(''):'<div class="dm">Nenhuma guilda ainda. Crie a primeira!</div>'}</div>`}
+  <div class="w">${sech('★','Ranking de guildas','Por missões concluídas esta semana')}${GUILD.items.length?(()=>{const gs=GUILD.items.map((g,i)=>({...g,pos:i+1}));const card=g=>`<div class="dm">${g.count} membros<br>${g.score} missões · meta ${g.weeklyQuests}/${g.weeklyNeed}</div>`;const row=g=>`<div class="it rkrow${g.id===S.guildId?' me':''}"><span><b>#${g.pos}</b> ${esc(g.name)}${g.id===S.guildId?' <span class="chip">Sua guilda</span>':''} <span class="chip">Líder: ${esc(g.leaderName)}</span><div class="dm">${g.count} membros · ${g.score} missões esta semana · missão semanal ${g.weeklyQuests}/${g.weeklyNeed}</div></span>${g.id!==S.guildId?`<button data-a="guildJoin" data-id="${g.id}">Entrar</button>`:''}</div>`;return podium(gs,card)+gs.slice(3).map(row).join('')})():'<div class="dm">Nenhuma guilda ainda. Crie a primeira!</div>'}</div>`}
 function vAdmin(){if(!ST.isAdmin) return `<div class="w bd">Acesso negado.</div>`;
   return `<div class="w"><h3>Painel ADM</h3><div class="dm">Só o dono do app vê este painel. Toda ação é registrada no ledger como "admin".</div>
   ${!ADM?'<div class="dm">Carregando jogadores...</div>':ADM.items.map(pl=>`<div class="it"><span><b>${esc(pl.name)}</b> <span class="chip">${esc(pl.clsName||pl.cls)}</span> ${esc(pl.race)}<div class="dm">Nv ${pl.level} · ${pl.gold} ouro · ${pl.xp} XP</div></span><span><button data-a="admGrant" data-uid="${pl.uid}">Dar ouro/XP</button> <button data-a="admReset" data-uid="${pl.uid}">Resetar arena</button> <button data-a="admLedger" data-uid="${pl.uid}">Ver logs</button></span></div>`).join('')}
   </div><div class="w"><h3>Dar ouro / XP / item / nível</h3><div class="dm">Use os botões acima para dar 500 ouro e 500 XP ao jogador. Para outros valores, use o ledger do jogador.</div></div>`}
 function vMis(){const S=ST,c=S.calc,d=S.quests.filter(q=>q.done).length;
-  return `<div class="w"><h3>Missões de hoje</h3><div class="dm">${d}/${S.quests.length} concluídas · penalidade −${c.pen} XP · metas só mudam à meia-noite${S.boost?' · <b class="gd">XP em dobro ativo</b>':''}</div>${S.quests.map(qrow).join('')}
+  return `<div class="w">${sech('▤','Missões de hoje',d+'/'+S.quests.length+' concluídas · penalidade −'+c.pen+' XP · metas só mudam à meia-noite'+(S.boost?' · <b class="gd">XP em dobro ativo</b>':''))}${S.quests.map(qrow).join('')}
   <div class="add"><input id="qn" type="text" maxlength="60" placeholder="Nova missão (ex.: jogar bola, limpar a casa)" aria-label="Nome"><button class="pr" data-a="aiadd">Adicionar com IA</button></div>
   ${AIADD?`<div class="w" style="margin-top:8px"><h3>Sugestão da IA ${AIADD.source==='ia'?'':'· (sem IA, por palavras-chave)'}</h3><div class="dm">"${esc(AIADD.name)}" — ${CAT[AIADD.cat]} · <b>${AIADD.xp} XP</b> · ${VN[AIADD.v]}<br>${esc(AIADD.motivo)}</div><div class="add"><label>XP <input id="aix" type="number" min="5" max="60" value="${AIADD.xp}" style="max-width:76px" aria-label="XP"></label><button class="pr" data-a="aiacc">Confirmar</button><button data-a="aicancel">Cancelar</button></div></div>`:''}
   <details><summary class="dm">Adicionar manualmente</summary><div class="add"><input id="qn2" type="text" maxlength="60" placeholder="Nova missão" aria-label="Nome"><input id="qx" type="number" min="10" max="60" value="20" style="max-width:76px" aria-label="XP"><select id="qc" aria-label="Categoria">${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><select id="qv" aria-label="Validação"><option value="manual">Sem prova (50%)</option><option value="foto">Foto</option></select><button data-a="add">Adicionar</button></div></details>
   ${META.ai?`<div class="add"><button data-a="sug">Sugestões da IA</button></div>`:''}${SUG.length?`<div class="dm" style="margin-top:8px">Sugestões (ignorar não gera penalidade):</div>${SUG.map((s,i)=>`<div class="it"><span>${esc(s.name)}<div class="dm">${CAT[s.cat]} · ${VN[s.v]} · ${s.xp} XP</div></span><button data-a="acc" data-i="${i}">Aceitar</button></div>`).join('')}`:''}</div>
-  <div class="w"><h3>Passe de temporada (gratuito)</h3><div class="dm">Missões nesta semana: <b>${S.calc.season.quests}</b> · tempo até a próxima temporada: ${c.wkLeft} dia(s)</div>${S.calc.season.tiers.map((t,i)=>{const done=S.calc.season.quests>=t.quests,claimed=S.calc.season.claimed.includes(i);return `<div class="it"><span>${t.quests} missões — ${t.label}<div class="dm">${done?(claimed?'Resgatado':'Disponível!'):'Faltam '+(t.quests-S.calc.season.quests)+' missões'}</div></span><button class="pr" data-a="seasonClaim" data-tier="${i}" ${done&&!claimed?'':'disabled'}>${claimed?'Resgatado':'Resgatar'}</button></div>`}).join('')}</div>
-  <div class="w"><h3>Semanais</h3>${c.wo.map(o=>obj(o,'wk')).join('')}</div><div class="w"><h3>Mensais</h3>${c.mo.map(o=>obj(o,'mo')).join('')}</div>`}
+  <div class="w">${sech('★','Passe de temporada','Grátis · missões nesta semana: '+S.calc.season.quests+' · próxima temporada em '+c.wkLeft+' dia(s)')}${S.calc.season.tiers.map((t,i)=>{const done=S.calc.season.quests>=t.quests,claimed=S.calc.season.claimed.includes(i);return `<div class="it"><span>${t.quests} missões — ${t.label}<div class="dm">${done?(claimed?'Resgatado':'Disponível!'):'Faltam '+(t.quests-S.calc.season.quests)+' missões'}</div></span><button class="pr" data-a="seasonClaim" data-tier="${i}" ${done&&!claimed?'':'disabled'}>${claimed?'Resgatado':'Resgatar'}</button></div>`}).join('')}</div>
+  <div class="w">${sech('◆','Semanais','Objetivos da semana')}${c.wo.map(o=>obj(o,'wk')).join('')}</div><div class="w">${sech('◆','Mensais','Objetivos do mês')}${c.mo.map(o=>obj(o,'mo')).join('')}</div>`}
 function vDun(){const S=ST,c=S.calc,g=S.dg,ok=g.dmg>=g.hp;
-  const boss=BOSS?`<div class="w"><h3>Chefe semanal em grupo</h3><div class="dm">HP <b>${BOSS.hp}</b> / ${BOSS.maxHp} · seu dano: <b>${BOSS.myDamage}</b> · próximo chefe em ${hms(BOSS.nextBossIn/1000)}</div><div class="bar hp"><i style="width:${BOSS.maxHp?(BOSS.hp/BOSS.maxHp*100):0}%"></i></div><div class="add"><button class="pr" data-a="bossHit" ${BOSS.attackedToday||BOSS.defeated?'disabled':''}>${BOSS.defeated?'Chefe derrotado!':'Atacar (1x por dia)'}</button></div><div class="dm">Seu ataque causa cerca de ${BOSS.myHitDamage} de dano. Ao derrotar, a recompensa (${BOSS.rewardGold} ouro e ${BOSS.rewardXp} XP) é dividida pelo dano de cada um, com piso de 100 para quem participou.</div><div class="dm">Ranking de dano: ${BOSS.ranking.map(r=>esc(r.name)+' '+r.dmg).join(' · ')||'ninguém atacou ainda.'}</div></div>`:'<div class="w dm">Carregando chefe semanal...</div>';
-  const floors=`<div class="w"><h3>Dungeon com andares</h3><div class="dm">Você está no andar <b>${S.dungeon?S.dungeon.floor:1}</b> de 10. 1 tentativa por dia por andar — vença para avançar.</div>${c.floors.map(f=>`<div class="it"><span>Andar ${f.floor} ${f.done?'· concluído':f.current?'· atual':''}<div class="dm">+${f.xp} XP, +${f.gold} ouro${f.rar?' · pode dropar equipamento '+['Comum','Incomum','Raro','Épico'][f.rar]:''}</div></span><button class="pr" data-a="floorFight" data-f="${f.floor}" ${f.current&&!f.triedToday?'':'disabled'}>${f.triedToday?'Já tentou hoje':'Lutar'}</button></div>`).join('')}</div>`;
-  return boss+floors+`<div class="w"><h3>Dungeon semanal</h3><div class="r"><div><b style="font-size:20px">${c.boss}</b><div class="dm">Rank ${c.rank.k} · reinicia em ${c.wkLeft} dia(s)</div></div></div><div class="bar hp"><i style="width:${(g.hp-g.dmg)/g.hp*100}%"></i></div><div class="r dm"><span>HP ${g.hp-g.dmg} / ${g.hp}</span><span>Cada missão concluída causa dano</span></div>
+  const boss=BOSS?`<div class="w">${sech('👑','Chefe semanal em grupo','HP '+BOSS.hp+' / '+BOSS.maxHp+' · seu dano: '+BOSS.myDamage+' · próximo chefe em '+hms(BOSS.nextBossIn/1000))}<div class="hpbar"><i style="width:${BOSS.maxHp?(BOSS.hp/BOSS.maxHp*100):0}%;background:${hpColor(BOSS.maxHp?BOSS.hp/BOSS.maxHp*100:0)}"></i></div><div class="add"><button class="pr" data-a="bossHit" ${BOSS.attackedToday||BOSS.defeated?'disabled':''}>${BOSS.defeated?'Chefe derrotado!':'Atacar (1x por dia)'}</button></div><div class="dm">Seu ataque causa cerca de ${BOSS.myHitDamage} de dano. Ao derrotar, a recompensa (${BOSS.rewardGold} ouro e ${BOSS.rewardXp} XP) é dividida pelo dano de cada um, com piso de 100 para quem participou.</div><div class="dm">Ranking de dano: ${BOSS.ranking.map(r=>esc(r.name)+' '+r.dmg).join(' · ')||'ninguém atacou ainda.'}</div></div>`:'<div class="w dm">Carregando chefe semanal...</div>';
+  const floors=`<div class="w">${sech('◈','Dungeon com andares','Você está no andar '+(S.dungeon?S.dungeon.floor:1)+' de 10 · 1 tentativa por dia por andar — vença para avançar.')}${c.floors.map(f=>`<div class="it"><span>Andar ${f.floor} ${f.done?'· concluído':f.current?'· atual':''}<div class="dm">+${f.xp} XP, +${f.gold} ouro${f.rar?' · pode dropar equipamento '+['Comum','Incomum','Raro','Épico'][f.rar]:''}</div></span><button class="pr" data-a="floorFight" data-f="${f.floor}" ${f.current&&!f.triedToday?'':'disabled'}>${f.triedToday?'Já tentou hoje':'Lutar'}</button></div>`).join('')}</div>`;
+  return boss+floors+`<div class="w">${sech('⚔','Dungeon semanal','Rank '+c.rank.k+' · reinicia em '+c.wkLeft+' dia(s)')}<div class="r"><div><b style="font-size:20px">${c.boss}</b></div></div><div class="hpbar"><i style="width:${(g.hp-g.dmg)/g.hp*100}%;background:${hpColor((g.hp-g.dmg)/g.hp*100)}"></i></div><div class="r dm"><span>HP ${g.hp-g.dmg} / ${g.hp}</span><span>Cada missão concluída causa dano</span></div>
   <div class="add"><button class="pr" data-a="claim" ${ok&&!g.claimed?'':'disabled'}>${g.claimed?'Chefe derrotado':ok?'Resgatar recompensa':'Chefe ainda vivo'}</button></div><div class="dm" style="margin-top:8px">Recompensa: ouro, XP e 1 tentativa de extração de sombra. Derrotar chefes é requisito para subir de rank.</div></div>`}
 function vSh(){const S=ST,n=META.sh.length;
-  return `<div class="w"><h3>Exército das sombras</h3><div class="r"><span>Extrações: <b>${S.extract}</b></span><span class="dm">${S.shadows.length}/${n} · bônus de coleção +${Math.floor(S.shadows.length/3)*2}% XP</span></div><div class="add"><button class="pr" data-a="extract" ${S.extract&&S.shadows.length<n?'':'disabled'}>Extrair sombra (70%)</button></div></div>
-  <div class="w"><h3>Coleção</h3>${META.sh.map((h,i)=>{const s=S.shadows.find(x=>x.i===i);return `<div class="it" style="${s?'':'opacity:.45'}"><span><b style="color:${RC[h.r]}">${s?h.n:'???'}</b> <span class="chip" style="color:${RC[h.r]}">${META.rar[h.r]}</span><div class="dm">${s?`${h.d} · nível ${s.l}/5 · +${(h.val*(1+.25*(s.l-1))).toFixed(1).replace('.',',')}${h.kind==='pen'?' XP a menos na penalidade':h.kind==='xp'?'% XP':'% ouro'}`:'Não extraída'}</div></span>${s&&s.l<5?`<button data-a="shup" data-i="${i}">${100*s.l} ouro</button>`:''}</div>`}).join('')}</div>`}
+  return `<div class="w">${sech('◐','Exército das sombras','Extrações: '+S.extract+' · '+S.shadows.length+'/'+n+' sombras · bônus de coleção +'+Math.floor(S.shadows.length/3)*2+'% XP')}<div class="add"><button class="pr" data-a="extract" ${S.extract&&S.shadows.length<n?'':'disabled'}>Extrair sombra (70%)</button></div></div>
+  <div class="w">${sech('▤','Coleção','Sombras extraídas e seus bônus')}${META.sh.map((h,i)=>{const s=S.shadows.find(x=>x.i===i);return `<div class="it" style="${s?'':'opacity:.45'}"><span><b style="color:${RC[h.r]}">${s?h.n:'???'}</b> <span class="chip" style="color:${RC[h.r]}">${META.rar[h.r]}</span><div class="dm">${s?`${h.d} · nível ${s.l}/5 · +${(h.val*(1+.25*(s.l-1))).toFixed(1).replace('.',',')}${h.kind==='pen'?' XP a menos na penalidade':h.kind==='xp'?'% XP':'% ouro'}`:'Não extraída'}</div></span>${s&&s.l<5?`<button data-a="shup" data-i="${i}">${100*s.l} ouro</button>`:''}</div>`}).join('')}</div>`}
 function vShop(){const S=ST,g={cons:'Consumíveis',frame:'Molduras (só visual)',aura:'Auras (só visual)'};
   const shop=S.calc.shop, rarName=['Comum','Incomum','Raro','Épico','Lendário'];
-  const gearSec=`<div class="w"><h3>Loja da Sorte — reroll a cada 12h</h3><div class="dm">Próximo reroll automático em <b>${hms(shop.nextRerollIn/1000)}</b> · rerolls manuais: ${shop.rerolls}/${shop.maxRerolls} (50 ouro cada)</div>
+  const gearSec=`<div class="w">${sech('★','Loja da Sorte','Reroll a cada 12h · próximo em '+hms(shop.nextRerollIn/1000)+' · rerolls manuais: '+shop.rerolls+'/'+shop.maxRerolls+' (50 ouro cada)')}
   ${shop.items.map(o=>{const leg=o.legendary, dis=leg&&!o.available;
     return `<div class="it eq" style="${leg?'border-left:4px solid #ffd36b':''}"><span><b style="color:${RC[o.rar]}">${o.n}</b> <span class="chip" style="color:${RC[o.rar]}">${rarName[o.rar]}</span>${leg?' <span class="chip" style="color:#ffd36b">LENDÁRIO · chance de 0,5%</span>':''}<div class="dm">${o.d} · +${o.b.dmg||0}% dano${o.b.xp?` · +${o.b.xp}% XP`:''}${o.b.gold?` · +${o.b.gold}% ouro`:''}${o.b.pen?` · −${o.b.pen} penalidade`:''}${leg&&!o.available?' · <b class="bd">Indisponível — chance de 0,5%, tente no próximo reroll</b>':''}</div></span><button data-a="shopBuy" data-id="${o.id}" ${S.gold>=o.price&&!dis?'':'disabled'}>${o.price} ouro</button></div>`}).join('')}
   <div class="add"><button data-a="shopReroll" ${S.gold>=50&&shop.rerolls<shop.maxRerolls?'':'disabled'}>Sortear de novo (50 ouro)</button></div></div>
-  <div class="w"><h3>Seus equipamentos</h3><div class="dm">Equipamentos caem de missões: missão nv 1-4 dá Comum, 5-9 Incomum, 10-19 Raro, 20+ Épico/Lendário. Equipe quando quiser.</div>${S.calc.gearList.length?S.calc.gearList.map(o=>`<div class="it"><span><b style="color:${RC[o.rar]}">${o.n}</b> <span class="chip" style="color:${RC[o.rar]}">${rarName[o.rar]}</span><div class="dm">${o.d}</div></span><button data-a="equip" data-s="gear" data-id="${S.equip.gear===o.id?'':o.id}">${S.equip.gear===o.id?'Em uso':'Equipar'}</button></div>`).join(''):'<div class="dm">Você ainda não tem equipamentos. Conclua missões para dropar.</div>'}</div>`;
+  <div class="w"><h3>Seus equipamentos</h3><div class="dm">Equipamentos caem de missões: missão nv 1-4 dá Comum, 5-9 Incomum, 10-19 Raro, 20+ Épico/Lendário. Equipe quando quiser — veja os 6 espaços na aba Equipamentos.</div>${S.calc.gearList.length?S.calc.gearList.map(o=>{const eqd=(S.equip.gear||{})[o.slot]===o.id;return `<div class="it"><span><b style="color:${RC[o.rar]}">${o.n}</b> <span class="chip" style="color:${RC[o.rar]}">${rarName[o.rar]}</span><div class="dm">${o.d}</div></span><button data-a="equip" data-s="${o.slot}" data-id="${eqd?'':o.id}">${eqd?'Em uso':'Equipar'}</button></div>`}).join(''):'<div class="dm">Você ainda não tem equipamentos. Conclua missões para dropar.</div>'}</div>`;
   const it=([k,i])=>{const own=S.own.includes(k);return `<div class="it"><span><b style="color:${RC[i.r]}">${i.n}</b> <span class="chip" style="color:${RC[i.r]}">${META.rar[i.r]}</span><div class="dm">${i.d}</div></span>${own?`<button data-a="equip" data-s="${i.type}" data-id="${S.equip[i.type]===k?'':k}">${S.equip[i.type]===k?'Em uso':'Equipar'}</button>`:`<button data-a="buy" data-k="${k}" ${S.gold>=i.p?'':'disabled'}>${i.p}</button>`}</div>`};
   const tradesSec=`<div class="w"><h3>Troca entre jogadores</h3><div class="dm">Ofereça um equipamento do seu inventário para outro jogador. Os dois precisam confirmar. Item lendário não pode ser trocado.</div>${TRADES&&TRADES.items.length?TRADES.items.map(t=>`<div class="it"><span>${esc(t.fromName)} → ${esc(t.toName)}: <b>${esc(t.itemName)}</b>${t.wantItemName?` por <b>${esc(t.wantItemName)}</b>`:''}${t.wantGold?` + ${t.wantGold} ouro`:''}<div class="dm">Status: ${t.status} · confirmado por você: ${t.fromUid===(ST._uid||'')?t.fromConfirmed:t.toConfirmed?'sim':'não'}</div></span><span>${t.status==='pending'?`<button data-a="tradeConfirm" data-id="${t.id}">Confirmar</button> <button data-a="tradeCancel" data-id="${t.id}">Cancelar</button>`:''}</span></div>`).join(''):'<div class="dm">Nenhuma troca pendente.</div>'}<div class="add"><input id="toName" type="text" placeholder="Nome do jogador" aria-label="Jogador"><select id="toItem" aria-label="Seu item">${S.calc.gearList.map(o=>`<option value="${o.id}">${o.n}</option>`).join('')}</select><button data-a="tradeOffer">Oferecer troca</button></div></div>`;
   return tradesSec+gearSec+`<div class="w"><h3>Inventário</h3><div class="it"><span>Pergaminhos de XP em dobro: <b>${S.inv.scroll}</b></span><button data-a="use" ${S.inv.scroll&&!S.boost?'':'disabled'}>${S.boost?'Ativo':'Usar'}</button></div><div class="it"><span>Escudos da penalidade: <b>${S.inv.shield}</b></span><span class="dm">uso automático</span></div></div>`+
   Object.keys(g).map(t=>`<div class="w"><h3>${g[t]}</h3>${Object.entries(META.shop).filter(([,i])=>i.type===t).map(it).join('')}</div>`).join('')+`<div class="dm">Itens raros não dão vantagem sobre a disciplina real: molduras e auras são só visuais.</div>`}
 function vAcc(){const D=ST._diary;
-  return `<div class="w"><h3>Diário</h3><div class="dm">Sua evolução dia a dia (histórico de missões e XP).</div><div class="add"><button data-a="diary">Carregar diário</button></div>${D?D.days.map(d=>`<div class="it"><span>${d.d}<div class="dm">${d.done}/${d.total} missões · XP do dia: ${(D.byDay[d.d]||{xp:0}).xp} · ouro: ${(D.byDay[d.d]||{gold:0}).gold}</div></span></div>`).join(''):'<div class="dm">Clique para carregar.</div>'}</div>
-  <div class="w"><h3>Conta</h3><label><input type="checkbox" id="fx" ${FX?'checked':''}> Efeitos e animações</label>
+  return `<div class="w">${sech('▤','Diário','Sua evolução dia a dia (histórico de missões e XP)')}<div class="add"><button data-a="diary">Carregar diário</button></div>${D?D.days.map(d=>`<div class="it"><span>${d.d}<div class="dm">${d.done}/${d.total} missões · XP do dia: ${(D.byDay[d.d]||{xp:0}).xp} · ouro: ${(D.byDay[d.d]||{gold:0}).gold}</div></span></div>`).join(''):'<div class="dm">Clique para carregar.</div>'}</div>
+  <div class="w">${sech('⚙','Conta','Suas configurações e dados')}
+  <div class="dm">Nome do personagem (único no servidor — se já estiver em uso, escolha outro)${ST.freeRename?` · <b class="ok">você tem 1 renomeação gratuita</b>`:''}</div>
+  <div class="add"><input id="rn" type="text" maxlength="24" placeholder="${esc(ST.name)}" aria-label="Novo nome"><button class="pr" data-a="rename">Renomear</button></div>
   <div class="cc"><button data-a="ledger">Histórico de transações</button><button data-a="export">Baixar meus dados</button><button data-a="photodel" ${ST.avatar.mode==='photo'?'':'disabled'}>Apagar minha foto</button><button data-a="out">Sair</button><button data-a="outall">Sair de todos os aparelhos</button><button data-a="del" style="border-color:var(--bad);color:var(--bad)">Excluir minha conta e dados</button></div></div>
   ${LEDG?`<div class="w"><h3>Histórico</h3>${LEDG.length?LEDG.map(l=>`<div class="it"><span>${esc(l.note||l.type)}<div class="dm">${new Date(l.ts).toLocaleString('pt-BR')}</div></span><span class="${l.xp<0||l.gold<0?'bd':'ok'}">${l.xp?(l.xp>0?'+':'')+l.xp+' XP ':''}${l.gold?(l.gold>0?'+':'')+l.gold+' ouro':''}</span></div>`).join(''):'<div class="dm">Sem transações.</div>'}</div>`:''}`}
 function render(){document.body.dataset.fx=FX?1:0;const a=$('app');
   if(!TOK||!ST){a.innerHTML=TOK?'<div class="w dm">Carregando...</div>':vAuth();return}
   if(!ST.created){document.documentElement.style.setProperty('--c',(META.races[CRE.race]||META.races.humano).color);a.innerHTML=vCreate();return}
   document.documentElement.style.setProperty('--c',ST.calc.color);
-  a.innerHTML=head()+({pf:vProf,hb:vSkills,ar:vArena,rk:vRank,mi:vMis,du:vDun,gu:vGuild,so:vSh,lo:vShop,ct:vAcc,adm:vAdmin}[TAB]||vProf)();tick()
+  a.innerHTML=head()+({pf:vProf,hb:vSkills,eq:vEquip,ar:vArena,rk:vRank,mi:vMis,du:vDun,gu:vGuild,so:vSh,lo:vShop,ct:vAcc,adm:vAdmin}[TAB]||vProf)();tick()
   if(TAB==='rk'&&!RANK)loadRank()
   if(TAB==='ar'&&!ARENA)loadArena()
   if(TAB==='gu'&&!GUILD)loadGuild()
@@ -365,11 +552,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   else if(a==='login'||a==='register'||a==='forgot'||a==='reset')authgo(a)
   else if(a==='google'){if(!META.google){toast('Login com Google não configurado neste servidor. Use e-mail e senha.',1)}else location.href='/api/auth/google'}
   else if(a==='cm'){CRE.name=($('cn')||{}).value||CRE.name;CRE.mode=d.v;render()}
-  else if(a==='cs'){CRE.skin=+d.i;render()}else if(a==='ch'){CRE.hair=+d.i;render()}
+  else if(a==='cs'){CRE.name=($('cn')||{}).value||CRE.name;CRE.skin=+d.i;render()}else if(a==='ch'){CRE.name=($('cn')||{}).value||CRE.name;CRE.hair=+d.i;render()}
   else if(a==='cc'){CRE.name=($('cn')||{}).value||CRE.name;CRE.cls=d.k;render()}
   else if(a==='cr'){CRE.name=($('cn')||{}).value||CRE.name;CRE.race=d.k;render()}
-  else if(a==='cst'){CRE.style=+d.i;render()}else if(a==='ce'){CRE.eyes=+d.i;render()}
-  else if(a==='co'){CRE.outfit=d.v;render()}
+  else if(a==='cst'){CRE.name=($('cn')||{}).value||CRE.name;CRE.style=+d.i;render()}else if(a==='ce'){CRE.name=($('cn')||{}).value||CRE.name;CRE.eyes=+d.i;render()}
+  else if(a==='co'){CRE.name=($('cn')||{}).value||CRE.name;CRE.outfit=d.v;render()}
   else if(a==='cskip'){CRE.mode='manual';CRE.file=null;PHOTO_ERR='';render()}
   else if(a==='awakeSkip'){const o=$('awakeOv');o.className='';o.innerHTML='';clearTimeout(showAwakening._t)}
   else if(a==='chooseClass')doAct('chooseClass',{cls:d.k})
@@ -410,7 +597,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   else if(a==='skillUp')doAct('skillUp',{id:d.id})
   else if(a==='skillRespec'){if(confirm('Retirar 10 SP desta habilidade por 500 de ouro?'))doAct('skillRespec',{id:d.id,n:10})}
   else if(a==='skillUse')doAct('skillUse',{id:d.id})
-  else if(a==='arenaFight'){ARENA=null;ARENA_LD=false;ARK=null;await doAct('arenaStart',{vs:d.vs})}
+  else if(a==='arenaFight'){ARENA=null;ARENA_LD=false;ARK=null;const idem='af-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);await doAct('arenaFight',{vs:d.vs,idem});await loadArena()}
+  else if(a==='arenaStrategy')doAct('arenaStrategy',{strategy:d.s})
+  else if(a==='gearSel'){SEL_GEAR=d.id||null;render()}
+  else if(a==='rename'){const nm=(($('rn')||{}).value||'').trim();if(nm.length<2){toast('Escolha um nome com pelo menos 2 letras.',1);return}doAct('rename',{name:nm})}
   else if(a==='alloc')doAct('alloc',{k:d.k})
   else if(a==='evolve')doAct('evolve',{k:d.k})
   else if(a==='reclass'){if(confirm('Reiniciar suas evoluções? Isso custa ouro.'))doAct('reclass',{})}
