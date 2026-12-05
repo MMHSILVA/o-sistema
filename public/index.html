@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>O Sistema</title>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/"}}</script>
 <style>
 :root{--c:#3aa0ff;--bg:#07080b;--p:#101319;--p2:#171b23;--ln:#2a303b;--tx:#e8ecf3;--dm:#8b95a7;--ok:#4ade80;--bad:#ff5d6c;--gd:#f5c542;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 *,*::before,*::after{box-sizing:inherit}
@@ -418,8 +418,16 @@ function previewState(){
 // XP, ouro ou regras.
 // HOTFIX V2.3: cadeia de CDNs — um único CDN falhando (bloqueado ou lento
 // no celular) não pode mais matar o 3D para sempre. Tenta em sequência.
-const THREE_CDNS=['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js','https://unpkg.com/three@0.160.0/build/three.min.js'];
-const THREE_CDN=THREE_CDNS[1]; // compat: a URL antiga continua válida
+// V2.3 hotfix 2 — Three.js EMBUTIDO no app (public/vendor/, servido pelo
+// próprio servidor, mesma origem). O celular do usuário não conseguiu baixar
+// o Three.js de NENHUM dos 3 CDNs mesmo com internet (5G), então depender de
+// download externo não é mais aceitável: o arquivo LOCAL é tentado PRIMEIRO
+// e os CDNs só entram como fallback se o local falhar. O UMD three.min.js
+// traz aviso de depreciação (removido a partir do r160), mas em 0.160.0 ele
+// existe e funciona — quando atualizarmos para r161+, trocar loadThree()
+// para carregar o build em módulo e expor window.THREE a partir dele.
+const THREE_CDNS=['/vendor/three.min.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js','https://unpkg.com/three@0.160.0/build/three.min.js'];
+const THREE_CDN=THREE_CDNS[0]; // compat: a URL local é a padrão
 const PART_SLOTS=['cabeca','torso','bracos','pernas','armadura','arma','acessorios'];
 let C3D={ready:false,loading:false,failed:false,failReason:'',cdnIdx:0,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{},rpm:false,rpmUrl:'',rpmFailed:false,rpmLoading:false,fx:null};
 function registerPart(slot,obj){if(!PART_SLOTS.includes(slot))return false;C3D.slots[slot]=obj;return true}
@@ -534,7 +542,7 @@ async function refreshStage(){
 function showStageModel(){try{const fb=document.getElementById('stageSvg');if(fb)fb.style.display='none';const ld=document.getElementById('stageLoad');if(ld)ld.style.display='none'}catch(e){}}
 function reducedMotion(){try{return typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
 // Mensagem ESPECÍFICA por motivo da falha — nunca mais o toast genérico.
-function failReasonMsg(){return C3D.failReason==='cdn'?'Não consegui baixar o Three.js — verifique a internet e toque em “Tentar o 3D novamente”.':C3D.failReason==='webgl'?'O WebGL está desativado neste navegador/aparelho — ative a aceleração de hardware nas configurações do Chrome e tente de novo.':C3D.failReason==='rpm'?'Não foi possível carregar o avatar 3D realista — usando o modelo do Sistema.':'Não consegui iniciar o modelo 3D neste aparelho — usando o Modo 2D premium.'}
+function failReasonMsg(){return C3D.failReason==='cdn'?'Não consegui carregar o Three.js (nem o arquivo do próprio app) — verifique a internet e toque em “Tentar o 3D novamente”.':C3D.failReason==='webgl'?'O WebGL está desativado neste navegador/aparelho — ative a aceleração de hardware nas configurações do Chrome e tente de novo.':C3D.failReason==='rpm'?'Não foi possível carregar o avatar 3D realista — usando o modelo do Sistema.':'Não consegui iniciar o modelo 3D neste aparelho — usando o Modo 2D premium.'}
 function set3DFailed(reason){const was=C3D.failed;C3D.failed=true;C3D.failReason=reason||'init';C3D.loading=false;if(!was)toast(failReasonMsg(),1);showStageFallback()}
 function loadThree(){
   if(C3D.loading||typeof THREE!=='undefined')return;
