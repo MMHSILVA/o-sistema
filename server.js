@@ -77,7 +77,7 @@ async function mail(to, subject, text) {
   return r.ok;
 }
 
-const CLIENT_ACTIONS = new Set(['create', 'avatar', 'rename', 'add', 'drop', 'tstart', 'gps', 'quizAnswer', 'done', 'alloc', 'evolve', 'reclass', 'buy', 'use', 'equip', 'claim', 'extract', 'shUp', 'obj', 'title', 'skillUp', 'skillRespec', 'skillUse', 'arenaFight', 'arenaStrategy', 'chooseClass', 'arenaStart', 'arenaTurn', 'shopBuy', 'shopReroll', 'addAi', 'guildCreate', 'guildJoin', 'guildLeave', 'guildKick', 'bossHit', 'seasonClaim', 'floorFight', 'streakProtect']);
+const CLIENT_ACTIONS = new Set(['create', 'avatar', 'rename', 'add', 'drop', 'tstart', 'gps', 'quizAnswer', 'done', 'alloc', 'evolve', 'reclass', 'buy', 'use', 'equip', 'claim', 'extract', 'shUp', 'obj', 'title', 'skillUp', 'skillRespec', 'skillUse', 'arenaFight', 'arenaStrategy', 'chooseClass', 'arenaStart', 'arenaTurn', 'shopBuy', 'shopReroll', 'addAi', 'guildCreate', 'guildJoin', 'guildLeave', 'guildKick', 'bossHit', 'seasonClaim', 'floorFight', 'streakProtect', 'awakenClaim', 'regionFight', 'eventJoin', 'eventClaim', 'legendaryClaim']);
 const IMG = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const HEIC_MSG = 'Essa foto está em formato HEIC, que o navegador não lê. Tire outra foto ou escolha uma JPG/PNG da galeria.';
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
@@ -180,14 +180,22 @@ async function createServer() {
           if (!dRow || !dRow.state.created) fail(400, 'Adversário não encontrado.');
           dS = dRow.state;
         }
-        const c = E.run(aS, { ...req, a: 'arenaFight', defender: dS, selfUid: uid }, Date.now(), Math.random);
+        // V2.2: se o desafio foi bloqueado (poder/proteção), o registro da
+        // tentativa fica em aS.arena.blockedLog — salva antes de devolver o erro.
+        const blockedBefore = (aS.arena && aS.arena.blockedLog || []).length;
+        let c;
+        try { c = E.run(aS, { ...req, a: 'arenaFight', defender: dS, selfUid: uid }, Date.now(), Math.random); }
+        catch (e) {
+          if ((aS.arena && aS.arena.blockedLog || []).length > blockedBefore) { try { await db.saveChar(uid, aS, aVer, []); } catch (_) { /* tenta de novo na próxima ação */ } }
+          throw e;
+        }
         await settleIfNeeded(uid, aS, c);
         aS.lastSeen = Date.now();
         try { await db.saveChar(uid, aS, aVer, c.lg); } catch (e) { if (e.conflict) continue; throw e; }
         if (c.defender && dRow) {
           try { await db.saveChar(defUid, dS, dRow.version, c.defenderLg || []); } catch (e) { console.error('arena: falha ao salvar defensor', e.message); }
         }
-        return { state: E.view(aS, Date.now()), ev: c.ev };
+        return { state: E.view(aS, Date.now()), ev: c.ev, danger: c.danger || null };
       }
       fail(409, 'Conflito ao salvar. Tente de novo.');
     }
@@ -232,14 +240,22 @@ async function createServer() {
         // joga o turno dele na hora (engine, arenaTurn). Online: ele joga
         // quando entrar (batalha assíncrona por turnos).
         const defenderOnline = dS ? (Date.now() - (dS.lastSeen || 0) < 5 * 60 * 1000) : false;
-        const c = E.run(aS, { ...req, defender: dS, defenderOnline, selfUid: uid }, Date.now(), Math.random);
+        // V2.2: bloqueio de desafio (poder/proteção) registra a tentativa
+        // antes de devolver o erro, para monitoramento no ADM.
+        const blockedBefore = (aS.arena && aS.arena.blockedLog || []).length;
+        let c;
+        try { c = E.run(aS, { ...req, defender: dS, defenderOnline, selfUid: uid }, Date.now(), Math.random); }
+        catch (e) {
+          if ((aS.arena && aS.arena.blockedLog || []).length > blockedBefore) { try { await db.saveChar(uid, aS, aVer, []); } catch (_) { /* tenta de novo na próxima ação */ } }
+          throw e;
+        }
         await settleIfNeeded(uid, aS, c);
         aS.lastSeen = Date.now();
         try { await db.saveChar(uid, aS, aVer, c.lg); } catch (e) { if (e.conflict) continue; throw e; }
         if ((c.defenderBattle || c.defenderLg) && dRow) {
           try { await db.saveChar(defUid, dS, dRow.version, c.defenderLg || []); } catch (e) { console.error('arena: falha ao salvar adversário', e.message); }
         }
-        return { state: E.view(aS, Date.now()), ev: c.ev };
+        return { state: E.view(aS, Date.now()), ev: c.ev, danger: c.danger || null };
       }
       fail(409, 'Conflito ao salvar. Tente de novo.');
     }
@@ -593,7 +609,10 @@ async function createServer() {
         classes: D.CLASSES, evo: D.EVO, rk: D.RK, rar: D.RAR, shop: D.SHOP, sh: D.SH, tries: D.CFG.quizTries, reclass: D.CFG.reclass,
         skills: D.SKILLS, skillMain: D.SKILL_MAIN, skillCfg: { spPerLevel: D.CFG.spPerLevel, skillSpPerLevel: D.CFG.skillSpPerLevel, skillMaxLevel: D.CFG.skillMaxLevel, skillRespecGoldPerSp: D.CFG.skillRespecGoldPerSp, energyMax: D.CFG.energyMax, energyPerQuest: D.CFG.energyPerQuest },
         arenaCfg: D.ARENA_CFG, strategies: D.ARENA_STRATEGIES, classAdvantage: D.CLASS_ADVANTAGE, balance: D.BALANCE,
-        equipSlots: D.EQUIP_SLOTS, slotNames: D.SLOT_NAMES, races: D.RACES, raceOrder: D.RACE_ORDER, gear: D.EQUIP, shopCfg: D.SHOP_CFG
+        equipSlots: D.EQUIP_SLOTS, slotNames: D.SLOT_NAMES, races: D.RACES, raceOrder: D.RACE_ORDER, gear: D.EQUIP, shopCfg: D.SHOP_CFG,
+        // V2.2: faixas de poder, evolução visual, Despertar, mundo, eventos
+        powerCfg: D.POWER_CFG, evoStages: D.EVO_STAGES, awakenStages: D.AWAKEN_STAGES, regions: D.REGIONS, events: D.EVENTS, eventNeed: D.EVENT_NEED,
+        legendaryMissions: D.LEGENDARY_MISSIONS, secretAch: D.SECRET_ACH.map(s => ({ id: s.id })), prestigeCfg: D.PRESTIGE_CFG, gearVisualSlots: D.GEAR_VISUAL_SLOTS
       });
     }
     // Ranking online: público, sem expor e-mail ou dados privados. Ordena por
@@ -732,6 +751,45 @@ async function createServer() {
       const b = S.arena.battle;
       return send(res, 200, { battle: b && b.status === 'active' ? E.arenaBattleView(b, uid) : null });
     }
+    // V2.2: estatísticas da arena (vitórias, derrotas, taxa, sequência,
+    // total, histórico, pontos e posição) — calculadas no servidor.
+    if (p === '/api/arena/stats' && m === 'GET') {
+      const row = await db.getChar(uid), S = row ? row.state : E.newState(Date.now());
+      E.ensureArena(S, Date.now());
+      const stats = E.arenaStats(S);
+      const rows = await db.allChars();
+      const entries = rows.filter(r => r.state && r.state.created).map(r => { const o = r.state; E.ensureArena(o); return { uid: r.uid, points: o.arena.points || 0, wins: o.arena.wins || 0, name: o.name }; });
+      entries.sort((a, b) => (b.points - a.points) || (b.wins - a.wins) || String(a.name).localeCompare(String(b.name), 'pt-BR'));
+      const myPos = entries.findIndex(e => e.uid === uid) + 1;
+      return send(res, 200, { ...stats, myPos: myPos || null, blocked: (S.arena.blockedLog || []).slice(0, 20) });
+    }
+    // V2.2: mundo (regiões + progresso) e evento global da semana.
+    if (p === '/api/world' && m === 'GET') {
+      const row = await db.getChar(uid), S = row ? row.state : E.newState(Date.now());
+      const v = E.view(S, Date.now());
+      return send(res, 200, { regions: v.calc.regions, event: v.calc.event, power: v.calc.power });
+    }
+    if (p === '/api/events' && m === 'GET') {
+      const row = await db.getChar(uid), S = row ? row.state : E.newState(Date.now());
+      const ev = E.ensureEvent(S, Date.now());
+      return send(res, 200, { event: ev, joined: !!(S.events && S.events.joined), missions: (S.events && S.events.missions) || 0, claimed: !!(S.events && S.events.claimed) });
+    }
+    // V2.2: comparação de poder com um adversário, sem iniciar batalha.
+    // Usada pela tela de perigo antes do desafio.
+    if (p === '/api/power' && m === 'POST') {
+      const { vs } = await readBody(req);
+      const row = await db.getChar(uid), S = row ? row.state : E.newState(Date.now());
+      let def;
+      if (String(vs || '').startsWith('bot:')) {
+        const bot = D.BOTS.find(b => b.id === vs); if (!bot) fail(400, 'Adversário não encontrado.');
+        def = E.botState(bot, S.level, Date.now());
+      } else {
+        const dRow = await db.getChar(String(vs || ''));
+        if (!dRow || !dRow.state.created) fail(400, 'Adversário não encontrado.');
+        def = dRow.state;
+      }
+      return send(res, 200, { ...E.powerCheck(S, def), name: def.name });
+    }
     if (p === '/api/mission/analyze' && m === 'POST') {
       if (limited('madd' + uid, 20, 864e5)) fail(429, 'Limite de 20 análises de missão por dia atingido.');
       const { name } = await readBody(req);
@@ -811,6 +869,18 @@ async function createServer() {
       if (p === '/api/admin/ledger' && m === 'GET') {
         const t = String(url.searchParams.get('uid') || '');
         return send(res, 200, { items: await db.ledger(t, 50) });
+      }
+      // V2.2: tentativas de ataque bloqueadas (poder/proteção), para
+      // monitoramento de abuso. Só o ADM vê.
+      if (p === '/api/admin/blocked' && m === 'GET') {
+        const rows = await db.allChars();
+        const items = [];
+        for (const r of rows) {
+          if (!r.state || !r.state.created) continue;
+          for (const b of (r.state.arena && r.state.arena.blockedLog) || []) items.push({ uid: r.uid, name: r.state.name, ...b });
+        }
+        items.sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
+        return send(res, 200, { items: items.slice(0, 100), total: items.length });
       }
       if (p === '/api/admin/grant' && m === 'POST') {
         const r = await readBody(req), t = String(r.uid || '');
