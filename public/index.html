@@ -554,8 +554,12 @@ function updateStageFX(){
     if(cls){
       const cc=cls.color,w=new T.Group();
       if(clsId==='guerreiro'||clsId==='paladino'){
-        w.add(M(new T.BoxGeometry(.07,.85,.02),mat('#dfe6ee',{metalness:.9,roughness:.2}),0,1.05,0));
+        w.add(M(new T.BoxGeometry(.09,.85,.02),mat('#dfe6ee',{metalness:.9,roughness:.2}),0,1.05,0));
         w.add(M(new T.BoxGeometry(.2,.04,.04),mat(cc),0,.62,0));
+        // Punho abaixo da guarda: sem ele a espada vira só uma barra cinza
+        // na borda do palco (bug de campo 2026-12-05 — a barra cinza à
+        // direita do print era a espada, sem punho e cortada na borda).
+        w.add(M(new T.CylinderGeometry(.03,.03,.16,8),mat('#3a2c1a'),0,.52,0));
       }else if(clsId==='mago'){
         w.add(M(new T.CylinderGeometry(.03,.03,1.3,8),mat('#5a3a1a'),0,1.1,0));
         w.add(M(new T.SphereGeometry(.09,10,8),mat(cc,{emissive:cc,emissiveIntensity:1}),0,1.82,0));
@@ -565,7 +569,10 @@ function updateStageFX(){
         const sh=M(new T.CylinderGeometry(.15,.15,.05,20),mat(cc,{metalness:.6,roughness:.4}),0,1.05,0);
         sh.rotation.z=Math.PI/2;w.add(sh);
       }
-      w.position.set(1.15,0,0);w.rotation.y=.5;fx.add(w);
+      // A arma fica DENTRO do quadro: a 1.15 ela caía na borda direita do
+      // palco no celular e parecia uma barra cinza solta (bug de campo
+      // 2026-12-05). A 0.85 ela aparece inteira ao lado do personagem.
+      w.position.set(.85,0,0);w.rotation.y=.5;fx.add(w);
     }
     const n=70,pos=new Float32Array(n*3);
     for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,r=.6+Math.random()*1.1;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=Math.random()*2.4;pos[i*3+2]=Math.sin(a)*r}
@@ -826,12 +833,26 @@ function init3D(holder){
     // alta performance (failIfMajorPerformanceCaveat:false, powerPreference default).
     const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!isMobile,alpha:true,failIfMajorPerformanceCaveat:false,powerPreference:'default'});
     renderer.setPixelRatio(Math.min((typeof window!=='undefined'&&window.devicePixelRatio)||1,isMobile?1.5:2));
+    // ILUMINAÇÃO DO PALCO — correção 2026-12-05 (avatar branco/lavado):
+    // o Three.js r160 usa luzes físicas e, por padrão, toneMapping NENHUM.
+    // A conta antiga (ambiente .75 + direcional 1.1 + ponto 12 a ~1,9 m do
+    // peito = 12/1,9² ≈ 3,3) somava ~4,9× a cor da textura e tudo clipava
+    // para branco: a camisa azul-marinho (#1b2342) virava branco-azulado,
+    // a pele (#bd8173) virava branca e o cabelo castanho (#594443) virava
+    // branco — exatamente o print do usuário. Agora: tone mapping ACES
+    // (os brilhos comprimem em vez de clipar), luz ambiente .55,
+    // direcional 1.0 e luz da raça 2.5 (≈ 0,7 no peito) — pico total na
+    // frente do avatar ≈ 2×, dentro da faixa do ACES. As texturas do GLB
+    // são embutidas (bufferView, sem URI externa) e o GLTFLoader já marca
+    // as baseColor como sRGB; o problema nunca foi textura faltando.
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=1;
     const scene=new THREE.Scene();
     const camera=new THREE.PerspectiveCamera(42,1,.1,100);
     camera.position.set(0,1.4,4.4);camera.lookAt(0,1.05,0);
-    scene.add(new THREE.AmbientLight(0xffffff,.75));
-    const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(2,4,3);scene.add(dl);
-    const pl=new THREE.PointLight((META.races[CRE.race]||{}).color||'#3aa0ff',12,7);pl.position.set(0,2.2,1.6);scene.add(pl);
+    scene.add(new THREE.AmbientLight(0xffffff,.55));
+    const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(2,4,3);scene.add(dl);
+    const pl=new THREE.PointLight((META.races[CRE.race]||{}).color||'#3aa0ff',2.5,7);pl.position.set(0,2.2,1.6);scene.add(pl);
     C3D.renderer=renderer;C3D.scene=scene;C3D.camera=camera;C3D.holder=holder;
     holder.appendChild(cv);
     const fb=document.getElementById('stageSvg');if(fb)fb.style.display='none';
