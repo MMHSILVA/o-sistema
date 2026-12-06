@@ -29,6 +29,18 @@ test('bots: 12 bots, 2 a 3 por classe, sem conta e sem e-mail', () => {
   for (const cls of Object.keys(D.CLASSES)) assert.ok(per[cls] >= 2 && per[cls] <= 3, cls);
   assert.ok(D.BOTS.every(b => b.level >= 1 && b.level <= 30));
 });
+test('bots no ranking: nível exibido progride com as semanas, teto 50, combate inalterado', () => {
+  const rocha = D.BOTS.find(b => b.id === 'bot:rocha'); // base 2
+  assert.deepEqual(E.botRankLevel(rocha, T0), { level: 2, xp: 0 }); // semana da época
+  assert.deepEqual(E.botRankLevel(rocha, T0 + 7 * DAY), { level: 2, xp: 80 }); // +1 sem: metade do ciclo (need 2 = 160)
+  assert.deepEqual(E.botRankLevel(rocha, T0 + 14 * DAY), { level: 3, xp: 0 }); // +2 sem: +1 nível
+  const juiz = D.BOTS.find(b => b.id === 'bot:juiz'); // base 30
+  assert.equal(E.botRankLevel(juiz, T0 + 200 * 7 * DAY).level, 50); // teto
+  assert.equal(E.botRankLevel(rocha, T0 - 7 * DAY).level, 2); // antes da época: base
+  // combate inalterado: botState continua usando a base como piso/teto
+  assert.equal(E.botState(rocha, 20, T0).level, 12);
+  assert.equal(E.botState(juiz, 1, T0).level, 30);
+});
 test('bot escala com o nível do desafiante, com teto base+10', () => {
   const bot = D.BOTS.find(b => b.id === 'bot:rocha'); // base 2
   assert.equal(E.botState(bot, 1, T0).level, 2); // jogador nv1: nível base
@@ -99,8 +111,9 @@ test('não pode desafiar a si mesmo nem adversário inexistente', () => {
 
 // ---------- defensor real: metade offline ----------
 test('vitória contra jogador real: defensor perde metade (-25 ouro, -12 pontos)', () => {
-  const A = strong(mk('guerreiro')); A.name = 'Atacante'; A.gold = 0;
-  const B = mk('mago', 1); B.name = 'Defensor'; B.gold = 100; B.arena.points = 40;
+  // V2.2: oponentes com poder equivalente (a proteção PvP bloqueia forte vs fraco).
+  const A = strong(mk('mago')); A.name = 'Atacante'; A.gold = 0;
+  const B = strong(mk('guerreiro')); B.name = 'Defensor'; B.gold = 100; B.arena.points = 40;
   act(A, { a: 'arenaFight', vs: 'uid-b', selfUid: 'uid-a', defender: B }, T0, rngMid);
   assert.equal(A.gold, 100); assert.equal(A.arena.points, 50);
   assert.equal(B.gold, 75); assert.equal(B.arena.points, 28); // metade, arredondado
@@ -109,8 +122,9 @@ test('vitória contra jogador real: defensor perde metade (-25 ouro, -12 pontos)
   assert.equal(B.arena.history[0].win, false);
 });
 test('derrota contra jogador real: defensor ganha metade (+50 ouro, +25 pontos)', () => {
-  const A = mk('mago', 1); A.name = 'Atacante'; A.gold = 100; A.arena.points = 30;
-  const B = strong(mk('guerreiro')); B.name = 'Defensor'; B.gold = 100; B.arena.points = 40;
+  // V2.2: oponentes com poder equivalente (a proteção PvP bloqueia forte vs fraco).
+  const A = strong(mk('guerreiro')); A.name = 'Atacante'; A.gold = 100; A.arena.points = 30;
+  const B = strong(mk('mago')); B.name = 'Defensor'; B.gold = 100; B.arena.points = 40;
   act(A, { a: 'arenaFight', vs: 'uid-b', selfUid: 'uid-a', defender: B }, T0, rngMid);
   assert.equal(A.gold, 50); assert.equal(A.arena.points, 5);
   assert.equal(B.gold, 150); assert.equal(B.arena.points, 65);
@@ -118,21 +132,22 @@ test('derrota contra jogador real: defensor ganha metade (+50 ouro, +25 pontos)'
 });
 test('defensor só pode ser desafiado 3 vezes por dia', () => {
   const A = strong(mk('guerreiro'));
-  const B = mk('mago', 1); B.arena.defendedToday = 3;
+  const B = strong(mk('mago')); B.arena.defendedToday = 3; // V2.2: poder equivalente
   fails(() => act(A, { a: 'arenaFight', vs: 'uid-b', selfUid: 'uid-a', defender: B }, T0, rngMid));
   B.arena.defendedToday = 2;
   act(A, { a: 'arenaFight', vs: 'uid-b', selfUid: 'uid-a', defender: B }, T0, rngMid);
   assert.equal(B.arena.defendedToday, 3);
 });
 test('defensor sem ouro/pontos não fica negativo', () => {
-  const A = strong(mk('guerreiro'));
-  const B = mk('mago', 1); B.gold = 5; B.arena.points = 3;
+  // V2.2: poder equivalente; o atacante (mago) vence e o defensor perde metade.
+  const A = strong(mk('mago'));
+  const B = strong(mk('guerreiro')); B.gold = 5; B.arena.points = 3;
   act(A, { a: 'arenaFight', vs: 'uid-b', selfUid: 'uid-a', defender: B }, T0, rngMid);
   assert.equal(B.gold, 0); assert.equal(B.arena.points, 0);
 });
 
 // ---------- títulos de arena ----------
-test('títulos de arena desbloqueiam: primeira vitória, gladiador, invicto, caçador de bots', () => {
+test('títulos de arena desbloqueiam: primeira vitória, gladiador, invicto, caçador da arena', () => {
   const S = strong(mk()); S.arena.wins = 9; S.arena.streak = 4; S.arena.botWins = 9;
   act(S, { a: 'arenaFight', vs: 'bot:rocha' }, T0, rngMid);
   assert.equal(S.arena.wins, 10); assert.equal(S.arena.streak, 5); assert.equal(S.arena.botWins, 10);
@@ -178,6 +193,26 @@ test('virada de semana guarda os pontos pendentes e zera a semana nova', () => {
   assert.deepEqual(S.arena.weeklyPending, { key: '2026-11-30', points: 120 });
   assert.equal(S.arena.weekly.points, 0); assert.equal(S.arena.weekly.key, '2026-12-07');
 });
+test('vitórias semanais da arena: contam para a guerra e zeram na virada', () => {
+  const S = strong(mk()); S.gold = 0;
+  assert.equal(S.arena.weekly.wins, 0);
+  act(S, { a: 'arenaFight', vs: 'bot:rocha' }, T0, rngMid); // vitória
+  assert.equal(S.arena.weekly.wins, 1);
+  assert.equal(S.arena.weekly.points, 50);
+  // derrota não soma vitória (bot forte, jogador fraco)
+  const W = mk('mago', 1); W.gold = 10;
+  act(W, { a: 'arenaFight', vs: 'bot:juiz' }, T0, rngMid);
+  assert.equal(W.arena.weekly.wins, 0);
+  // virada de semana zera vitórias e pontos
+  act(S, null, T0 + 7 * DAY);
+  assert.equal(S.arena.weekly.wins, 0); assert.equal(S.arena.weekly.points, 0); assert.equal(S.arena.weekly.key, '2026-12-14');
+  // settleArenaPlayer (batalha manual): vitória soma, derrota não
+  const M = mk(); E.ensureArena(M);
+  E.settleArenaPlayer(M, true, false, false, T0);
+  assert.equal(M.arena.weekly.wins, 1);
+  E.settleArenaPlayer(M, false, false, false, T0);
+  assert.equal(M.arena.weekly.wins, 1);
+});
 
 // ---------- ranking da arena e persistência ----------
 test('ranking da arena ordena por pontos e corta no top 50', () => {
@@ -216,10 +251,11 @@ async function user(email, name, cls = 'guerreiro') {
 }
 test('servidor: luta contra bot via API persiste e aparece no ranking da arena', async () => {
   const t1 = await user('ar1@teste.com', 'Jin');
-  // adversários incluem os 12 bots
+  // adversários incluem os 12 simulados, sem nenhum campo que os identifique
   const op = await call('GET', '/api/arena/opponents', null, t1);
   assert.equal(op.s, 200);
-  assert.equal(op.j.opponents.filter(o => o.bot).length, 12);
+  assert.equal(op.j.opponents.filter(o => o.uid.startsWith('bot:')).length, 12);
+  assert.ok(op.j.opponents.every(o => !('bot' in o)));
   assert.equal(op.j.battlesLeft, 5);
   const r = await call('POST', '/api/act', { a: 'arenaFight', vs: 'bot:rocha' }, t1);
   assert.equal(r.s, 200);
@@ -229,17 +265,20 @@ test('servidor: luta contra bot via API persiste e aparece no ranking da arena',
   const rk = await call('GET', '/api/arena/ranking');
   assert.equal(rk.s, 200);
   assert.ok(rk.j.items.some(e => e.name === 'Jin' && !('email' in e) && !('uid' in e)));
-  assert.ok(rk.j.items.some(e => e.bot));
+  assert.ok(rk.j.items.every(e => !('bot' in e)));
+  assert.ok(rk.j.items.some(e => e.name === 'Rocha'));
   assert.equal(JSON.stringify(rk.j).includes('ar1@teste.com'), false);
-  // ranking de nível também lista os bots marcados
+  // ranking de nível também lista os simulados como jogadores normais
   const rk2 = await call('GET', '/api/ranking');
-  assert.ok(rk2.j.items.some(e => e.bot && e.name === 'Rocha'));
+  assert.ok(rk2.j.items.some(e => e.name === 'Rocha'));
+  assert.ok(rk2.j.items.every(e => !('bot' in e)));
+  assert.equal(JSON.stringify(rk2.j).includes('BOT'), false);
 });
 test('servidor: luta entre jogadores reais persiste nos dois lados', async () => {
   const tA = await user('arA@teste.com', 'Ana', 'assassino');
   const tB = await user('arB@teste.com', 'Beto', 'guardiao');
   const op = await call('GET', '/api/arena/opponents', null, tA);
-  const beto = op.j.opponents.find(o => o.name === 'Beto' && !o.bot);
+  const beto = op.j.opponents.find(o => o.name === 'Beto');
   assert.ok(beto && beto.uid);
   const beforeB = (await call('GET', '/api/state', null, tB)).j.state;
   const r = await call('POST', '/api/act', { a: 'arenaFight', vs: beto.uid }, tA);
@@ -268,8 +307,25 @@ test('servidor: limites da arena validados (si mesmo, energia, limite diário)',
   }
   // 6ª batalha: limite diário
   assert.equal((await call('POST', '/api/act', { a: 'arenaFight', vs: D.BOTS[5].id }, t1)).s, 400);
-  // meta expõe bots e config da arena
+  // meta NÃO expõe a lista de simulados, só a config da arena
   const meta = await call('GET', '/api/meta');
-  assert.equal(meta.j.bots.length, 12);
+  assert.ok(!('bots' in meta.j));
   assert.equal(meta.j.arenaCfg.winGold, 100); assert.equal(meta.j.arenaCfg.maxBattlesDay, 5);
+});
+test('servidor: ranking mostra o nível exibido dos bots (botRankLevel), sem identificá-los', async () => {
+  const rk = await call('GET', '/api/ranking');
+  assert.equal(rk.s, 200);
+  // nível e XP exibidos são os de botRankLevel — determinístico, igual ao motor
+  for (const b of D.BOTS) {
+    const e = rk.j.items.find(x => x.name === b.name);
+    assert.ok(e, b.name + ' no ranking');
+    const rl = E.botRankLevel(b, Date.now());
+    assert.equal(e.level, rl.level, b.name);
+    assert.equal(e.xp, rl.xp, b.name);
+    assert.equal(e.clears, 0);
+    assert.ok(!('bot' in e));
+  }
+  // ranking da arena inalterado: bots seguem com 0 pontos
+  const ark = await call('GET', '/api/arena/ranking');
+  assert.ok(ark.j.items.filter(x => D.BOTS.some(b => b.name === x.name)).every(x => x.points === 0));
 });
