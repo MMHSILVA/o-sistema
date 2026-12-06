@@ -569,12 +569,36 @@ function rpmSaveUrl(){ const u=(CRE.rpmUrl||'').trim(); if(u) return u; const ex
 // exportações. Nunca adivinhar um único nome: se nenhum osso for
 // achado, o attach falha em silêncio e o personagem continua sem a
 // peça.
-const PREMIUM_PATH='/vendor/characters/rogue_hooded.glb';
-const PREMIUM_CLASSES=['assassino'];
+const PREMIUM_SCALE=2.1/2.25; // Escala UNIFORME para todos os modelos
+// KayKit (não normalizar pela altura do Box3: o chapéu do mago tem 3,0 m
+// e o encolheria para ~70% dos outros; o osso da cabeça está em y 1,241
+// em todos os modelos, então a escala é a mesma — medida nos 4 GLBs
+// reais com o Three.js, 2026-12-06. O Box3 continua sendo usado só
+// para centralizar o modelo no palco, nunca para a escala.
+// PREMIUM_HEADGEAR: offsets dos acessórios de raça por modelo (relativos
+// ao osso da cabeça, em unidades do modelo). O capuz do assassino é alto
+// (chifres/halo precisam sair dele); o elmo do cavaleiro cobre a cabeça;
+// o chapéu do mago é enorme (halo acima da ponta, chifres/orelhas na aba).
+const PREMIUM_HEADGEAR={
+  'rogue_hooded.glb':{hornX:.32,hornY:.52,earX:.30,earY:.38,haloY:1.15,haloR:.26},
+  'barbarian.glb':{hornX:.28,hornY:.22,earX:.28,earY:.18,haloY:.31,haloR:.26},
+  'knight.glb':{hornX:.30,hornY:.30,earX:.30,earY:.24,haloY:.45,haloR:.26},
+  'mage.glb':{hornX:.55,hornY:.45,earX:.55,earY:.30,haloY:1.85,haloR:.30}
+};
 const PREMIUM_IDLE='Idle';
 const PREMIUM_BONES={head:['head','Head','mixamorig:Head'],handL:['handslotl','handl','handslot.l','hand.l','LeftHand','mixamorig:LeftHand','Hand_L','hand.L'],handR:['handslotr','handr','handslot.r','hand.r','RightHand','mixamorig:RightHand','Hand_R','hand.R'],shoulderL:['upperarml','upperarm.l','LeftShoulder','mixamorig:LeftShoulder','Shoulder_L'],shoulderR:['upperarmr','upperarm.r','RightShoulder','mixamorig:RightShoulder','Shoulder_R'],spine:['chest','Spine2','Spine','Chest','mixamorig:Spine','mixamorig:Spine2']};
 function premiumClass(){ return CRE.clsIntent||((typeof ST!=='undefined'&&ST&&ST.cls&&ST.cls[0])||((typeof ST!=='undefined'&&ST&&ST.clsIntent)||'')); }
-function premiumUrl(){ if(CRE.lite)return ''; if(!PREMIUM_CLASSES.includes(premiumClass()))return ''; return (META&&META.premium&&META.premium.path)||PREMIUM_PATH; }
+// Evoluções (berserker, cavaleiro, feiticeiro...) usam o modelo da
+// classe-base (META.evo[id].p) — sobe a cadeia até achar uma classe com
+// modelo premium; sem modelo, devolve ''.
+function premiumBaseClass(cls){
+  const models=(META&&META.premium&&META.premium.models)||{};
+  let c=cls||'',guard=0;
+  while(c&&!models[c]&&guard++<5){ const e=(META&&META.evo&&META.evo[c])||null; c=e?e.p:''; }
+  return models[c]?c:'';
+}
+function premiumModelFile(){ const b=premiumBaseClass(premiumClass()); const models=(META&&META.premium&&META.premium.models)||{}; return b?(models[b].file||''):''; }
+function premiumUrl(){ if(CRE.lite)return ''; const f=premiumModelFile(); if(!f)return ''; return '/vendor/characters/'+f; }
 function normBone(n){ return String(n||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
 function findBoneByRole(model,role){
   try{
@@ -610,24 +634,29 @@ async function loadPremium(url,gen){
     const gltf=await new Promise((resolve,reject)=>{ try{ loader.parse(probe.buf,'',resolve,reject); }catch(e){ reject(e); } });
     if(gen!==undefined&&gen!==C3D.rpmGen){try{disposeGroup(gltf.scene)}catch(_){}return false}
     const model=gltf.scene;
-    // Rogue_Hooded tem 2,25 m nativos (medido no GLB real com o
-    // Three.js) — a mesma normalização do RPM, para ~2,1 m. O
-    // updateMatrixWorld(true) ANTES do Box3 é obrigatório: o Box3 de
+    // Defesa contra o modelo TODO BRANCO (visto no jogo, 2026-12-06): o
+    // branco é o modelo SEM a textura aplicada (material branco × luz).
+    // O arquivo está correto, mas se a textura falhar no aparelho, o
+    // material não pode ficar branco: sem mapa, a cor cai para roxo
+    // escuro — o palco nunca mais mostra um personagem branco.
+    try{model.traverse(o=>{if(!o||!o.material)return;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(m&&!m.map&&m.color&&m.color.set)m.color.set('#241631')}})}catch(e){}
+    // Escala UNIFORME (PREMIUM_SCALE): a normalização por Box3 foi
+    // abandonada — o chapéu do mago (3,0 m) encolheria o mago para ~70%
+    // dos outros. O Box3 continua só para centralizar o modelo.
+    // O updateMatrixWorld(true) ANTES do Box3 é obrigatório: o Box3 de
     // um SkinnedMesh usa o matrixWorld dos ossos, e o GLTFLoader os
     // deixa desatualizados até o primeiro render — sem isto o box sai
     // errado (medido: 1,36 m em vez de 2,25 m) e o modelo fica 65%
     // maior que o palco. O RPM não sofre isto por sorte da ordem de
     // travessia, mas o mesmo cuidado vale no loadRPM.
     model.updateMatrixWorld(true);
-    const box=new THREE.Box3().setFromObject(model);
-    const size=new THREE.Vector3();box.getSize(size);
-    const s=2.1/Math.max(size.y||3.2,.1);model.scale.setScalar(s);C3D.baseScale=s;
+    const s=PREMIUM_SCALE;model.scale.setScalar(s);C3D.baseScale=s;
     const box2=new THREE.Box3().setFromObject(model);
     model.position.set(-(box2.min.x+box2.max.x)/2,-box2.min.y,-(box2.min.z+box2.max.z)/2);C3D.baseY=model.position.y;
     model.rotation.y=0;
     disposeMixer();
     if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group)}
-    C3D.group=model;C3D.premium=true;C3D.premiumUrl=url;C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.rpm=false;C3D.rpmUrl='';
+    C3D.group=model;C3D.premium=true;C3D.premiumUrl=url;C3D.premiumFile=(url.split('/').pop()||'');C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.rpm=false;C3D.rpmUrl='';
     C3D.scene.add(model);
     try{model.traverse(o=>{if(o&&o.isMesh)o.castShadow=true})}catch(e){}
     // Animação: Idle em loop. O mixer só existe se o THREE trouxer
@@ -665,61 +694,128 @@ function makeDagger(){
   const grip=new T.Mesh(new T.CylinderGeometry(.014,.016,.12,6),mat('#2b1d12',{metalness:.2,roughness:.8}));grip.position.y=-.03;d.add(grip);
   return d;
 }
+// Armas procedurais por classe (fallback imediato até o GLB vendado
+// chegar por loadPremiumGear, que substitui estas peças): espada
+// (guerreiro/paladino/guardião), machado (guerreiro), cajado (mago) e
+// escudo (paladino/guardião). Mesma convenção da adaga: a peça fica na
+// origem do handslot, lâmina/cabo seguindo o +Y dele.
+function makeSword(){
+  const T=THREE,mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.3,metalness:.85},o||{}));
+  const d=new T.Group();
+  const blade=new T.Mesh(new T.BoxGeometry(.05,.62,.015),mat('#dfe6ee'));blade.position.y=.38;d.add(blade);
+  const tip=new T.Mesh(new T.ConeGeometry(.025,.09,4),mat('#dfe6ee'));tip.position.y=.73;d.add(tip);
+  const guard=new T.Mesh(new T.BoxGeometry(.16,.025,.04),mat('#8a6d2f',{metalness:.7}));guard.position.y=.06;d.add(guard);
+  const grip=new T.Mesh(new T.CylinderGeometry(.016,.018,.14,6),mat('#2b1d12',{metalness:.2,roughness:.8}));grip.position.y=-.02;d.add(grip);
+  return d;
+}
+function makeAxe(){
+  const T=THREE,mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.4,metalness:.7},o||{}));
+  const d=new T.Group();
+  const haft=new T.Mesh(new T.CylinderGeometry(.018,.02,.62,6),mat('#5a3a1a',{metalness:.2,roughness:.8}));haft.position.y=.3;d.add(haft);
+  const head=new T.Mesh(new T.BoxGeometry(.16,.22,.02),mat('#c8ccd4'));head.position.set(.08,.55,0);d.add(head);
+  const edge=new T.Mesh(new T.ConeGeometry(.05,.16,4),mat('#dfe6ee'));edge.position.set(.17,.55,0);edge.rotation.z=-Math.PI/2;d.add(edge);
+  return d;
+}
+function makeStaff(){
+  const T=THREE,mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.2},o||{}));
+  const d=new T.Group();
+  const rod=new T.Mesh(new T.CylinderGeometry(.02,.022,1.1,6),mat('#5a3a1a'));rod.position.y=.55;d.add(rod);
+  const orb=new T.Mesh(new T.SphereGeometry(.07,10,8),mat('#a855f7',{emissive:'#a855f7',emissiveIntensity:1}));orb.position.y=1.16;d.add(orb);
+  return d;
+}
+function makeShield(){
+  const T=THREE,mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.4,metalness:.6},o||{}));
+  const d=new T.Group();
+  const disc=new T.Mesh(new T.CylinderGeometry(.22,.22,.03,20),mat('#8a97a8'));disc.rotation.x=Math.PI/2;d.add(disc);
+  const boss=new T.Mesh(new T.SphereGeometry(.06,8,8),mat('#e6b422',{metalness:.8}));boss.position.z=.03;d.add(boss);
+  return d;
+}
+function makeWeapon(file){
+  const f=String(file||'');
+  if(/shield/i.test(f))return makeShield();
+  if(/axe/i.test(f))return makeAxe();
+  if(/staff|wand/i.test(f))return makeStaff();
+  if(/sword/i.test(f))return makeSword();
+  return makeDagger();
+}
+// Peças de arma a prender: a arma equipada (gearVisual, com `model`) ou,
+// sem arma equipada, a arma padrão da classe (META.premium.defaultGear
+// — paladino e guardião não têm arma no EQUIP, só espada+escudo padrão).
+function premiumGearPieces(list){
+  const gv=list||((typeof ST!=='undefined'&&ST&&ST.calc&&ST.calc.gearVisual)||[]);
+  const arma=(gv||[]).find(g=>g&&g.slot==='arma'&&g.item&&g.model);
+  if(arma&&arma.model)return [arma.model];
+  const dg=(META&&META.premium&&META.premium.defaultGear)||{};
+  const b=premiumBaseClass(premiumClass());
+  return (b&&dg[b])?dg[b].slice():[];
+}
+function gearRoles(piece){
+  if(!piece)return [];
+  if(piece.attach==='handR'||piece.side==='right')return ['handR'];
+  if(piece.attach==='handL'||piece.side==='left')return ['handL'];
+  return ['handR','handL'];
+}
 function attachPremiumGear(list){
   try{
     if(!C3D.group||!C3D.premium||typeof THREE==='undefined')return false;
     for(const p of (C3D.gearParts||[])){try{if(p&&p.parent){p.parent.remove(p);disposeGroup(p)}}catch(e){}}
     C3D.gearParts=[];
-    const gv=list||((typeof ST!=='undefined'&&ST&&ST.calc&&ST.calc.gearVisual)||[]);
-    const arma=(gv||[]).find(g=>g&&g.slot==='arma'&&g.item&&g.model);
-    if(!arma)return false;
-    const scale=(arma.model&&arma.model.scale)||1;
+    const pieces=premiumGearPieces(list);
+    if(!pieces.length)return false;
     let attached=0;
-    for(const role of ['handR','handL']){
-      const bone=findBoneByRole(C3D.group,role);
-      if(!bone)continue;
-      const d=makeDagger();
-      d.scale.setScalar(scale);
-      d.position.set(0,0,0);
-      bone.add(d);C3D.gearParts.push(d);attached++;
+    for(const piece of pieces){
+      for(const role of gearRoles(piece)){
+        const bone=findBoneByRole(C3D.group,role);
+        if(!bone)continue;
+        const d=makeWeapon(piece.file);
+        d.scale.setScalar(piece.scale||1);
+        d.position.set(0,0,0);
+        bone.add(d);C3D.gearParts.push(d);attached++;
+      }
     }
     return attached>0;
   }catch(e){return false}
 }
-// Adaga KayKit vendada (gear/dagger.glb, do mesmo pack do modelo):
-// baixa e interpreta uma vez só (cache do buffer em
-// PREMIUM_GEAR_BUF) e substitui as duas adagas procedurais pelas do
-// pack, no mesmo handslot e com a mesma escala. Se o GLB falhar, não
-// faz nada — as procedurais continuam nas mãos. Nunca explode: no
-// ambiente de testes o import do GLTFLoader não existe e o catch
-// mantém as procedurais. O `gen` descarta o resultado se outro palco
-// já tiver assumido (mesma regra do loadPremium/loadRPM).
-let PREMIUM_GEAR_BUF=null;
+// Armas KayKit vendadas (characters/gear/): baixa e interpreta cada
+// peça uma vez só (cache do buffer por arquivo em PREMIUM_GEAR_BUFS) e
+// substitui as procedurais, no mesmo handslot e com a mesma escala. Uma
+// peça por mão (espada na direita + escudo na esquerda, por exemplo);
+// se o GLB de uma peça falhar, só aquela peça fica procedural. Se o
+// palco mudar no meio do download, o `gen` descarta o resultado (mesma
+// regra do loadPremium/loadRPM).
+let PREMIUM_GEAR_BUFS={};
 async function loadPremiumGear(model,gen){
   try{
     if(!model||!C3D.premium||C3D.group!==model||typeof THREE==='undefined')return;
-    const gv=(typeof ST!=='undefined'&&ST&&ST.calc&&ST.calc.gearVisual)||[];
-    const arma=(gv||[]).find(g=>g&&g.slot==='arma'&&g.item&&g.model&&g.model.file);
-    if(!arma)return;
-    const url='/vendor/characters/'+String(arma.model.file).replace(/^\/+/,'');
-    let buf=PREMIUM_GEAR_BUF;
-    if(!buf){ const probe=await rpmProbe(url); if(!probe.ok)return; buf=probe.buf; PREMIUM_GEAR_BUF=buf; }
+    const pieces=premiumGearPieces();
+    if(!pieces.length)return;
     const mod=await import('three/addons/loaders/GLTFLoader.js');
     const loader=new mod.GLTFLoader();
-    const gltf=await new Promise((resolve,reject)=>{ try{ loader.parse(buf,'',resolve,reject); }catch(e){ reject(e); } });
+    const loaded=[];
+    for(const piece of pieces){
+      if(!piece||!piece.file)continue;
+      const url='/vendor/characters/'+String(piece.file).replace(/^\/+/,'');
+      let buf=PREMIUM_GEAR_BUFS[piece.file];
+      if(!buf){ const probe=await rpmProbe(url); if(!probe.ok)continue; buf=probe.buf; PREMIUM_GEAR_BUFS[piece.file]=buf; }
+      try{
+        const gltf=await new Promise((resolve,reject)=>{ try{ loader.parse(buf,'',resolve,reject); }catch(e){ reject(e); } });
+        loaded.push({piece,scene:gltf.scene});
+      }catch(e){}
+    }
     if(gen!==undefined&&gen!==C3D.rpmGen)return;
     if(!C3D.premium||C3D.group!==model)return;
-    const gearScene=gltf.scene;
+    if(!loaded.length)return;
     for(const p of (C3D.gearParts||[])){try{if(p&&p.parent){p.parent.remove(p);disposeGroup(p)}}catch(e){}}
     C3D.gearParts=[];
-    const scale=(arma.model&&arma.model.scale)||1;
     let attached=0;
-    for(const role of ['handR','handL']){
-      const bone=findBoneByRole(model,role);
-      if(!bone)continue;
-      const d=gearScene.clone(true);
-      d.scale.setScalar(scale);
-      bone.add(d);C3D.gearParts.push(d);attached++;
+    for(const {piece,scene} of loaded){
+      for(const role of gearRoles(piece)){
+        const bone=findBoneByRole(model,role);
+        if(!bone)continue;
+        const d=scene.clone(true);
+        d.scale.setScalar(piece.scale||1);
+        bone.add(d);C3D.gearParts.push(d);attached++;
+      }
     }
     if(!attached)attachPremiumGear();
   }catch(e){}
@@ -841,9 +937,9 @@ function updateStageFX(){
     ground.rotation.x=-Math.PI/2;fx.add(ground);
     // arma da classe pretendida em exposição (não na mão: a posição da mão
     // varia por modelo RPM; fingir que está empunhada seria mentira visual)
-    // Piloto premium: o Assassino premium já empunha as adagas de verdade
+    // Modelo premium: todas as classes já empunham a arma de verdade
     // (attachPremiumGear) — a exposição ao lado some para não duplicar.
-    if(cls&&!(C3D.premium&&clsId==='assassino')){
+    if(cls&&!C3D.premium){
       const cc=cls.color,w=new T.Group();
       if(clsId==='guerreiro'||clsId==='paladino'){
         w.add(M(new T.BoxGeometry(.09,.85,.02),mat('#dfe6ee',{metalness:.9,roughness:.2}),0,1.05,0));
@@ -1147,18 +1243,19 @@ function applyRaceToPremium(){
     if(headBone){
       const skinC=new T.Color('#bd8173');if(rf.tint)skinC.multiply(new T.Color(rf.tint.r,rf.tint.g,rf.tint.b));
       const skinHex='#'+skinC.getHexString();
-      // Offsets do CAPUZ (medidos no GLB real com o Three.js, 2026-12-06):
-      // o capuz é alto e cobre a cabeça — osso da cabeça em y 1,158 no
-      // mundo normalizado, capuz de y 1,119 a 2,10, meia-largura máx
-      // 0,55. Com os offsets do RPM (chifre em +0,22, halo em +0,31) as
-      // peças ficariam ENTERRADAS dentro do capuz. Por isso, no premium:
-      // chifres nas laterais do capuz (x ±0,32, y +0,52, pontas para
-      // fora), orelhas idem (x ±0,30, y +0,38) e halo ACIMA da ponta do
-      // capuz (y +1,15, raio 0,26). Offsets em unidades do modelo (antes
-      // da escala ~0,93). Posição exata ainda sem confirmação visual.
-      if(rf.acc==='ears'){for(const s of [-1,1]){const e=M(new T.ConeGeometry(.035,.16,6),mat(skinHex),s*.30,.38,0);e.rotation.z=s*-1.25;headBone.add(e);C3D.raceParts.push(e)}}
-      else if(rf.acc==='horns'){for(const s of [-1,1]){const h=M(new T.ConeGeometry(.045,.22,6),mat('#3a0d0d',{emissive:'#e5484d',emissiveIntensity:.3}),s*.32,.52,0);h.rotation.z=s*.45;headBone.add(h);C3D.raceParts.push(h)}}
-      else if(rf.acc==='halo'){const halo=M(new T.TorusGeometry(.26,.02,8,32),mat('#e6b422',{emissive:'#e6b422',emissiveIntensity:1}),0,1.15,.02);halo.rotation.x=Math.PI/2;headBone.add(halo);C3D.raceParts.push(halo)}
+      // Offsets por MODELO (PREMIUM_HEADGEAR, medidos nos GLBs reais):
+      // o capuz do assassino é alto (chifres/halo precisam sair dele);
+      // o bárbaro tem a cabeça nua (offsets do RPM); o elmo do
+      // cavaleiro cobre a cabeça (halo acima do elmo); o chapéu do mago
+      // é enorme (halo acima da ponta, chifres/orelhas na aba — no mago
+      // as orelhas/chifres ficam parcialmente escondidos pelo chapéu,
+      // limitação honesta do modelo). Offsets relativos ao osso da
+      // cabeça, em unidades do modelo. Posição exata ainda sem
+      // confirmação visual.
+      const hg=PREMIUM_HEADGEAR[C3D.premiumFile]||PREMIUM_HEADGEAR['rogue_hooded.glb'];
+      if(rf.acc==='ears'){for(const s of [-1,1]){const e=M(new T.ConeGeometry(.035,.16,6),mat(skinHex),s*hg.earX,hg.earY,0);e.rotation.z=s*-1.25;headBone.add(e);C3D.raceParts.push(e)}}
+      else if(rf.acc==='horns'){for(const s of [-1,1]){const h=M(new T.ConeGeometry(.045,.22,6),mat('#3a0d0d',{emissive:'#e5484d',emissiveIntensity:.3}),s*hg.hornX,hg.hornY,0);h.rotation.z=s*.45;headBone.add(h);C3D.raceParts.push(h)}}
+      else if(rf.acc==='halo'){const halo=M(new T.TorusGeometry(hg.haloR,.02,8,32),mat('#e6b422',{emissive:'#e6b422',emissiveIntensity:1}),0,hg.haloY,.02);halo.rotation.x=Math.PI/2;headBone.add(halo);C3D.raceParts.push(halo)}
     }
   }catch(e){}
 }
