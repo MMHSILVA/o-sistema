@@ -532,7 +532,7 @@ function previewState(){
 const THREE_CDNS=['/vendor/three.min.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js','https://unpkg.com/three@0.160.0/build/three.min.js'];
 const THREE_CDN=THREE_CDNS[0]; // compat: a URL local é a padrão
 const PART_SLOTS=['cabeca','torso','bracos','pernas','armadura','arma','acessorios'];
-let C3D={ready:false,loading:false,failed:false,failReason:'',cdnIdx:0,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{},rpm:false,rpmUrl:'',rpmFailed:false,rpmFailedUrls:[],rpmFailReason:'',rpmLoading:false,rpmGen:0,fx:null,fxEmblem:null,raceParts:[],raceLight:null};
+let C3D={ready:false,loading:false,failed:false,failReason:'',cdnIdx:0,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{},rpm:false,rpmUrl:'',rpmFailed:false,rpmFailedUrls:[],rpmFailReason:'',rpmLoading:false,rpmGen:0,fx:null,fxEmblem:null,raceParts:[],raceLight:null,scenery:null,torches:[],mistPlanes:[]};
 function registerPart(slot,obj){if(!PART_SLOTS.includes(slot))return false;C3D.slots[slot]=obj;return true}
 // Validação no cliente (mesma regra do servidor): só https://models.readyplayer.me/*.glb
 function rpmUrlOk(u){return /^https:\/\/models\.readyplayer\.me\/\S+\.glb(\?.*)?$/i.test(String(u||'').trim())}
@@ -618,6 +618,8 @@ async function loadRPM(url,gen){
     if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group)}
     C3D.group=model;C3D.rpm=true;C3D.rpmUrl=url;C3D.rpmFailed=false;C3D.rpmFailReason='';
     C3D.scene.add(model);
+    // Frente 2: o modelo realista projeta sombra no chão de pedra.
+    try{model.traverse(o=>{if(o&&o.isMesh)o.castShadow=true})}catch(e){}
     updateStageFX();
     return true;
   }catch(e){C3D.rpmFailReason='invalid';return false}
@@ -634,18 +636,16 @@ function updateStageFX(){
   try{
     if(!C3D.scene)return;
     if(C3D.fx){C3D.scene.remove(C3D.fx);disposeGroup(C3D.fx);C3D.fx=null;C3D.parts=null;C3D.fxEmblem=null}
+    clearScenery();
     const T=THREE,race=META.races[CRE.race]||META.races.humano;
     const rf=RACE_FX[CRE.race]||RACE_FX.humano;
     const clsId=CRE.clsIntent||'',cls=clsId?META.classes[clsId]:null;
     const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
     const M=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x||0,y||0,z||0);return o};
     const fx=new T.Group();
-    // Cenário do palco por raça (atrás do personagem): disco de fundo na
-    // cor do céu da raça — ruína com brasas, floresta, céu dourado, névoa
-    // roxa ou cidade azul. O céu/névoa da cena inteira vem de
-    // applyRaceBackdrop(); o chão também é da cor da raça.
-    const back=M(new T.CircleGeometry(2.8,32),mat(rf.bg.sky,{transparent:true,opacity:.45}),0,1.3,-2.4);
-    fx.add(back);
+    // Frente 2: o disco de fundo por raça saiu daqui — o cenário Dark
+    // Fantasy (muro, arcos, colunas, névoa) agora é o fundo do palco, e
+    // a cor do céu da raça continua no background + névoa da cena.
     // A aura evolui com o nível (marcos 1/10/20/30/50/75/100): fica maior
     // e mais brilhante — no RPM e no procedural. O portal muda de cor com
     // a classe pretendida.
@@ -700,6 +700,7 @@ function updateStageFX(){
     const pts=new T.Points(pg,new T.PointsMaterial({color:fxC?fxC.c:rf.bg.particle,size:fxC?fxC.size:.05,transparent:true,opacity:.85}));
     fx.add(pts);C3D.parts=pts;
     C3D.fx=fx;C3D.scene.add(fx);
+    rebuildScenery();
     // A luz da raça do palco acompanha a troca de raça (o init3D só a cria
     // uma vez — sem isto ela ficava na cor da raça anterior).
     if(C3D.raceLight){try{C3D.raceLight.color.set(race.color)}catch(e){}}
@@ -718,9 +719,130 @@ function applyRaceBackdrop(){
     if(!C3D.scene||typeof THREE==='undefined')return;
     const rf=RACE_FX[CRE.race]||RACE_FX.humano;
     C3D.scene.background=new THREE.Color(rf.bg.sky);
-    C3D.scene.fog=new THREE.Fog(rf.bg.sky,4.5,10);
+    // Frente 2 — cenário Dark Fantasy: a névoa vai até 14 m para que o
+    // muro de fundo (z≈-6) apareça enevoado, não apagado. Mantém THREE.Fog
+    // (não FogExp2): os testes usam um stub de THREE sem FogExp2.
+    C3D.scene.fog=new THREE.Fog(rf.bg.sky,4.5,14);
   }catch(e){}
 }
+// ---------- Frente 2 — cenário Dark Fantasy procedural ----------
+// Tudo em primitivas, sem baixar nada de fora e sem licença: chão de
+// pedra com textura procedural (canvas), muro de fundo em ruínas, arcos
+// góticos e colunas em 2 planos de profundidade, escadaria, cristais com
+// a cor da raça, tochas com chama e névoa em 3 camadas. O cenário vive
+// num grupo próprio (C3D.scenery), separado do personagem: não balança
+// com ele, é reconstruído junto com o palco (updateStageFX e
+// buildCharacter3D) e descartado em clearStageFX/stop3D. Se qualquer
+// parte falhar (ex.: THREE sem CanvasTexture no ambiente de teste),
+// buildScenery devolve null e o palco continua como antes — nunca
+// derruba o personagem nem a troca de raça.
+function makeFloorTexture(){
+  try{
+    if(typeof document==='undefined'||typeof THREE.CanvasTexture!=='function')return null;
+    const c=document.createElement('canvas');if(!c)return null;c.width=256;c.height=256;
+    const x=c.getContext&&c.getContext('2d');if(!x||typeof x.fillRect!=='function')return null;
+    x.fillStyle='#17171f';x.fillRect(0,0,256,256);
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+      const v=22+Math.floor(Math.random()*14);
+      x.fillStyle='rgb('+v+','+v+','+(v+6)+')';
+      x.fillRect(i*64+2,j*64+2,60,60);
+      x.fillStyle='rgba(255,255,255,.04)';x.fillRect(i*64+2,j*64+2,60,4);
+      x.fillStyle='rgba(0,0,0,.25)';x.fillRect(i*64+2,j*64+58,60,4);
+    }
+    x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=1;
+    for(let k=0;k<6;k++){x.beginPath();let px=Math.random()*256,py=Math.random()*256;x.moveTo(px,py);for(let s=0;s<4;s++){px+=(Math.random()-.5)*30;py+=Math.random()*18;x.lineTo(px,py)}x.stroke()}
+    const t=new THREE.CanvasTexture(c);
+    if(THREE.RepeatWrapping!==undefined){t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.RepeatWrapping}
+    if(t.repeat&&t.repeat.set)t.repeat.set(3,3);
+    return t;
+  }catch(e){return null}
+}
+function makeMistTexture(){
+  try{
+    if(typeof document==='undefined'||typeof THREE.CanvasTexture!=='function')return null;
+    const c=document.createElement('canvas');if(!c)return null;c.width=128;c.height=128;
+    const x=c.getContext&&c.getContext('2d');if(!x||typeof x.createRadialGradient!=='function')return null;
+    const gr=x.createRadialGradient(64,64,4,64,64,62);
+    gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(.6,'rgba(255,255,255,.28)');gr.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=gr;x.fillRect(0,0,128,128);
+    return new THREE.CanvasTexture(c);
+  }catch(e){return null}
+}
+function buildScenery(){
+  try{
+    if(!C3D.scene||typeof THREE==='undefined')return null;
+    const T=THREE, race=META.races[CRE.race]||META.races.humano;
+    const lite=!!CRE.lite, isMobile=(typeof window!=='undefined'&&window.innerWidth<640);
+    const stone=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:.05},o||{}));
+    const M=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x||0,y||0,z||0);return o};
+    const g=new T.Group();
+    const torches=[], mistPlanes=[];
+    // 1. Chão de pedra (plano distante) com textura procedural de lajes.
+    const floorTex=makeFloorTexture();
+    const floorMat=floorTex?new T.MeshStandardMaterial({map:floorTex,roughness:1,metalness:0}):stone('#15151d',{roughness:1});
+    const floor=M(new T.CircleGeometry(7,40),floorMat,0,-0.02,0);
+    floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;g.add(floor);
+    // 2. Muro de fundo em ruínas (plano mais distante).
+    const wall=M(new T.BoxGeometry(13,4.5,.5),stone('#0e0e14'),0,2.1,-6.2);
+    wall.receiveShadow=true;g.add(wall);
+    // 3. Arcos góticos + colunas (plano médio), com filete na cor da raça.
+    const archMat=stone('#1c1c26');
+    const trimMat=new T.MeshStandardMaterial({color:race.color,roughness:.5,metalness:.2,emissive:race.color,emissiveIntensity:.55,transparent:true,opacity:.85});
+    const arch=M(new T.TorusGeometry(1.35,.14,10,28,Math.PI),archMat,0,0,-3.6);
+    arch.castShadow=true;g.add(arch);
+    g.add(M(new T.TorusGeometry(1.35,.03,6,28,Math.PI),trimMat,0,0,-3.5));
+    for(const s of [-1,1]){
+      const a2=M(new T.TorusGeometry(.85,.11,8,20,Math.PI),archMat,s*2.6,0,-4.4);
+      a2.castShadow=true;g.add(a2);
+      const col=M(new T.CylinderGeometry(.15,.18,2.7,10),archMat,s*1.75,1.35,-2.7);
+      col.castShadow=true;g.add(col);
+      g.add(M(new T.BoxGeometry(.5,.14,.5),archMat,s*1.75,2.72,-2.7));
+      g.add(M(new T.BoxGeometry(.5,.16,.5),archMat,s*1.75,.08,-2.7));
+      const col2=M(new T.CylinderGeometry(.13,.16,2.4,10),archMat,s*3.1,1.2,-4.4);
+      col2.castShadow=true;g.add(col2);
+    }
+    // Coluna quebrada (ruína) à direita, perto do personagem.
+    const broken=M(new T.CylinderGeometry(.15,.18,1.05,10),archMat,2.35,.52,-1.9);
+    broken.castShadow=true;g.add(broken);
+    const cap=M(new T.BoxGeometry(.44,.12,.44),archMat,2.5,1.12,-1.9);cap.rotation.z=.25;cap.rotation.y=.4;g.add(cap);
+    // 4. Escadaria em ruínas ao fundo, subindo para o muro.
+    for(let i=0;i<3;i++){const st=M(new T.BoxGeometry(3.2-i*.5,.16,.55),stone('#14141c'),0,.08+i*.16,-4.5-i*.55);st.receiveShadow=true;g.add(st)}
+    // 5. Cristais com a cor da raça flutuando no plano médio.
+    for(let i=0;i<4;i++){g.add(M(new T.OctahedronGeometry(.07,0),new T.MeshStandardMaterial({color:race.color,emissive:race.color,emissiveIntensity:1.2}),[-2.2,-.8,.8,2.2][i],1.9+((i%2)*.5),-3.1-(i%2)*.8))}
+    // 6. Tochas com chama (plano próximo). A luz pisca em animate3D.
+    // Celular: só a tocha da esquerda tem luz de verdade (a da direita
+    // fica só com a chama emissiva) — 2 PointLights pesam no aparelho.
+    // Modo leve: nenhuma luz de tocha.
+    for(const s of [-1,1]){
+      const tg=new T.Group();
+      tg.add(M(new T.CylinderGeometry(.03,.04,1.15,8),stone('#241a12'),0,.58,0));
+      tg.add(M(new T.CylinderGeometry(.1,.05,.1,10),stone('#2b2b33',{metalness:.6,roughness:.4}),0,1.18,0));
+      const flame=M(new T.ConeGeometry(.07,.24,8),new T.MeshStandardMaterial({color:'#ff7a1a',emissive:'#ff9a3c',emissiveIntensity:2.2}),0,1.36,0);
+      tg.add(flame);
+      tg.position.set(s*1.35,0,-1.15);
+      g.add(tg);
+      let light=null;
+      if(!lite&&(s<0||!isMobile)){
+        try{light=new T.PointLight(0xff8c2e,1.6,5,2);light.position.set(s*1.35,1.4,-1.15);g.add(light)}catch(e){light=null}
+      }
+      torches.push({light:light,flame:flame,base:1.6,phase:s>0?1.7:0});
+    }
+    // 7. Névoa em camadas (3 planos de profundidade, deriva em animate3D).
+    const mistTex=makeMistTexture();
+    const mistSpots=[[-1.6,.9,-1.7,2.4],[1.4,1.2,-3.1,3.1],[0,1.6,-4.6,3.8]];
+    for(let i=0;i<mistSpots.length;i++){
+      const sp=mistSpots[i];
+      const mm=new T.MeshStandardMaterial({color:'#b9a8ff',transparent:true,opacity:.07,emissive:'#8b7cff',emissiveIntensity:.35,depthWrite:false});
+      if(mistTex)mm.map=mistTex;
+      const mp=M(new T.CircleGeometry(sp[3],24),mm,sp[0],sp[1],sp[2]);
+      g.add(mp);mistPlanes.push({mesh:mp,baseX:sp[0],phase:i*2.1});
+    }
+    C3D.torches=torches;C3D.mistPlanes=mistPlanes;
+    return g;
+  }catch(e){return null}
+}
+function clearScenery(){try{if(C3D.scenery&&C3D.scene){C3D.scene.remove(C3D.scenery);disposeGroup(C3D.scenery)}}catch(e){}C3D.scenery=null;C3D.torches=[];C3D.mistPlanes=[]}
+function rebuildScenery(){clearScenery();try{if(!C3D.scene)return;const s=buildScenery();if(s){C3D.scenery=s;C3D.scene.add(s)}}catch(e){}}
 // Traços raciais NO MODELO REALISTA (Ready Player Me): tint de pele e de
 // roupa, brilho dos olhos, acessórios procedurais presos aos ossos e
 // peças de armadura por cima do modelo. Não recarrega o GLB: o modelo já
@@ -901,6 +1023,7 @@ function buildCharacter3D(){
   const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
   const M=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x||0,y||0,z||0);return o};
   if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group)}
+  clearScenery();
   const g=new T.Group(),slots={};
   const bodyMat=mat(shadow?'#241a33':skinHex,{transparent:shadow,opacity:shadow?.88:1,emissive:CRE.race==='celestial'?'#e6b422':undefined,emissiveIntensity:CRE.race==='celestial'?.18:0});
   const clothMat=mat(oc,{metalness:of.metal,roughness:of.metal>.5?.35:.8,transparent:shadow,opacity:shadow?.9:1});
@@ -1008,11 +1131,13 @@ function buildCharacter3D(){
   const ground=M(new T.CircleGeometry(1.15,32),mat(rf.bg.ground,{roughness:1}),0,0,0);
   ground.rotation.x=-Math.PI/2;g.add(ground);
   C3D.group=g;C3D.slots=slots;C3D.baseScale=1;C3D.baseY=0;
+  g.traverse(o=>{if(o&&o.isMesh)o.castShadow=true});
   C3D.scene.add(g);
+  rebuildScenery();
   applyRaceBackdrop();
 }
 function updateCharacter3D(){refreshStage()}
-function clearStageFX(){try{if(C3D.fx&&C3D.scene){C3D.scene.remove(C3D.fx);disposeGroup(C3D.fx)}C3D.fx=null;C3D.fxEmblem=null}catch(e){}}
+function clearStageFX(){try{if(C3D.fx&&C3D.scene){C3D.scene.remove(C3D.fx);disposeGroup(C3D.fx)}C3D.fx=null;C3D.fxEmblem=null;clearScenery()}catch(e){}}
 function animate3D(){
   if(!C3D.renderer)return;
   const loop=t=>{
@@ -1028,12 +1153,16 @@ function animate3D(){
     if(C3D.fxEmblem){C3D.fxEmblem.rotation.y+=.02;C3D.fxEmblem.position.y=2.55+Math.sin(time*1.6)*.05}
     if(C3D.spin>0&&C3D.group){C3D.group.rotation.y+=.14;C3D.spin-=.14}
     if(C3D.parts)C3D.parts.rotation.y+=.0012;
+    // Frente 2: tochas com flicker e névoa derivando no palco.
+    if(C3D.torches)for(const tc of C3D.torches){const f=.82+.18*Math.sin(time*11+tc.phase)+.08*Math.sin(time*23+tc.phase*2);if(tc.light)tc.light.intensity=tc.base*f;if(tc.flame)tc.flame.scale.set(1,.85+.3*f,1)}
+    if(C3D.mistPlanes)for(const mp of C3D.mistPlanes){if(mp.mesh)mp.mesh.position.x=mp.baseX+Math.sin(time*.1+mp.phase)*.4}
     try{C3D.renderer.render(C3D.scene,C3D.camera)}catch(e){}
   };
   C3D.raf=(typeof requestAnimationFrame==='function')?requestAnimationFrame(loop):0;
 }
 function stop3D(){
   try{if(C3D.raf&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(C3D.raf)}catch(e){}
+  try{clearScenery()}catch(e){}
   C3D.raf=0;C3D.failed=false;C3D.failReason='';C3D.loading=false;C3D.cdnIdx=0;
   if(C3D.renderer){try{C3D.renderer.dispose()}catch(e){}C3D.renderer=null}
   if(C3D.group){disposeGroup(C3D.group);C3D.group=null}
@@ -1072,6 +1201,17 @@ function init3D(holder){
     scene.add(new THREE.AmbientLight(0xffffff,.55));
     const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(2,4,3);scene.add(dl);
     const pl=new THREE.PointLight((META.races[CRE.race]||{}).color||'#3aa0ff',2.5,7);pl.position.set(0,2.2,1.6);scene.add(pl);C3D.raceLight=pl;
+    // Frente 2 — cenário Dark Fantasy: sombras e luz de contorno.
+    // Tudo com guarda: o stub de THREE dos testes não tem shadowMap nem
+    // HemisphereLight — sem a guarda, o init3D falharia no teste e o 3D
+    // cairia para o Modo 2D. No celular as sombras ficam desligadas.
+    try{
+      if(renderer.shadowMap){renderer.shadowMap.enabled=!isMobile;if(THREE.PCFSoftShadowMap!==undefined)renderer.shadowMap.type=THREE.PCFSoftShadowMap}
+      const rim=new THREE.DirectionalLight(0x7c5cff,.45);rim.position.set(-2,3,-4);scene.add(rim);
+      if(typeof THREE.HemisphereLight==='function')scene.add(new THREE.HemisphereLight(0x8b7cff,0x0a0a12,.25));
+      dl.castShadow=!isMobile;
+      if(dl.shadow&&dl.shadow.camera){dl.shadow.camera.left=-4;dl.shadow.camera.right=4;dl.shadow.camera.top=4;dl.shadow.camera.bottom=-4;dl.shadow.camera.far=15;if(dl.shadow.mapSize&&dl.shadow.mapSize.set)dl.shadow.mapSize.set(isMobile?512:1024,isMobile?512:1024)}
+    }catch(e){}
     C3D.renderer=renderer;C3D.scene=scene;C3D.camera=camera;C3D.holder=holder;
     holder.appendChild(cv);
     const fb=document.getElementById('stageSvg');if(fb)fb.style.display='none';
