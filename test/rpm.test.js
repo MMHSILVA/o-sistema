@@ -167,8 +167,11 @@ async function vmClient(t, setup) {
 
 test('rpm: criação não tem mais aba de RPM — o avatar realista é configurado no Perfil; o Despertar salva a intenção', async (t) => {
   // (reescrito 2026-12-06: a aba "3D Realista" da criação saiu junto com
-  // a personalização. O palco da criação usa o exemplo padrão do RPM;
-  // a URL do avatar só é configurada no Perfil.)
+  // a personalização, e o palco da criação NÃO carrega mais o exemplo
+  // padrão do RPM: sem classe, mostra só cenário e runas; com classe,
+  // mostra o modelo premium dela. A URL do avatar só é configurada no
+  // Perfil — mas o Despertar continua salvando o exemplo como rpmUrl
+  // padrão, para o palco do Perfil ter um fallback.)
   const { sandbox, els, run } = await vmClient(t, async (call, store) => {
     const r = await call('POST', '/api/auth/register', { email: 'rpmw1@teste.com', pass: 'senha-forte-1' });
     store.st = r.token;
@@ -191,8 +194,8 @@ test('rpm: criação não tem mais aba de RPM — o avatar realista é configura
   })()`);
   assert.doesNotMatch(out.step1, /ccat|crpmExample|crpmSet|3D Realista/, 'a criação não tem aba nem botões de RPM');
   assert.doesNotMatch(out.step3, /ccat|crpmExample|crpmSet|3D Realista/);
-  assert.equal(out.defaultRpm, '/vendor/avatars/aventureiro.glb', 'o palco da criação usa o exemplo padrão vendado');
-  assert.match(out.step3, /Realista \(Ready Player Me\)/, 'o resumo do Despertar menciona o modelo realista padrão');
+  assert.equal(out.defaultRpm, '/vendor/avatars/aventureiro.glb', 'rpmStageUrl() ainda devolve o exemplo padrão vendado (padrão do Perfil)');
+  assert.match(out.step3, /Modelo 3D premium da classe Mago/, 'o resumo do Despertar descreve o modelo premium da classe pretendida');
   assert.equal(out.created, true);
   assert.equal(out.savedRpm, GOOD, 'o Despertar salva a URL do exemplo padrão como rpmUrl');
   assert.equal(out.name, 'Rin');
