@@ -607,17 +607,22 @@ async function createServer() {
     // vendor/avatars/, com content-type model/gltf-binary. V2.3.1 — ícones
     // de imagem vendados em public/vendor/icons/ (PNG/WebP, mesmo padrão:
     // o celular não pode depender de download externo): só .png/.webp de
-    // dentro de vendor/icons/, com content-type de imagem. Qualquer outro
-    // arquivo que não seja .js (vendor/), .glb (vendor/avatars/) nem
-    // .png/.webp (vendor/icons/) é 403.
+    // dentro de vendor/icons/, com content-type de imagem. V2.3.2 —
+    // piloto premium: GLB do modelo KayKit Rogue_Hooded vendado em
+    // public/vendor/characters/ (e acessórios em characters/gear/),
+    // mesmo padrão: só .glb de dentro de vendor/characters/, com
+    // content-type model/gltf-binary. Qualquer outro arquivo que não
+    // seja .js (vendor/), .glb (vendor/avatars/ ou vendor/characters/)
+    // nem .png/.webp (vendor/icons/) é 403.
     if (m === 'GET' && p.startsWith('/vendor/')) {
       const safe = path.normalize(p.slice('/vendor/'.length)).replace(/^(\.\.(\/|\\|$))+/, '');
       const file = path.join(__dirname, 'public', 'vendor', safe);
       const root = path.join(__dirname, 'public', 'vendor') + path.sep;
       const isJs = /\.js$/.test(file);
       const isAvGlb = /\.glb$/i.test(file) && file.startsWith(path.join(root, 'avatars') + path.sep);
+      const isCharGlb = /\.glb$/i.test(file) && file.startsWith(path.join(root, 'characters') + path.sep);
       const isIcon = /\.(png|webp)$/i.test(file) && file.startsWith(path.join(root, 'icons') + path.sep);
-      if (!file.startsWith(root) || (!isJs && !isAvGlb && !isIcon)) { res.writeHead(403, { 'Content-Type': 'text/plain', ...HEAD }); return res.end('proibido'); }
+      if (!file.startsWith(root) || (!isJs && !isAvGlb && !isCharGlb && !isIcon)) { res.writeHead(403, { 'Content-Type': 'text/plain', ...HEAD }); return res.end('proibido'); }
       return fs.readFile(file, (e, d) => {
         if (e) { res.writeHead(404, { 'Content-Type': 'text/plain', ...HEAD }); return res.end('não encontrado'); }
         const ct = isJs ? 'application/javascript; charset=utf-8' : isIcon ? (/\.webp$/i.test(file) ? 'image/webp' : 'image/png') : 'model/gltf-binary';
@@ -641,7 +646,9 @@ async function createServer() {
         powerCfg: D.POWER_CFG, evoStages: D.EVO_STAGES, awakenStages: D.AWAKEN_STAGES, regions: D.REGIONS, events: D.EVENTS, eventNeed: D.EVENT_NEED,
         legendaryMissions: D.LEGENDARY_MISSIONS, secretAch: D.SECRET_ACH.map(s => ({ id: s.id })), prestigeCfg: D.PRESTIGE_CFG, gearVisualSlots: D.GEAR_VISUAL_SLOTS,
         // V2.3: personagem 3D realista (Ready Player Me)
-        rpm: { host: D.RPM_CFG.host, maxUrlLen: D.RPM_CFG.maxUrlLen, examples: D.RPM_CFG.examples }
+        rpm: { host: D.RPM_CFG.host, maxUrlLen: D.RPM_CFG.maxUrlLen, examples: D.RPM_CFG.examples },
+        // V2.3.2: piloto premium (KayKit Rogue_Hooded, CC0) para o Assassino
+        premium: { path: D.PREMIUM_CFG.path, classes: D.PREMIUM_CFG.classes, clips: D.PREMIUM_CFG.clips }
       });
     }
     // Ranking online: público, sem expor e-mail ou dados privados. Ordena por
