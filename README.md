@@ -81,6 +81,24 @@ O app está no ar em **https://o-sistema-production.up.railway.app/** (Railway, 
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | opcional: login com Google (URI de redirecionamento: `PUBLIC_URL/api/auth/google/cb`) |
 | `RESEND_API_KEY`, `MAIL_FROM` | opcional: envio do e-mail de recuperação de senha (sem isso o link vai para o log do servidor) |
 
+## Ligar a IA (Anthropic — opcional)
+A IA é **opcional**: o jogo funciona sem ela. Ela alimenta 3 recursos:
+- **Análise de missão** ("Adicionar com IA"): sugere categoria, XP e tipo de validação a partir da descrição da missão.
+- **Quiz de estudo/leitura**: gera as perguntas que validam as missões "Estudar" e "Ler livro".
+- **Sugestões de missões** ("Sugestões da IA"): 3 missões diárias baseadas no nível, na classe e no histórico do jogador.
+
+**Sem a chave** (`/api/meta` devolve `ai: false`): a análise de missão continua funcionando com um **fallback por palavras-chave** no servidor (ex.: "correr" → físico, "ler" → mente) e a tela mostra a origem da sugestão; o quiz e as sugestões ficam **ocultos** — não há fallback para eles, porque o quiz não tem como existir sem o modelo. O quiz sem chave devolve erro 503 e a tentativa não é consumida.
+
+**Passo a passo para ligar** (só o dono do projeto faz isso; nenhuma chave vai para o código, para o Git nem para o navegador):
+1. Crie uma conta em [console.anthropic.com](https://console.anthropic.com) e coloque créditos (a API é paga por uso).
+2. Crie uma chave de API (começa com `sk-ant-...`).
+3. Na Railway, projeto `charismatic-amazement`, serviço `o-sistema`, aba *Variables*: crie `ANTHROPIC_API_KEY` com a chave. Opcional: `ANTHROPIC_MODEL` para trocar o modelo (padrão: `claude-sonnet-5-5`).
+4. Reinicie o serviço e confira `GET /api/meta` → `ai: true`.
+
+**Limites por usuário/dia** (proteção contra abuso): 20 análises de missão, 20 gerações de quiz, 10 sugestões. A chamada à Anthropic tem timeout de 30 s — se ela demorar, a requisição falha com 502 em vez de pendurar (a análise cai para o fallback; o quiz devolve a tentativa).
+
+**Antes de ligar, confirme na documentação atual da Anthropic** a versão do cabeçalho `anthropic-version` (`2023-06-01`, em `server.js`) e o nome do modelo padrão, pois ambos podem ter mudado desde que o código foi escrito.
+
 Node **22.5 ou superior** (o SQLite embutido `node:sqlite` exige 22.5+; ver `engines` no `package.json`). Use HTTPS (a Railway já usa): câmera e GPS só funcionam assim.
 
 ## Roteiro para conferir no Neon (Postgres)

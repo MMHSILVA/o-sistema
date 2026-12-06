@@ -55,10 +55,14 @@ async function withUser(uid, fn) {
 // ---------- serviços externos opcionais ----------
 async function ai(prompt, max = 1200) {
   if (!ENV.ANTHROPIC_API_KEY) fail(503, 'IA indisponível: servidor sem ANTHROPIC_API_KEY.');
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': ENV.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: ENV.ANTHROPIC_MODEL || 'claude-sonnet-5-5', max_tokens: max, messages: [{ role: 'user', content: prompt }] })
-  });
+  let r;
+  try {
+    r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': ENV.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: ENV.ANTHROPIC_MODEL || 'claude-sonnet-5-5', max_tokens: max, messages: [{ role: 'user', content: prompt }] }),
+      signal: AbortSignal.timeout(30000) // Anthropic lenta não pendura a requisição; o timeout vira 502 como as outras falhas
+    });
+  } catch (e) { fail(502, 'Falha ao consultar a IA.'); }
   if (!r.ok) fail(502, 'Falha ao consultar a IA.');
   const j = await r.json(); return (j.content || []).map(c => c.text || '').join('');
 }
@@ -190,6 +194,13 @@ async function createServer() {
           throw e;
         }
         await settleIfNeeded(uid, aS, c);
+        // Guerra de guildas: vitória na arena vale 3 pontos para a guilda.
+        if (c.warArenaWin || c.defenderWarWin) {
+          const flight = [{ uid, S: aS, c, key: 'lg' }];
+          if (defUid && dS) flight.push({ uid: defUid, S: dS, c, key: 'defenderLg' });
+          if (c.warArenaWin) await guildWarArenaProgress(uid, aS, c, flight);
+          if (c.defenderWarWin && defUid) await guildWarArenaProgress(defUid, dS, c, flight);
+        }
         aS.lastSeen = Date.now();
         try { await db.saveChar(uid, aS, aVer, c.lg); } catch (e) { if (e.conflict) continue; throw e; }
         if (c.defender && dRow) {
@@ -250,6 +261,13 @@ async function createServer() {
           throw e;
         }
         await settleIfNeeded(uid, aS, c);
+        // Guerra de guildas: vitória na arena vale 3 pontos para a guilda.
+        if (c.warArenaWin || c.defenderWarWin) {
+          const flight = [{ uid, S: aS, c, key: 'lg' }];
+          if (defUid && dS) flight.push({ uid: defUid, S: dS, c, key: 'defenderLg' });
+          if (c.warArenaWin) await guildWarArenaProgress(uid, aS, c, flight);
+          if (c.defenderWarWin && defUid) await guildWarArenaProgress(defUid, dS, c, flight);
+        }
         aS.lastSeen = Date.now();
         try { await db.saveChar(uid, aS, aVer, c.lg); } catch (e) { if (e.conflict) continue; throw e; }
         if ((c.defenderBattle || c.defenderLg) && dRow) {
@@ -303,11 +321,20 @@ async function createServer() {
     const g = guilds.find(x => x.id === S.guildId);
     if (!g) return;
     const wk = S.wk.key;
+    // Guerra de guildas: acerta a semana anterior antes de somar (o
+    // marcador fica em g.warLast, persistido no blob) e soma 1 ponto por
+    // missão desta semana — mesma contagem da missão semanal.
+    await settleGuildWarIfNeeded(guilds, wk, [{ uid, S, c, key: 'lg' }]);
+    const nq = c.lg.filter(l => l.type === 'quest').length;
+    if (!g.war || g.war.key !== wk) g.war = { key: wk, byUid: {} };
+    if (!g.war.byUid) g.war.byUid = {};
+    const wp = g.war.byUid[uid] || (g.war.byUid[uid] = { q: 0, a: 0, b: 0 });
+    wp.q = (wp.q || 0) + nq;
     if (!g.weekly || g.weekly.key !== wk) g.weekly = { key: wk, quests: 0, rewarded: false };
-    g.weekly.quests = (g.weekly.quests || 0) + c.lg.filter(l => l.type === 'quest').length;
+    g.weekly.quests = (g.weekly.quests || 0) + nq;
     // Histórico de contribuição individual da semana (para o ranking da guilda).
     if (!g.weekly.byUid) g.weekly.byUid = {};
-    g.weekly.byUid[uid] = (g.weekly.byUid[uid] || 0) + c.lg.filter(l => l.type === 'quest').length;
+    g.weekly.byUid[uid] = (g.weekly.byUid[uid] || 0) + nq;
     const need = E.guildWeeklyNeed((g.members || []).length);
     if (g.weekly.quests >= need && !g.weekly.rewarded) {
       g.weekly.rewarded = true;
@@ -323,6 +350,71 @@ async function createServer() {
       }
       c.ev.push({ t: 'quest', m: `Missão semanal da guilda concluída! Todos ganharam ${D.GUILD_CFG.weeklyRewardGold} ouro e ${D.GUILD_CFG.weeklyRewardXp} XP.` });
     }
+    await sysSet('guilds', guilds);
+  }
+
+  // Guerra de guildas: acerto semanal preguiçoso. Congela o placar da
+  // semana anterior em g.warLast — PERSISTIDO no blob 'guilds' (nunca só
+  // em memória, para sobreviver a reinício) — e premia o Top 3. flight =
+  // estados em voo nesta requisição ({uid, S, c, key}): quem ganhar a
+  // recompensa recebe no próprio estado (salvo logo depois), em vez de
+  // um saveChar separado que conflitaria com o salvamento em voo.
+  async function settleGuildWarIfNeeded(guilds, wk, flight) {
+    const oldWeek = guilds.map(g => g.war && g.war.key).find(k => k && k !== wk);
+    if (!oldWeek) return;
+    const already = guilds.some(g => g.warLast && g.warLast.key === oldWeek && g.warLast.settled);
+    const res = E.settleGuildWar(guilds, wk, already);
+    for (const g of guilds) {
+      if (g.war && g.war.key === oldWeek) {
+        const own = res.ranking.find(r => r.id === g.id);
+        g.warLast = { key: oldWeek, ranking: res.ranking, pos: own ? own.pos : null, score: own ? own.score : 0, settled: true };
+        g.war = { key: wk, byUid: {} };
+      }
+    }
+    if (already) return;
+    for (const aw of res.awards) {
+      const f = (flight || []).find(x => x.uid === aw.uid);
+      if (f) {
+        const c2 = E.run(f.S, { a: 'guildWarReward', gold: aw.gold, xp: aw.xp, pos: aw.pos, server: true }, Date.now(), Math.random);
+        if (!Array.isArray(f.c[f.key])) f.c[f.key] = [];
+        f.c[f.key].push(...c2.lg); f.c.ev.push(...c2.ev);
+      } else {
+        const row = await db.getChar(aw.uid); if (!row) continue;
+        try {
+          const c2 = E.run(row.state, { a: 'guildWarReward', gold: aw.gold, xp: aw.xp, pos: aw.pos, server: true }, Date.now(), Math.random);
+          await db.saveChar(aw.uid, row.state, row.version, c2.lg);
+        } catch (e) { /* conflito: perde a recompensa desta semana, como na missão semanal */ }
+      }
+    }
+  }
+  // Soma pontos de guerra (a = vitória na arena) para o membro. A semana
+  // é a do relógio do servidor — o estado do defensor pode estar com a
+  // semana antiga. O acerto da semana anterior roda antes, para os pontos
+  // caírem na semana certa.
+  async function guildWarArenaProgress(uid, S, c, flight) {
+    if (!S.guildId) return;
+    const wk = weekKeyNow();
+    const guilds = await sysGet('guilds', []);
+    const g = guilds.find(x => x.id === S.guildId); if (!g) return;
+    await settleGuildWarIfNeeded(guilds, wk, flight);
+    if (!g.war || g.war.key !== wk) g.war = { key: wk, byUid: {} };
+    if (!g.war.byUid) g.war.byUid = {};
+    const p = g.war.byUid[uid] || (g.war.byUid[uid] = { q: 0, a: 0, b: 0 });
+    p.a = (p.a || 0) + 1;
+    await sysSet('guilds', guilds);
+  }
+  // Soma pontos de guerra (b = dia de ataque ao chefe). bossHit só permite
+  // 1 ataque por dia, então 1 chamada = 1 dia distinto na semana.
+  async function guildWarBossProgress(uid, S, c) {
+    if (!S.guildId) return;
+    const wk = weekKeyNow();
+    const guilds = await sysGet('guilds', []);
+    const g = guilds.find(x => x.id === S.guildId); if (!g) return;
+    await settleGuildWarIfNeeded(guilds, wk, [{ uid, S, c, key: 'lg' }]);
+    if (!g.war || g.war.key !== wk) g.war = { key: wk, byUid: {} };
+    if (!g.war.byUid) g.war.byUid = {};
+    const p = g.war.byUid[uid] || (g.war.byUid[uid] = { q: 0, a: 0, b: 0 });
+    p.b = (p.b || 0) + 1;
     await sysSet('guilds', guilds);
   }
 
@@ -388,6 +480,8 @@ async function createServer() {
       const ver = row ? row.version : 0;
       const c = E.run(S, { ...req, boss, selfUid: uid }, Date.now(), Math.random);
       await sysSet('boss', boss);
+      // Guerra de guildas: 2 pontos pelo dia de ataque ao chefe.
+      if (c.boss) await guildWarBossProgress(uid, S, c);
       // Recompensa paga uma única vez por semana (boss.rewarded): se o chefe
       // já foi derrotado e premiado, ninguém recebe de novo.
       if (c.boss && c.boss.defeated && !boss.rewarded) {
@@ -651,7 +745,7 @@ async function createServer() {
         equipSlots: D.EQUIP_SLOTS, slotNames: D.SLOT_NAMES, gear: D.EQUIP, shopCfg: D.SHOP_CFG,
         // V2.2: faixas de poder, evolução visual, Despertar, mundo, eventos
         powerCfg: D.POWER_CFG, evoStages: D.EVO_STAGES, awakenStages: D.AWAKEN_STAGES, regions: D.REGIONS, events: D.EVENTS, eventNeed: D.EVENT_NEED,
-        legendaryMissions: D.LEGENDARY_MISSIONS, secretAch: D.SECRET_ACH.map(s => ({ id: s.id })), prestigeCfg: D.PRESTIGE_CFG, gearVisualSlots: D.GEAR_VISUAL_SLOTS,
+        legendaryMissions: D.LEGENDARY_MISSIONS, storyChapters: D.STORY_CHAPTERS, secretAch: D.SECRET_ACH.map(s => ({ id: s.id })), prestigeCfg: D.PRESTIGE_CFG, gearVisualSlots: D.GEAR_VISUAL_SLOTS,
         // V2.3: personagem 3D realista (Ready Player Me)
         rpm: { host: D.RPM_CFG.host, maxUrlLen: D.RPM_CFG.maxUrlLen, examples: D.RPM_CFG.examples },
         // V2.3.2: modelos premium (KayKit, CC0) — um por classe-base
@@ -671,8 +765,12 @@ async function createServer() {
       // normais: nada na resposta pública os identifica (a flag fica só
       // no servidor, para as regras internas).
       for (const b of D.BOTS) {
-        const bs = E.botState(b, 1, Date.now());
-        entries.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, level: b.level, xp: 0, clears: 0, streak: 0, rank: D.RK[E.rankOf(bs)] ? D.RK[E.rankOf(bs)].k : 'E', rankName: D.RK[E.rankOf(bs)] ? D.RK[E.rankOf(bs)].n : '' });
+        // Nível exibido progride com as semanas (botRankLevel); o nível de
+        // combate continua sendo a base (botState). Sem campo 'bot' na
+        // resposta pública: simulados seguem anônimos no ranking.
+        const rl = E.botRankLevel(b, Date.now());
+        const rr = E.rankOf({ level: rl.level, clears: 0 });
+        entries.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, level: rl.level, xp: rl.xp, clears: 0, streak: 0, rank: D.RK[rr] ? D.RK[rr].k : 'E', rankName: D.RK[rr] ? D.RK[rr].n : '' });
       }
       const page = Math.max(1, +url.searchParams.get('page') || 1);
       const limit = Math.max(1, Math.min(50, +url.searchParams.get('limit') || 50));
@@ -855,12 +953,18 @@ async function createServer() {
       const guilds = await sysGet('guilds', []);
       const rows = await db.allChars();
       const byUid = {}; for (const r of rows) if (r.state && r.state.created) byUid[r.uid] = r.state;
+      // Guerra desta semana: placar ao vivo (média por membro ativo).
+      const wk = weekKeyNow();
+      const warRank = E.guildWarRanking(guilds.filter(g => g.war && g.war.key === wk));
+      const warById = {}; for (const r of warRank) warById[r.id] = r;
       const items = guilds.map(g => {
         const members = (g.members || []).map(u => byUid[u] ? { uid: u, name: byUid[u].name, level: byUid[u].level, cls: byUid[u].cls[0] || '' } : null).filter(Boolean);
         const score = members.reduce((a, mm) => a + ((byUid[mm.uid].wk.c.any) || 0), 0);
-        return { id: g.id, name: g.name, leaderUid: g.leaderUid, leaderName: byUid[g.leaderUid] ? byUid[g.leaderUid].name : '', members, count: members.length, maxMembers: D.GUILD_CFG.maxMembers, weeklyQuests: (g.weekly && g.weekly.quests) || 0, weeklyNeed: E.guildWeeklyNeed(members.length), weeklyRewarded: !!(g.weekly && g.weekly.rewarded), score };
+        return { id: g.id, name: g.name, leaderUid: g.leaderUid, leaderName: byUid[g.leaderUid] ? byUid[g.leaderUid].name : '', members, count: members.length, maxMembers: D.GUILD_CFG.maxMembers, weeklyQuests: (g.weekly && g.weekly.quests) || 0, weeklyNeed: E.guildWeeklyNeed(members.length), weeklyRewarded: !!(g.weekly && g.weekly.rewarded), score,
+          warScore: warById[g.id] ? warById[g.id].score : 0, warPos: warById[g.id] ? warById[g.id].pos : null, warActive: warById[g.id] ? warById[g.id].active : 0,
+          warPending: !!(g.war && g.war.key && g.war.key !== wk), warLast: g.warLast || null };
       }).sort((a, b) => b.score - a.score);
-      return send(res, 200, { items, createCost: D.GUILD_CFG.createCost, maxMembers: D.GUILD_CFG.maxMembers });
+      return send(res, 200, { items, createCost: D.GUILD_CFG.createCost, maxMembers: D.GUILD_CFG.maxMembers, warCfg: D.GUILD_WAR_CFG });
     }
     // --- chat global e da guilda (2026-12-06) ---
     // GET /api/chat?channel=global|guild:<id> — lê as últimas 100 mensagens.
