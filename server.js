@@ -604,18 +604,24 @@ async function createServer() {
     // public/vendor/avatars/: o celular do usuário não conseguiu baixar o
     // GLB remoto (mesmo padrão dos CDNs do Three.js), então o avatar de
     // exemplo também mora dentro do app. Só serve .glb de dentro de
-    // vendor/avatars/, com content-type model/gltf-binary. Qualquer outro
-    // arquivo que não seja .js (vendor/) nem .glb (vendor/avatars/) é 403.
+    // vendor/avatars/, com content-type model/gltf-binary. V2.3.1 — ícones
+    // de imagem vendados em public/vendor/icons/ (PNG/WebP, mesmo padrão:
+    // o celular não pode depender de download externo): só .png/.webp de
+    // dentro de vendor/icons/, com content-type de imagem. Qualquer outro
+    // arquivo que não seja .js (vendor/), .glb (vendor/avatars/) nem
+    // .png/.webp (vendor/icons/) é 403.
     if (m === 'GET' && p.startsWith('/vendor/')) {
       const safe = path.normalize(p.slice('/vendor/'.length)).replace(/^(\.\.(\/|\\|$))+/, '');
       const file = path.join(__dirname, 'public', 'vendor', safe);
       const root = path.join(__dirname, 'public', 'vendor') + path.sep;
       const isJs = /\.js$/.test(file);
       const isAvGlb = /\.glb$/i.test(file) && file.startsWith(path.join(root, 'avatars') + path.sep);
-      if (!file.startsWith(root) || (!isJs && !isAvGlb)) { res.writeHead(403, { 'Content-Type': 'text/plain', ...HEAD }); return res.end('proibido'); }
+      const isIcon = /\.(png|webp)$/i.test(file) && file.startsWith(path.join(root, 'icons') + path.sep);
+      if (!file.startsWith(root) || (!isJs && !isAvGlb && !isIcon)) { res.writeHead(403, { 'Content-Type': 'text/plain', ...HEAD }); return res.end('proibido'); }
       return fs.readFile(file, (e, d) => {
         if (e) { res.writeHead(404, { 'Content-Type': 'text/plain', ...HEAD }); return res.end('não encontrado'); }
-        res.writeHead(200, { 'Content-Type': isJs ? 'application/javascript; charset=utf-8' : 'model/gltf-binary', 'Cache-Control': 'public, max-age=86400', ...HEAD }); res.end(d);
+        const ct = isJs ? 'application/javascript; charset=utf-8' : isIcon ? (/\.webp$/i.test(file) ? 'image/webp' : 'image/png') : 'model/gltf-binary';
+        res.writeHead(200, { 'Content-Type': ct, 'Cache-Control': 'public, max-age=86400', ...HEAD }); res.end(d);
       });
     }
     if (m === 'GET' && !p.startsWith('/api/')) {
