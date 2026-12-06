@@ -272,6 +272,63 @@ img,svg,video,canvas{max-width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){
   .term .tline,.term .tline::after,.stage3d::before{animation:none}
 }
+
+/* ---------- Redesign v2.3.1: cara de jogo (mockup Solo Leveling) ---------- */
+/* So visual: fontes do sistema com estilo de jogo, textura no fundo,
+   cartoes neon com profundidade, HUD em destaque, icones de imagem
+   vendados (public/vendor/icons/) e navegacao inferior no celular. */
+body{background-color:var(--bg);background-image:radial-gradient(900px 480px at 50% -10%,color-mix(in srgb,var(--c) 24%,transparent),transparent 70%),repeating-linear-gradient(0deg,transparent 0 3px,#ffffff05 3px 4px),radial-gradient(700px 500px at 85% 110%,color-mix(in srgb,#a855f7 14%,transparent),transparent 70%);background-attachment:fixed}
+h1,h2,h3{font-family:"Arial Black","Franklin Gothic Medium","Segoe UI",system-ui,sans-serif;letter-spacing:.12em}
+.hero h1{text-shadow:0 0 24px var(--c),0 2px 0 #000}
+h2,h3{text-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent)}
+.w{border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 8%,var(--p)),var(--p) 55%);box-shadow:0 10px 28px #0009,0 0 18px color-mix(in srgb,var(--c) 14%,transparent)}
+.cols{align-items:stretch}
+.cols>.w{display:flex;flex-direction:column}
+button{border-radius:10px;box-shadow:0 2px 0 #0006}
+button:not(:disabled):hover{transform:translateY(-1px)}
+button.pr{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c));box-shadow:0 0 16px color-mix(in srgb,var(--c) 45%,transparent),0 2px 0 #0006;color:#04121f}
+button:disabled{opacity:.45;filter:saturate(.5);cursor:not-allowed}
+.chip{display:inline-block;margin:2px 4px 2px 0;vertical-align:middle}
+.chipok,.chipblk{margin:2px 4px 2px 0}
+/* HUD: nome, nivel, ouro e XP em destaque, com glow da cor da classe. */
+.hud{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,var(--p)),var(--p) 60%);box-shadow:0 0 24px color-mix(in srgb,var(--c) 30%,transparent),0 10px 28px #0009}
+.hud .bar{height:12px}
+.hud .hd b{font-size:18px}
+.hud .gd{font-size:17px}
+/* Icones de imagem (PNG vendados): tamanhos por contexto. */
+.icn{width:22px;height:22px;object-fit:contain;vertical-align:middle}
+.tabs .ti{display:inline-flex;align-items:center}
+.tabs .ti .icn{width:20px;height:20px}
+.sech .sic .icn{width:28px;height:28px}
+.slot .sic .icn{width:30px;height:30px}
+.skic .icn{width:30px;height:30px}
+.qic{flex:none;display:flex;align-items:center}
+.qic .icn{width:26px;height:26px}
+.aic .icn{width:22px;height:22px}
+.heroic .icn{width:36px;height:36px}
+.step .sic .icn{width:20px;height:20px}
+.modecard .mic .icn,.optcard .mic .icn{width:26px;height:26px}
+/* Login: titulo com respiro, cartao centralizado e botao largo. */
+.hero{padding-top:34px}
+.hero+.w{max-width:430px;margin-left:auto;margin-right:auto}
+.hero+.w button.pr{width:100%}
+/* URL .glb escondida atras de um botao (o input continua no DOM). */
+details.rpmbox{border:1px dashed var(--ln);border-radius:10px;padding:6px 10px;margin-top:10px}
+details.rpmbox summary{cursor:pointer;color:var(--dm);font-size:13px;padding:6px 0}
+details.rpmbox[open] summary{color:var(--tx)}
+/* Rodape do Sistema: fecha a pagina sem deixar vazio preto. */
+.sysfoot{margin:18px 0 8px;padding:14px;text-align:center;color:var(--dm);font-size:12px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--ln);border-radius:10px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 10%,transparent),transparent)}
+.sysfoot b{color:var(--c)}
+/* Celular: navegacao inferior fixa, conteudo com respiro e toast acima dela. */
+@media (max-width:640px){
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:9;margin:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0));background:#0b0d12f5;border-top:1px solid var(--ln);box-shadow:0 -8px 24px #000a}
+  main{padding-bottom:104px}
+  #toast{bottom:calc(104px + env(safe-area-inset-bottom,0))}
+}
+/* Desktop: titulo do login com mais respiro no topo. */
+@media (min-width:1025px){
+  .hero{padding-top:9vh}
+}
 </style>
 </head>
 <body data-fx="1">
@@ -283,7 +340,22 @@ const fmt=n=>(n%1?n.toFixed(1):''+n).replace('.',','),p2=n=>String(n).padStart(2
 const hms=s=>{s=Math.max(0,Math.floor(s));const h=s/3600|0;return(h?h+':':'')+p2(s%3600/60|0)+':'+p2(s%60)};
 const RM=[['#4b4f57','#8a909b'],['#8a4f22','#d9945a'],['#9aa3ae','#f1f4f8'],['#b8860b','#ffe27a'],['#7fc4de','#ffffff'],['#ff4d6d','#ffd36b']];
 const RC=['#9aa3b2','#4ade80','#3b9eff','#a855f7','#f59e0b','#ff4d6d'];
-const SK=['#f2c6a0','#e0a878','#c98b5a','#a96a3c','#7b4a28','#4b2c18'],SKN=['Clara','Bege','Morena clara','Morena','Marrom','Escura'],HR=['#1a1a1a','#4a2c12','#8b5a2b','#d9b36c','#c0392b','#e8e8ee'],HRN=['Preto','Castanho escuro','Castanho','Loiro','Ruivo','Branco'],EYC=['#3b2f2f','#2f6b3a','#2f5a8a','#7a5a2b','#6b3a8a','#8a8a8a'],EYN=['Castanho','Verde','Azul','Mel','Violeta','Cinza'],OUTF=[['armadura','Armadura','⛨','Proteção pesada'],['manto','Manto','✦','Magia e mistério'],['tunica','Túnica','◈','Leve e ágil'],['traje sombra','Traje sombra','◐','Furtivo e escuro'],['armadura dourada','Armadura dourada','♛','Brilho de campeão'],['manto arcano','Manto arcano','✧','Runas de poder'],['armadura de couro','Armadura de couro','⬡','Resistente e leve'],['traje real','Traje real','♦','Nobreza do Sistema']];
+
+// ---------- icones de imagem vendados (public/vendor/icons/) ----------
+// PNGs coloridos com glow, gerados dos SVGs do game-icons.net (CC BY 3.0)
+// e servidos pelo proprio servidor — ver public/vendor/icons/README.md.
+// ic(k) devolve <img>; se a imagem falhar, icfb() troca por um SVG
+// simples embutido (ICFB) — nenhum slot fica vazio.
+const ICONS={perfil:'tab-perfil',habilidades:'tab-habilidades',equipamentos:'tab-equipamentos',arena:'tab-arena',ranking:'tab-ranking',missoes:'tab-missoes',dungeon:'tab-dungeon',mundo:'tab-mundo',guilda:'tab-guilda',sombras:'tab-sombras',loja:'tab-loja',conta:'tab-conta',adm:'tab-adm',spark:'spark',swords:'tab-arena',trophy:'tab-ranking',scroll:'scroll',flag:'tab-guilda',globe:'tab-mundo',shield:'skill-passiva',muscle:'muscle',crown:'crown',ghost:'tab-sombras',gems:'gems',cog:'tab-conta',skull:'skull',armor:'tab-equipamentos',bolt:'skill-ativa',coins:'coins',flame:'step-despertar',pencil:'step-personalizacao',person:'tab-perfil',portal:'tab-dungeon','elfo':'elfo','demonio':'demonio','celestial':'celestial','out-manto':'out-manto','out-tunica':'out-tunica','out-arcano':'out-arcano','out-couro':'out-couro','slot-arma':'slot-arma','slot-elmo':'slot-elmo','slot-luvas':'slot-luvas','slot-botas':'slot-botas','slot-acessorio':'slot-acessorio'};
+function ic(k){const f=ICONS[k]||k;return `<img class="icn" src="/vendor/icons/${f}.png" alt="" loading="lazy" onerror="icfb(this,'${k}')">`}
+const ICFB={spark:'<svg class="icn" viewBox="0 0 24 24" fill="#38bdf8"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>',swords:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg>',trophy:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v4a5 5 0 0 1-10 0zM7 5H4.5v1.5a2.5 2.5 0 0 0 2.5 2.5M17 5h2.5V6.5A2.5 2.5 0 0 1 17 9M12 12v3M8.5 18h7M10 21h4"/></svg>',shield:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg>',bolt:'<svg class="icn" viewBox="0 0 24 24" fill="#38bdf8"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',scroll:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><path d="M6 3h9a3 3 0 0 1 3 3v15l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>',muscle:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"><path d="M6 20v-5l3-2 3 3 3-2 3-6M18 4l2 2"/></svg>',ghost:'<svg class="icn" viewBox="0 0 24 24" fill="#f472b6"><path d="M12 2a7 7 0 0 0-7 7v11l2.5-2 2.5 2 2.5-2 2.5 2 2.5-2V9a7 7 0 0 0-7-7z"/></svg>',coins:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><circle cx="9" cy="9" r="6"/><circle cx="16" cy="15" r="5"/></svg>',crown:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"><path d="M3 8l4 3 5-6 5 6 4-3-1.5 10h-15z"/></svg>',globe:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',flag:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v20M6 3h12l-3 4 3 4H6"/></svg>',cog:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 2.4"/></svg>',skull:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="12" cy="11" r="8"/><circle cx="9" cy="10" r="1" fill="#94a3b8"/><circle cx="15" cy="10" r="1" fill="#94a3b8"/></svg>',dungeon:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linejoin="round"><path d="M4 21V9l8-6 8 6v12h-5v-6h-6v6z"/></svg>',gems:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round"><path d="M7 3h10l4 6-9 12L3 9z"/></svg>'};
+function icfb(el,k){const s=ICFB[k]||ICFB.spark;if(el&&el.outerHTML!==undefined)el.outerHTML=s}
+const QUEST_ICON={1:'q-flexoes',2:'q-abdominais',3:'q-agachamentos',4:'q-correr',5:'q-academia',6:'q-estudar',7:'q-ler',8:'q-trabalhar'};
+const QUEST_CAT_ICON={fisico:'q-fisico',mente:'q-mente',trabalho:'q-trabalhar',outro:'scroll'};
+function questIcon(q){return ic(QUEST_ICON[q.id]||QUEST_CAT_ICON[q.cat]||'scroll')}
+const RACE_ICON={humano:'person',elfo:'elfo',demonio:'demonio',celestial:'celestial',sombra:'ghost'};
+const SECH_ICON={'✦':'spark','⚔':'swords','★':'trophy','▤':'scroll','⚑':'flag','◈':'dungeon','✧':'globe','🛡':'shield','💪':'muscle','👑':'crown','◐':'ghost','◆':'gems','⚙':'cog','🏆':'trophy','💀':'skull','⬡':'armor'};
+const SK=['#f2c6a0','#e0a878','#c98b5a','#a96a3c','#7b4a28','#4b2c18'],SKN=['Clara','Bege','Morena clara','Morena','Marrom','Escura'],HR=['#1a1a1a','#4a2c12','#8b5a2b','#d9b36c','#c0392b','#e8e8ee'],HRN=['Preto','Castanho escuro','Castanho','Loiro','Ruivo','Branco'],EYC=['#3b2f2f','#2f6b3a','#2f5a8a','#7a5a2b','#6b3a8a','#8a8a8a'],EYN=['Castanho','Verde','Azul','Mel','Violeta','Cinza'],OUTF=[['armadura','Armadura',ic('armor'),'Proteção pesada'],['manto','Manto',ic('out-manto'),'Magia e mistério'],['tunica','Túnica',ic('out-tunica'),'Leve e ágil'],['traje sombra','Traje sombra',ic('ghost'),'Furtivo e escuro'],['armadura dourada','Armadura dourada',ic('crown'),'Brilho de campeão'],['manto arcano','Manto arcano',ic('out-arcano'),'Runas de poder'],['armadura de couro','Armadura de couro',ic('out-couro'),'Resistente e leve'],['traje real','Traje real',ic('crown'),'Nobreza do Sistema']];
 const FRAME={f_obsidiana:'#4b5563',f_chamas:'#ff6a2b',f_celestial:'#8fd3ff',f_abissal:'#7c3aed',f_eterna:'#ffd36b'},AUC={a_brisa:'#9be7ff',a_faiscas:'#ffe066',a_nevoa:'#b8b8d0',a_tempestade:'#6ea8ff',a_monarca:'#a855f7'};
 const VN={timer:'Cronômetro',gps:'GPS',foto:'Foto',quiz:'Quiz',manual:'Sem prova (50%)'},CAT={fisico:'Físico',mente:'Mente',trabalho:'Trabalho',outro:'Outro'};
 const ATTR=[['FOR','Força','+1% XP de missões físicas'],['INT','Inteligência','+1% XP de estudo e leitura'],['AGI','Agilidade','+1% de ouro'],['RES','Resistência','−1 XP na penalidade diária'],['VIT','Vitalidade','+2% de dano no chefe da dungeon'],['DIS','Disciplina','+1% XP de trabalho e outras']];
@@ -420,7 +492,7 @@ function vAuth(){
   if(RESET)return `<div class="w"><h2>Nova senha</h2><input id="ap" type="password" placeholder="Nova senha (mín. 8)" autocomplete="new-password" aria-label="Nova senha"><div class="add"><button class="pr" data-a="reset">Salvar senha</button></div></div>`;
   const t={login:'Entrar',register:'Criar conta',forgot:'Recuperar senha'}[MODE];
   const gTxt=MODE==='register'?'Criar conta com Google':'Entrar com Google';
-  return `<div class="hero"><div class="heroic">✦</div><h1>O SISTEMA</h1><p>Você foi escolhido. Desperte, evolua e conquiste seu lugar.</p></div>
+  return `<div class="hero"><div class="heroic">${ic('spark')}</div><h1>O SISTEMA</h1><p>Você foi escolhido. Desperte, evolua e conquiste seu lugar.</p></div>
   <div class="w"><h2>${t}</h2>
   <button class="google" data-a="google">${gTxt}</button>
   <div class="dm" style="text-align:center;margin:8px 0">ou use e-mail e senha</div>
@@ -430,7 +502,7 @@ function vAuth(){
 function raceCard(id){
   const r=META.races[id],strong=META.races[r.strongAgainst],weak=META.races[r.weakAgainst];
   const allowed=r.allowed.map(c=>META.classes[c].n),blocked=Object.keys(META.classes).filter(c=>!r.allowed.includes(c)).map(c=>META.classes[c].n);
-  return `<button class="cls race" data-a="cr" data-k="${id}" aria-pressed="${CRE.race===id}" style="--k:${r.color}"><b style="color:${r.color}">◉ ${r.n}</b><div class="dm">${r.d}</div>
+  return `<button class="cls race" data-a="cr" data-k="${id}" aria-pressed="${CRE.race===id}" style="--k:${r.color}"><b style="color:${r.color}">${ic(RACE_ICON[id]||'person')} ${r.n}</b><div class="dm">${r.d}</div>
   <div class="dm">👁 <b>Visual:</b> ${r.visual||''}</div>
   <ul class="procon">${r.pros.map(p=>`<li><span class="pi g">✓</span><span><b class="ok">Pró:</b> ${p}</span></li>`).join('')}${r.cons.map(p=>`<li><span class="pi r">✕</span><span><b class="bd">Contra:</b> ${p}</span></li>`).join('')}</ul>
   <div class="vsrow"><div class="vs"><span class="ok">▲ Forte contra</span><br><b style="color:${strong.color}">${strong.n}</b></div><div class="vs"><span class="bd">▼ Fraco contra</span><br><b style="color:${weak.color}">${weak.n}</b></div></div>
@@ -1019,10 +1091,10 @@ function classCard(id){
   const cl=META.classes[id],r=META.races[CRE.race]||META.races.humano;
   const allowed=r.allowed.includes(id);
   const main=META.skills[META.skillMain[id]];
-  return `<button class="cls classcard${allowed?'':' blocked'}" data-a="ccls" data-k="${id}" aria-pressed="${CRE.clsIntent===id}" aria-disabled="${!allowed}" style="--k:${cl.color}"><b style="color:${cl.color}">⚔ ${cl.n}</b>${CRE.clsIntent===id?'<span class="chipok">pretendida</span>':''}<div class="dm">${cl.d}</div>
+  return `<button class="cls classcard${allowed?'':' blocked'}" data-a="ccls" data-k="${id}" aria-pressed="${CRE.clsIntent===id}" aria-disabled="${!allowed}" style="--k:${cl.color}"><b style="color:${cl.color}">${ic('swords')} ${cl.n}</b>${CRE.clsIntent===id?'<span class="chipok">pretendida</span>':''}<div class="dm">${cl.d}</div>
   <div class="dm">Habilidade principal: <b style="color:${cl.color}">${main?main.n:''}</b></div>
   ${allowed?`<div class="dm ok">Liberada para ${r.n} — sua classe será despertada no nível 5.</div>`:`<div class="dm bd">Bloqueada para ${r.n} — ${r.n} não pode ser ${cl.n}.</div>`}</button>`}
-const WZ_STEPS=[['Identidade','◉'],['Raça','◆'],['Classe','⚔'],['Personalização','✎'],['Despertar','✦']];
+const WZ_STEPS=[['Identidade',ic('person')],['Raça',ic('gems')],['Classe',ic('swords')],['Personalização',ic('pencil')],['Despertar',ic('flame')]];
 function vCreate(){
   const step=CRE.step||1;
   return `<div class="w wzhead"><h2>O Despertar</h2>
@@ -1068,9 +1140,11 @@ function vCat(cat){
     const effRemote=rpmSaveUrl(); // identidade do exemplo ativo: a URL remota (rpmStageUrl é o caminho local do arquivo)
     return `<div class="dm" style="margin-top:10px"><b>Personagem 3D realista — Ready Player Me (padrão no palco)</b></div>
     <div class="dm">O palco já abre com o avatar realista de exemplo. Você pode trocar pelo outro exemplo, colar a URL do seu avatar, ou voltar ao modelo do Sistema.</div>
+    <details class="rpmbox"><summary>Colar URL .glb do seu avatar (Ready Player Me)</summary>
     <div class="add"><input type="text" id="rpmUrl" placeholder="https://models.readyplayer.me/seu-avatar.glb" value="${esc(CRE.rpmUrl||'')}" aria-label="URL do avatar Ready Player Me"><button class="pr" data-a="crpmSet">Usar este avatar</button></div>
-    <div class="add">${ex.map((e,i)=>`<button data-a="crpmExample" data-i="${i}" aria-pressed="${effRemote===e.url}">${esc(e.n)} (exemplo)${effRemote===e.url?' ✓':''}</button>`).join('')}<button data-a="crpmClear">Voltar ao modelo do Sistema</button></div>
     ${eff?`<div class="ok" style="margin-top:6px">Avatar realista ativo no palco: ${esc(eff.length>52?eff.slice(0,52)+'…':eff)}</div>`:''}
+    </details>
+    <div class="add">${ex.map((e,i)=>`<button data-a="crpmExample" data-i="${i}" aria-pressed="${effRemote===e.url}">${esc(e.n)} (exemplo)${effRemote===e.url?' ✓':''}</button>`).join('')}<button data-a="crpmClear">Voltar ao modelo do Sistema</button></div>
     <div class="dm" style="margin-top:8px"><b>Como criar o seu:</b> 1. Abra <b>readyplayer.me</b> e crie seu avatar. 2. Copie a URL .glb dele. 3. Cole aqui.</div>
     <div class="dm" style="margin-top:6px"><b>O realista é você de verdade dentro do Sistema:</b> nele valem a aura e o portal (cor da raça/classe), a arma da classe ao lado, os efeitos da classe e o emblema de rank. <b>A armadura e os equipamentos continuam aparecendo no modelo do Sistema</b> (o boneco do jogo, procedural/2D) — as roupas do Ready Player Me são modernas, não medievais. O modelo precisa de internet para carregar; offline ou com URL inválida, aparece o modelo do Sistema.</div>`;
   }
@@ -1111,21 +1185,23 @@ function vStepInfo(step){
   if(step===4)return `<div class="w"><h3>Sua aparência</h3><div class="dm">Pele <b>${SKN[CRE.skin]}</b> · cabelo <b>${HRN[CRE.hair]}</b> · olhos <b>${EYN[CRE.eyes]}</b></div><div class="dm" style="margin-top:6px">Vestimenta: <b>${(OUTF.find(o=>o[0]===CRE.outfit)||[])[1]||CRE.outfit}</b></div><div class="dm" style="margin-top:6px">Cada escolha atualiza o personagem 3D na hora. Nada aqui mostra equipamentos que você não selecionou.</div></div>`;
   return `<div class="w"><h3>O que acontece no Despertar</h3><div class="dm">1. O ambiente escurece e as partículas mágicas se erguem.<br>2. A energia da sua classe envolve o personagem.<br>3. O Sistema anuncia: DESPERTAR CONCLUÍDO.</div><div class="dm" style="margin-top:6px">Depois do Despertar você começa no nível 1, com sua raça e sua aparência — e a classe chega no nível 5.</div></div>`;
 }
-function head(){const S=ST,c=S.calc;return `<div class="w"><div class="hd">${badge(c.rank.i,48)}<div style="flex:1"><b>${esc(S.name)}</b><div class="dm">${S.title?esc(S.titleList.find(t=>t.id===S.title).n)+' · ':''}${c.path.map(p=>p.n).join(' › ')}</div></div><div style="text-align:right"><div>Nv <b>${S.level}</b></div><div class="gd">${S.gold} ouro</div></div></div>
+function head(){const S=ST,c=S.calc;return `<div class="w hud"><div class="hd">${badge(c.rank.i,48)}<div style="flex:1"><b>${esc(S.name)}</b><div class="dm">${S.title?esc(S.titleList.find(t=>t.id===S.title).n)+' · ':''}${c.path.map(p=>p.n).join(' › ')}</div></div><div style="text-align:right"><div>Nv <b>${S.level}</b></div><div class="gd">${ic('coins')} ${S.gold} ouro</div></div></div>
   <div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>Brasília <b id="clk">--:--:--</b> · encerra em <b id="rem" class="gd">--:--:--</b></span></div></div>
-  <div class="tabs" role="tablist">${[['pf','Perfil','◉'],['hb','Habilidades','✦'],['eq','Equipamentos','⬡'],['ar','Arena','⚔'],['rk','Ranking','★'],['mi','Missões','▤'],['du','Dungeon','◈'],['wd','Mundo','✧'],['gu','Guilda','⚑'],['so','Sombras','◐'],['lo','Loja','◆'],['ct','Conta','⚙'],...(ST.isAdmin?[['adm','ADM','✚']]:[])].map(([k,n,ic])=>{const dot=(k==='ar'&&S.arena&&S.arena.battle&&S.arena.battle.status==='active'&&S.arena.battle.turnUid===(ST._uid||''))||(k==='mi'&&S.calc&&S.calc.season&&S.calc.season.tiers.some((t,i)=>S.calc.season.quests>=t.quests&&!S.calc.season.claimed.includes(i)));return `<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}"><span class="ti">${ic}</span>${n}${dot?'<span class="dot" title="Novidade"></span>':''}</button>`}).join('')}</div>`}
+  <div class="tabs" role="tablist">${[['pf','Perfil',ic('perfil')],['hb','Habilidades',ic('habilidades')],['eq','Equipamentos',ic('equipamentos')],['ar','Arena',ic('arena')],['rk','Ranking',ic('ranking')],['mi','Missões',ic('missoes')],['du','Dungeon',ic('dungeon')],['wd','Mundo',ic('mundo')],['gu','Guilda',ic('guilda')],['so','Sombras',ic('sombras')],['lo','Loja',ic('loja')],['ct','Conta',ic('conta')],...(ST.isAdmin?[['adm','ADM',ic('adm')]]:[])].map(([k,n,ic])=>{const dot=(k==='ar'&&S.arena&&S.arena.battle&&S.arena.battle.status==='active'&&S.arena.battle.turnUid===(ST._uid||''))||(k==='mi'&&S.calc&&S.calc.season&&S.calc.season.tiers.some((t,i)=>S.calc.season.quests>=t.quests&&!S.calc.season.claimed.includes(i)));return `<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}"><span class="ti">${ic}</span>${n}${dot?'<span class="dot" title="Novidade"></span>':''}</button>`}).join('')}</div>`}
 
 function vProf(){const S=ST,c=S.calc,nx=c.rank.next,race=ST.race||null;
   const classBanner=!S.cls[0]?(c.canChooseClass?`<div class="w"><h3>Sua classe está liberada!</h3><div class="dm">Você chegou ao nível 5. Escolha sua classe — só as permitidas para a raça ${race?race.n:''}:</div><div class="cc">${(race?race.allowed:[]).map(k=>`<button data-a="chooseClass" data-k="${k}"><b>${META.classes[k].n}</b><div class="dm">${META.classes[k].d}</div></button>`).join('')}</div></div>`
   :`<div class="w"><h3>Classe</h3><div class="dm">Sua classe será liberada no nível 5. Faltam <b>${5-S.level}</b> nível(is). Quando liberar, você poderá escolher entre: <b>${race?race.allowed.map(k=>META.classes[k].n).join(', '):''}</b></div></div>`):'';
-  return `<div class="w ccard" ${cstyle(S.cls[0],race&&race.id)}><div class="hd"><div class="av">${avatar(S,130)}</div><div style="flex:1"><div style="font-size:21px;font-weight:800;line-height:1.2">${esc(S.name)}</div><div class="dm">${S.title?esc(S.titleList.find(t=>t.id===S.title).n)+' · ':''}${c.path.map(p=>p.n).join(' › ')||'Sem classe ainda — libera no nível 5'}</div><div class="r" style="margin-top:6px"><span><span class="chip">Nv ${S.level}</span> <span class="chip">Rank ${c.rank.k}</span></span><span class="gd"><b>◉ ${S.gold} ouro</b></span></div><div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>próximo rank: ${nx?nx.k+' no nível '+nx.lv:'máximo'}</span></div></div></div>
-  <div class="stats"><div class="stat"><b>${race?`<span style="color:${race.color}">◆</span> ${race.n}`:'—'}</b><span>raça · forte vs ${race?race.strongName:'—'}</span></div><div class="stat"><b>🔥 ${S.streak}</b><span>dias de sequência</span></div><div class="stat"><b>◈ ${S.clears}</b><span>dungeons</span></div><div class="stat"><b>✓ ${S.ctr.quests}</b><span>missões feitas</span></div></div>
+  return `<div class="w ccard" ${cstyle(S.cls[0],race&&race.id)}><div class="hd"><div class="av">${avatar(S,130)}</div><div style="flex:1"><div style="font-size:21px;font-weight:800;line-height:1.2">${esc(S.name)}</div><div class="dm">${S.title?esc(S.titleList.find(t=>t.id===S.title).n)+' · ':''}${c.path.map(p=>p.n).join(' › ')||'Sem classe ainda — libera no nível 5'}</div><div class="r" style="margin-top:6px"><span><span class="chip">Nv ${S.level}</span> <span class="chip">Rank ${c.rank.k}</span></span><span class="gd"><b>${ic('coins')} ${S.gold} ouro</b></span></div><div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>próximo rank: ${nx?nx.k+' no nível '+nx.lv:'máximo'}</span></div></div></div>
+  <div class="stats"><div class="stat"><b>${race?`<span style="color:${race.color}">◆</span> ${race.n}`:'—'}</b><span>raça · forte vs ${race?race.strongName:'—'}</span></div><div class="stat"><b>${ic('flame')} ${S.streak}</b><span>dias de sequência</span></div><div class="stat"><b>◈ ${S.clears}</b><span>dungeons</span></div><div class="stat"><b>✓ ${S.ctr.quests}</b><span>missões feitas</span></div></div>
   <div class="dm">${race?`Raça <b style="color:${race.color}">${race.n}</b> · forte contra <b>${race.strongName}</b>, fraco contra <b>${race.weakName}</b><br>`:''}Equipamentos: ${(S.calc.gearSlots||[]).map(s=>s.item?`<span class="chip" style="color:${RC[s.item.rar]}">${esc(s.item.n)}</span>`:`<span class="chip">${esc((META.slotNames||{})[s.slot]||s.slot)}: vazio</span>`).join(' ')} <button data-a="tab" data-k="eq" style="min-height:0;padding:2px 8px">Ver equipamentos</button> · melhor sequência: ${S.best} dia(s)</div>
   ${S.freeRename?`<div class="ok" style="font-size:13px;margin-top:6px">Você tem 1 renomeação gratuita — seu nome foi ajustado na migração de nomes duplicados. Troque na aba Conta.</div>`:''}</div>
   ${classBanner}
   <div class="w">${sech('✦','Personagem 3D realista','Modelo do Ready Player Me no palco 3D — ou o modelo do Sistema, se não houver URL')}
+  <details class="rpmbox"><summary>Avatar 3D (Ready Player Me) — ver URL do .glb</summary>
   <div class="dm">Atual: <b>${(ST.avatar&&ST.avatar.rpmUrl)?esc(ST.avatar.rpmUrl.length>48?ST.avatar.rpmUrl.slice(0,48)+'…':ST.avatar.rpmUrl):'exemplo do Ready Player Me (padrão no palco 3D)'}</b></div>
   <div class="add"><input type="text" id="rpmUrlProf" placeholder="https://models.readyplayer.me/seu-avatar.glb" value="${esc((ST.avatar&&ST.avatar.rpmUrl)||'')}" aria-label="URL do avatar Ready Player Me"><button class="pr" data-a="rpmSave">Salvar avatar 3D</button></div>
+  </details>
   <div class="add">${(META.rpm&&META.rpm.examples||[]).map((e,i)=>`<button data-a="rpmExample" data-i="${i}">${esc(e.n)} (exemplo)</button>`).join('')}<button data-a="rpmClear">Remover avatar 3D</button><button data-a="prof3d">${PROF3D?'Fechar palco 3D':'Ver em 3D'}</button></div>
   <div class="dm" style="margin-top:6px">Como criar o seu: abra <b>readyplayer.me</b>, crie seu avatar e cole aqui a URL .glb dele. No modelo realista valem de verdade a aura e o portal (cor da raça/classe, maiores com o nível), a arma da classe ao lado, os efeitos da classe e o emblema de rank — <b>a armadura e os equipamentos continuam no modelo do Sistema</b>, porque as roupas do Ready Player Me são modernas. Precisa de internet; se o modelo não carregar, o Sistema mostra o modelo procedural.</div>
   ${PROF3D?`<div class="w stage" style="--pc:${(ST.race||{}).color||'#3aa0ff'};--cc:${ST.calc.color}"><h3>Seu personagem em 3D</h3><div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando modelo 3D…</div><div class="stage-fallback" id="stageSvg">${avatar(ST,170)}</div></div><div class="stage-cap"><b>${esc(ST.name)}</b> · <span style="color:${(ST.race||{}).color||'#3aa0ff'}">${esc((ST.race||{}).n||'')}</span> · nível ${ST.level} · Rank ${esc(ST.calc.rank.k)}${ST.title?` · <span class="chip">${esc((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n}</span>`:''}${rpmStageUrl()?' · <span class="chip">3D realista</span>':''}</div><div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}${C3D.rpmFailed?`<button data-a="c3drpmretry">↻ Tentar o avatar novamente</button>`:''}</div><div class="dm">Arraste para girar · role para zoom${rpmStageUrl()?' · modelo 3D realista (Ready Player Me) — padrão no palco.':''}${C3D.failed?` · <b class="bd">Modo 2D premium</b> — ${failReasonMsg()}`:C3D.rpmFailed?` · <b class="bd">${rpmFailReasonMsg()}</b>`:' · se o 3D não carregar, aparece o Modo 2D premium.'}</div></div>`:''}</div>
@@ -1137,7 +1213,7 @@ function vProf(){const S=ST,c=S.calc,nx=c.rank.next,race=ST.race||null;
   ${c.awaken.next?`<div class="add"><button class="pr" data-a="awakenClaim" ${S.level>=c.awaken.next.lv?'':'disabled'}>Despertar (${esc(c.awaken.next.n)})</button></div>`:''}
   <div class="dm" style="margin-top:6px">Prestígio: <b>${c.prestige.points} ponto(s)</b> (a partir do nível ${c.prestige.startLevel}). ${esc(c.prestige.note)}</div></div>
   <div class="w">${sech('🛡','Sequência',S.streakShield?'Proteção ativa — se falhar 1 dia, sua sequência não zera.':'Proteja sua sequência de falhar 1 dia.')}
-  <div class="stats" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b>🔥 ${S.streak}</b><span>dias seguidos</span></div><div class="stat"><b>${S.streakShield?'<span class="ok">Ativa</span>':'Inativa'}</b><span>proteção</span></div></div>
+  <div class="stats" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b>${ic('flame')} ${S.streak}</b><span>dias seguidos</span></div><div class="stat"><b>${S.streakShield?'<span class="ok">Ativa</span>':'Inativa'}</b><span>proteção</span></div></div>
   <div class="dm">1 proteção gratuita por mês, ou 200 ouro.</div><div class="add"><button class="pr" data-a="streakFree">Usar proteção gratuita</button><button data-a="streakPaid">Proteger por 200 ouro</button></div></div>
   <div class="w">${sech('💪','Atributos',S.points+' ponto(s) para distribuir')}${ATTR.map(([k,n,d])=>`<div class="it"><span><b>${n}</b> <span class="chip">${S.stats[k]}</span><div class="dm">${d}</div></span><button class="pr" data-a="alloc" data-k="${k}" ${S.points?'':'disabled'} aria-label="Aumentar ${n}">+ Aumentar</button></div>`).join('')}</div>
   <div class="w"><h3>Habilidades <small>(${S.skills.sp} SP · ${S.skills.energy}/${S.skills.energyMax} energia)</small></h3><div class="dm">Bônus ativos: +${S.calc.skillBonus.dmg}% dano na dungeon, +${S.calc.skillBonus.xp}% XP, +${S.calc.skillBonus.gold}% ouro, −${S.calc.skillBonus.pen} XP de penalidade.</div><div class="add"><button class="pr" data-a="tab" data-k="hb">Ver árvore de habilidades</button></div></div>
@@ -1148,7 +1224,7 @@ function vProf(){const S=ST,c=S.calc,nx=c.rank.next,race=ST.race||null;
 
 function qrow(q){const lab=q.custom?esc(q.name):`${q.name}: <b>${fmt(q.t)} ${q.unit}</b>`;
   return `<div class="q${q.done?' dn':''}"><div class="qr"><button class="chk" data-a="${q.v==='manual'?'finish':'op'}" data-id="${q.id}" ${q.done?'disabled':''} aria-label="${q.done?'Concluída':'Abrir validação'}: ${esc(q.name)}">${q.done?'✓':q.v==='manual'?'':'▸'}</button>
-  <div class="nm">${lab}<div class="dm">${CAT[q.cat]} <span class="chip">${VN[q.v]}</span> <span class="chip">${esc(q.dropHint||'')}</span>${q.done?` · +${q.earned} XP, +${q.gold} ouro${q.how==='declarada'?' (sem prova)':''}`:''}</div></div><b class="xp">+${q.prev}</b>${q.custom&&!q.done?`<button class="x" data-a="drop" data-id="${q.id}" aria-label="Remover">×</button>`:''}</div>${OPEN===q.id&&!q.done?panel(q):''}</div>`}
+  <span class="qic">${questIcon(q)}</span><div class="nm">${lab}<div class="dm">${CAT[q.cat]} <span class="chip">${VN[q.v]}</span> <span class="chip">${esc(q.dropHint||'')}</span>${q.done?` · +${q.earned} XP, +${q.gold} ouro${q.how==='declarada'?' (sem prova)':''}`:''}</div></div><b class="xp">+${q.prev}</b>${q.custom&&!q.done?`<button class="x" data-a="drop" data-id="${q.id}" aria-label="Remover">×</button>`:''}</div>${OPEN===q.id&&!q.done?panel(q):''}</div>`}
 function panel(q){const id=q.id,decl=`<div class="add"><button data-a="decl" data-id="${id}">Concluir sem prova (50% do XP)</button></div>`;
   if(q.v==='timer')return `<div class="pn" data-tm="${id}" data-el="${q.el}" data-run="${q.run?1:0}" data-rq="${q.rq}"><div>Cronômetro <b class="tmv">${hms(q.el)}</b> / ${hms(q.rq)}</div><div class="bar"><i class="tmb" style="width:${Math.min(100,q.el/q.rq*100)}%"></i></div><div class="add"><button data-a="tst" data-id="${id}">${q.run?'Pausar':'Iniciar'}</button><button class="pr tmd" data-a="finish" data-id="${id}" ${q.el>=q.rq?'':'disabled'}>Concluir</button></div><div class="dm">O servidor mede o tempo. Você pode pausar e continuar.</div>${decl}</div>`;
   if(q.v==='gps')return `<div class="pn"><div>Distância: <b>${fmt(q.km)}</b> / ${fmt(q.t)} km</div><div class="bar"><i style="width:${Math.min(100,q.km/q.t*100)}%"></i></div><div class="add"><button data-a="gps" data-id="${id}">${GW!==null?'Parar GPS':'Iniciar GPS'}</button><button class="pr" data-a="finish" data-id="${id}" ${q.km>=q.t?'':'disabled'}>Concluir</button></div><div class="dm">Mantenha a tela aberta. Velocidades acima de 25 km/h são ignoradas. Seu trajeto não é guardado, só a distância.</div>${decl}</div>`;
@@ -1166,7 +1242,7 @@ function vSkills(){const S=ST,sk=S.skills,tot=sk.sp+sk.investedTotal;
     const fx=d=>Object.entries(d||{}).map(([k,v])=>`${k==='dmg'?'+'+v+'% dano':k==='xp'?'+'+v+'% XP':k==='gold'?'+'+v+'% ouro':'−'+v+' penalidade'}`).join(' · ');
     const spNext=s.invested%10, spPct=Math.round(spNext/10*100);
     const kc=(META.classes[S.cls[0]]||{}).color||'#a855f7';
-    return `<div class="sk ccard ${locked?'lk':''} ${s.level>=10?'mx':''} ${s.level>=5? 'lvlup':''}" ${cstyle(S.cls[0],ST.race&&ST.race.id)}><div class="skhead"><span class="skic" style="border-color:${kc};color:${kc}">${esc(s.n[0]||'✦')}</span><div style="flex:1"><div class="r"><b>${esc(s.n)}</b><span class="chip">${s.cat}${s.level>=10?' · <span class="mst">DOMÍNIO</span>':s.level>=5?' · <span class="mst">'+esc(s.milestone)+'</span>':''}</span></div>
+    return `<div class="sk ccard ${locked?'lk':''} ${s.level>=10?'mx':''} ${s.level>=5? 'lvlup':''}" ${cstyle(S.cls[0],ST.race&&ST.race.id)}><div class="skhead"><span class="skic" style="border-color:${kc};color:${kc}">${ic(s.cat==='ativa'?'bolt':'shield')}</span><div style="flex:1"><div class="r"><b>${esc(s.n)}</b><span class="chip">${s.cat}${s.level>=10?' · <span class="mst">DOMÍNIO</span>':s.level>=5?' · <span class="mst">'+esc(s.milestone)+'</span>':''}</span></div>
     <div class="dm">${esc(s.d)}</div></div></div><div class="dm">Nível ${s.level}/10 · ${s.invested} SP investidos · custo ${s.cost} energia · recarga ${s.cd?Math.floor(s.cd/60)+' min': '—'} · potência +${s.pot}%${s.fx? ' · '+fx(s.fx):''}${s.level>=5&&s.fx5?' · nv5: '+fx(s.fx5):''}${s.level>=10&&s.fx10?' · nv10: '+fx(s.fx10):''}</div>
     <div class="bar"><i style="width:${s.level*10}%"></i></div><div class="dm">Progresso de nível: ${s.level}/10</div>
     <div class="spbar"><i style="width:${locked?0:spPct}%"></i></div><div class="dm">${locked?'Bloqueada — evolua para desbloquear':max?'Nível máximo atingido':spNext+' SP de 10 para o próximo nível'}</div>
@@ -1182,13 +1258,13 @@ function vEquip(){const S=ST,c=S.calc,slots=c.gearSlots||[];
   const bonusTxt=g=>{const b=g.b||{};return Object.entries(b).map(([k,v])=>({dmg:'+'+v+'% dano',xp:'+'+v+'% XP',gold:'+'+v+'% ouro',pen:'−'+v+' penalidade',def:'+'+v+'% defesa',crit:'+'+v+'% crítico',heal:'+'+v+'% cura',vit:'+'+v+' vitalidade'})[k]||k+': '+v).join(' · ')};
   const sel=SEL_GEAR?c.gearList.find(o=>o.id===SEL_GEAR):null;
   const eq=sel?slots.find(s=>s.slot===sel.slot):null;
-  const slotIcon={arma:'⚔',armadura:'🛡',elmo:'⛑',luvas:'🧤',botas:'🥾',acessorio:'💍'};
+  const slotIcon={arma:ic('slot-arma'),armadura:ic('armor'),elmo:ic('slot-elmo'),luvas:ic('slot-luvas'),botas:ic('slot-botas'),acessorio:ic('slot-acessorio')};
   return `<div class="w">${sech('⬡','Equipamentos','6 espaços · bônus somados sem duplicação')}
-  <div class="slots">${slots.map(s=>`<div class="slot" ${s.item?`style="border-color:${RC[s.item.rar]}"`:''}><div class="sic">${slotIcon[s.slot]||'⬡'}</div><b>${esc((META.gearVisualSlots||{})[s.slot]||(META.slotNames||{})[s.slot]||s.slot)}</b>${s.item?`<div style="color:${RC[s.item.rar]};font-weight:700">${esc(s.item.n)}</div><div class="dm">${esc(['Comum','Incomum','Raro','Épico','Lendário'][s.item.rar]||'')}</div><div class="dm">${bonusTxt(s.item)}</div><div class="add" style="justify-content:center"><button data-a="equip" data-s="${s.slot}">Desequipar</button></div>`:'<div class="empty">vazio</div>'}</div>`).join('')}</div>
+  <div class="slots">${slots.map(s=>`<div class="slot" ${s.item?`style="border-color:${RC[s.item.rar]}"`:''}><div class="sic">${slotIcon[s.slot]||ic('armor')}</div><b>${esc((META.gearVisualSlots||{})[s.slot]||(META.slotNames||{})[s.slot]||s.slot)}</b>${s.item?`<div style="color:${RC[s.item.rar]};font-weight:700">${esc(s.item.n)}</div><div class="dm">${esc(['Comum','Incomum','Raro','Épico','Lendário'][s.item.rar]||'')}</div><div class="dm">${bonusTxt(s.item)}</div><div class="add" style="justify-content:center"><button data-a="equip" data-s="${s.slot}">Desequipar</button></div>`:'<div class="empty">vazio</div>'}</div>`).join('')}</div>
   <div class="dm">Bônus em uso: +${c.gearBonus.dmg}% dano · +${c.gearBonus.xp}% XP · +${c.gearBonus.gold}% ouro · −${c.gearBonus.pen} penalidade · +${c.gearBonus.def}% defesa · +${c.gearBonus.crit}% crítico · +${c.gearBonus.heal}% cura · +${c.gearBonus.vit} vitalidade</div></div>
   ${sel&&eq?`<div class="cmp"><b>Comparar: ${esc(sel.n)}</b> vs ${eq.item?esc(eq.item.n):'vazio'}<div class="dm">${esc(sel.d)} · ${bonusTxt(sel)} · requer nível ${sel.req||1}${sel.cls?` · classe ${esc((META.classes[sel.cls]||{}).n||sel.cls)}`:''}</div>${eq.item?`<div class="dm">Em uso: ${esc(eq.item.d)} · ${bonusTxt(eq.item)}</div>`:''}<div class="add"><button class="pr" data-a="equip" data-s="${sel.slot}" data-id="${sel.id}">Equipar</button><button data-a="gearSel" data-id="">Fechar</button></div></div>`:''}
   <div class="w"><h3>Inventário</h3><div class="dm">Equipamentos caem de missões: missão nv 1-4 dá Comum, 5-9 Incomum, 10-19 Raro, 20+ Épico/Lendário. Toque num item para comparar.</div>${c.gearList.length?c.gearList.map(o=>{const equipped=(S.equip.gear||{})[o.slot]===o.id;return `<div class="it"><span><b style="color:${RC[o.rar]}">${o.n}</b> <span class="chip" style="color:${RC[o.rar]}">${['Comum','Incomum','Raro','Épico','Lendário'][o.rar]}</span> <span class="chip">${esc((META.slotNames||{})[o.slot]||o.slot)}</span><div class="dm">${o.d} · ${bonusTxt(o)} · requer nível ${o.req||1}${o.cls?` · ${esc((META.classes[o.cls]||{}).n||o.cls)}`:''}</div></span><span><button data-a="gearSel" data-id="${o.id}">Comparar</button> <button class="pr" data-a="equip" data-s="${o.slot}" data-id="${equipped?'':o.id}">${equipped?'Em uso':'Equipar'}</button></span></div>`}).join(''):'<div class="dm">Você ainda não tem equipamentos. Conclua missões para dropar.</div>'}</div>`}
-function sech(icon,title,sub){return `<div class="sech"><span class="sic">${icon}</span><div><h3>${title}</h3>${sub?`<div class="dm">${sub}</div>`:''}</div></div>`}
+function sech(icon,title,sub){const k=SECH_ICON[icon];return `<div class="sech"><span class="sic">${k?ic(k):icon}</span><div><h3>${title}</h3>${sub?`<div class="dm">${sub}</div>`:''}</div></div>`}
 function hpColor(p){return p>50?'#4ade80':p>25?'#f5c542':'#ff5d6c'}
 function shade(hex,f){const n=parseInt(String(hex||'#a855f7').slice(1),16),r=Math.min(255,Math.round(((n>>16)&255)*f)),g=Math.min(255,Math.round(((n>>8)&255)*f)),b=Math.min(255,Math.round((n&255)*f));return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0')}
 function pair(clsId,raceId){const kc=(META.classes[clsId]||{}).color||'#a855f7',rc=(META.races[raceId]||{}).color||'#3aa0ff';return kc.toLowerCase()===rc.toLowerCase()?{kc,kr:shade(kc,.55)}:{kc,kr:rc}}
@@ -1248,8 +1324,8 @@ function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestS
     ${B.aiControlled===ST._uid?`<div class="banner">A IA está controlando você (você desconectou). <button class="pr" data-a="arenaReconnect">Reassumir controle</button></div>`:''}
     <div class="dm"><button data-a="arenaDisconnect">Estou com problema de conexão</button> <span class="dm">Se desconectar, a batalha fica salva; após ${Math.round((META.powerCfg.disconnectToleranceMs||120000)/1000)}s a IA assume seu turno — e a derrota continua valendo.</span></div></div>
     <div class="w">${sech('✦','Seu ataque','1 ataque por turno')}
-    <div class="atk">${atkBtn('basic','Ataque básico','⚔',0,0,0)}
-    ${skills.map(x=>atkBtn(x.id,x.n,'✦',x.level,x.cost,x.cdLeft)).join('')}</div>
+    <div class="atk">${atkBtn('basic','Ataque básico',ic('swords'),0,0,0)}
+    ${skills.map(x=>atkBtn(x.id,x.n,ic('bolt'),x.level,x.cost,x.cdLeft)).join('')}</div>
     <div class="dm">Habilidades gastam energia e têm recarga. Sem energia, use o ataque básico.</div></div>
     <div class="w">${sech('▤','Registro da batalha','O que aconteceu em cada turno')}${B.log.map(logLine).join('')||'<div class="dm">A batalha começou.</div>'}</div>`;
   }
@@ -1354,7 +1430,7 @@ function render(){document.body.dataset.fx=FX?1:0;const a=$('app');
   if(!ST.created){document.documentElement.style.setProperty('--c',(META.races[CRE.race]||META.races.humano).color);a.innerHTML='<div class="cols">'+vCreate()+'</div>';maybeInit3D();return}
   if(!(TAB==='pf'&&PROF3D))stop3D();
   document.documentElement.style.setProperty('--c',ST.calc.color);
-  a.innerHTML=head()+'<div class="cols">'+({pf:vProf,hb:vSkills,eq:vEquip,ar:vArena,rk:vRank,mi:vMis,du:vDun,wd:vWorld,gu:vGuild,so:vSh,lo:vShop,ct:vAcc,adm:vAdmin}[TAB]||vProf)()+'</div>';tick()
+  a.innerHTML=head()+'<div class="cols">'+({pf:vProf,hb:vSkills,eq:vEquip,ar:vArena,rk:vRank,mi:vMis,du:vDun,wd:vWorld,gu:vGuild,so:vSh,lo:vShop,ct:vAcc,adm:vAdmin}[TAB]||vProf)()+'</div><div class="sysfoot"><b>O SISTEMA</b> · Você foi escolhido · Desperte, evolua e conquiste seu lugar</div>';tick()
   if(TAB==='pf'&&PROF3D)maybeInit3D()
   if(TAB==='rk'&&!RANK)loadRank()
   if(TAB==='ar'&&!ARENA)loadArena()
