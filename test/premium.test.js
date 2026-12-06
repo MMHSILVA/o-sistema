@@ -3,15 +3,17 @@ const test = require('node:test'), assert = require('node:assert/strict'), vm = 
 const E = require('../lib/engine');
 const { createServer } = require('../server');
 
-// V2.3.2 — Piloto premium (Viper/Assassino): KayKit Rogue_Hooded (CC0).
-// GLB VENDADO em 2026-12-06 (667 KB, 10 clips) a partir do ZIP baixado
-// pelo navegador, com aprovação do Marcelo depois de dois avisos de
-// segurança. Estes testes cobrem: config no servidor, rota
-// /vendor/characters/, gearVisual com `model`, o arquivo vendado de
-// verdade (clips, ossos medidos, tamanho), loader/mixer/attach/tint no
+// V2.3.2 — Modelos premium (KayKit, CC0) para TODAS as classes e raças.
+// GLBs VENDADOS em 2026-12-06 a partir do ZIP baixado pelo navegador,
+// com aprovação do Marcelo depois de dois avisos de segurança. Estes
+// testes cobrem: config no servidor (um modelo por classe-base,
+// defaultGear, gear por EQUIP id), rota /vendor/characters/, gearVisual
+// com `model`, os arquivos vendados de verdade (clips, ossos medidos,
+// tamanho, textura recolorida escuro+roxo), loader/mixer/attach/tint no
 // cliente (stub de THREE + modelo falso com ossos no estilo
-// KayKit/Rig_Medium) e a ordem de fallback premium → RPM → procedural.
-// A confirmação visual do palco continua pendente (sem Chromium na VM).
+// KayKit/Rig_Medium), escala uniforme, trava anti-branco e a ordem de
+// fallback premium → RPM → procedural. A confirmação visual do palco
+// continua pendente (sem Chromium na VM).
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
 const code = /<script>([\s\S]*)<\/script>/.exec(html)[1];
@@ -29,34 +31,60 @@ function fnSrc(name) {
   throw new Error('não achei o fim de ' + name);
 }
 
-// ---------- 0. config: PREMIUM_CFG no servidor e no /api/meta ----------
-test('premium: config do piloto no servidor (KayKit Rogue_Hooded, CC0, só Assassino)', () => {
+// ---------- 0. config: PREMIUM_CFG no servidor — um modelo por classe ----------
+test('premium: config com um modelo por classe-base (KayKit, CC0)', () => {
   const p = E.D.PREMIUM_CFG;
-  assert.equal(p.path, '/vendor/characters/rogue_hooded.glb');
-  assert.deepEqual(p.classes, ['assassino']);
-  assert.ok(p.clips.includes('Idle'), 'Idle está na lista de clips a manter');
-  assert.ok(p.clips.some(c => /Dualwield_Melee_Attack/.test(c)), 'ataque dual-wield está na lista');
+  assert.deepEqual(Object.keys(p.models).sort(), ['assassino', 'guardiao', 'guerreiro', 'mago', 'paladino'], 'as 5 classes-base têm modelo premium');
+  assert.equal(p.models.assassino.file, 'rogue_hooded.glb');
+  assert.equal(p.models.guerreiro.file, 'barbarian.glb');
+  assert.equal(p.models.mago.file, 'mage.glb');
+  assert.equal(p.models.paladino.file, 'knight.glb');
+  assert.equal(p.models.guardiao.file, 'knight.glb', 'guardião compartilha o Knight (não existe 6º personagem no pack)');
+  for (const [cls, m] of Object.entries(p.models)) {
+    assert.ok(m.clips.includes('Idle'), cls + ': Idle está na lista de clips');
+    assert.ok(m.clips.length >= 9 && m.clips.length <= 10, cls + ': 9-10 clips (' + m.clips.length + ')');
+  }
+  assert.ok(p.models.assassino.clips.some(c => /Dualwield_Melee_Attack/.test(c)), 'assassino: ataque dual-wield');
+  assert.ok(p.models.guerreiro.clips.some(c => /2H_Melee_Attack/.test(c)), 'guerreiro: ataque 2H');
+  assert.ok(p.models.mago.clips.some(c => /Spellcast/.test(c)), 'mago: conjuração');
+  assert.ok(p.models.paladino.clips.includes('Block'), 'paladino: bloqueio');
+  // gear por EQUIP id (slot arma)
   assert.equal(p.gear.adg_couro.file, 'gear/dagger.glb');
   assert.equal(p.gear.adg_couro.attach, 'hand');
   assert.equal(p.gear.adg_couro.side, 'both');
+  assert.equal(p.gear.esp_monarca.file, 'gear/sword_2handed.glb');
+  assert.equal(p.gear.esp_monarca.attach, 'handR');
+  assert.equal(p.gear.caj_iniciante.file, 'gear/staff.glb');
+  assert.equal(p.gear.caj_monarca.file, 'gear/staff.glb');
+  // arma padrão por classe (sem nada equipado no slot arma)
+  assert.deepEqual(p.defaultGear.assassino, [{ file: 'gear/dagger.glb', attach: 'hand', side: 'both', scale: 1 }]);
+  assert.equal(p.defaultGear.guerreiro[0].file, 'gear/axe_2handed.glb');
+  assert.equal(p.defaultGear.mago[0].file, 'gear/staff.glb');
+  assert.equal(p.defaultGear.paladino.length, 2, 'paladino: espada + escudo');
+  assert.equal(p.defaultGear.paladino[1].file, 'gear/shield_round.glb');
+  assert.equal(p.defaultGear.guardiao[1].file, 'gear/shield_square.glb', 'guardião: escudo quadrado (muralha)');
 });
 
-test('premium: /api/meta expõe o piloto e o servidor serve a rota /vendor/characters/', async (t) => {
+test('premium: /api/meta expõe os modelos por classe e o servidor serve /vendor/characters/', async (t) => {
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const meta = await (await fetch(base + '/api/meta')).json();
-  assert.equal(meta.premium.path, '/vendor/characters/rogue_hooded.glb');
-  assert.deepEqual(meta.premium.classes, ['assassino']);
-  assert.ok(meta.premium.clips.includes('Idle'));
-  // Com o GLB vendado, a rota devolve 200 com model/gltf-binary; sem
-  // ele, aceita a pasta e devolve 404 (não 403).
-  const glbPath = path.join(__dirname, '..', 'public', 'vendor', 'characters', 'rogue_hooded.glb');
-  const miss = await fetch(base + '/vendor/characters/rogue_hooded.glb');
-  if (fs.existsSync(glbPath)) {
-    assert.equal(miss.status, 200, 'GLB vendado é servido');
-    assert.match(miss.headers.get('content-type') || '', /model\/gltf-binary/, 'content-type do GLB');
-  } else {
-    assert.equal(miss.status, 404, 'personagem ausente dá 404, não 403 — a rota aceita characters/');
+  assert.equal(meta.premium.models.assassino.file, 'rogue_hooded.glb');
+  assert.equal(meta.premium.models.guerreiro.file, 'barbarian.glb');
+  assert.equal(meta.premium.models.mago.file, 'mage.glb');
+  assert.equal(meta.premium.models.paladino.file, 'knight.glb');
+  assert.equal(meta.premium.models.guardiao.file, 'knight.glb');
+  assert.ok(meta.premium.models.assassino.clips.includes('Idle'));
+  assert.equal(meta.premium.defaultGear.paladino[1].file, 'gear/shield_round.glb');
+  // Cada GLB vendado é servido com 200 e model/gltf-binary.
+  for (const f of ['rogue_hooded.glb', 'barbarian.glb', 'mage.glb', 'knight.glb']) {
+    const r = await fetch(base + '/vendor/characters/' + f);
+    assert.equal(r.status, 200, f + ' é servido');
+    assert.match(r.headers.get('content-type') || '', /model\/gltf-binary/, 'content-type do GLB ' + f);
+  }
+  for (const f of ['gear/dagger.glb', 'gear/axe_2handed.glb', 'gear/staff.glb', 'gear/sword_1handed.glb', 'gear/shield_round.glb', 'gear/shield_square.glb']) {
+    const r = await fetch(base + '/vendor/characters/' + f);
+    assert.equal(r.status, 200, f + ' é servido');
   }
   const png = await fetch(base + '/vendor/characters/x.png');
   assert.equal(png.status, 403, 'só .glb é servido de characters/');
@@ -70,7 +98,7 @@ test('premium: /api/meta expõe o piloto e o servidor serve a rota /vendor/chara
 });
 
 // ---------- 1. gearVisual devolve o modelo 3D da arma ----------
-test('premium: gearVisual devolve {modelo, escala, attach} para a adaga equipada', () => {
+test('premium: gearVisual devolve {modelo, escala, attach} para a arma equipada (todas as classes)', () => {
   const T0 = Date.UTC(2026, 11, 7, 15, 0, 0);
   const S = E.newState(T0);
   S.equip = { frame: '', aura: '', gear: { arma: 'adg_couro' } };
@@ -78,70 +106,87 @@ test('premium: gearVisual devolve {modelo, escala, attach} para a adaga equipada
   const arma = gv.find(g => g.slot === 'arma');
   assert.equal(arma.item.id, 'adg_couro');
   assert.deepEqual(arma.model, { file: 'gear/dagger.glb', attach: 'hand', side: 'both', scale: 1 });
-  for (const g of gv.filter(g => g.slot !== 'arma')) assert.equal(g.model, null, g.slot + ' não tem modelo 3D no piloto');
+  for (const g of gv.filter(g => g.slot !== 'arma')) assert.equal(g.model, null, g.slot + ' não tem modelo 3D');
   const S2 = E.newState(T0);
   S2.equip = { frame: '', aura: '', gear: {} };
-  assert.equal(E.gearVisual(S2).find(g => g.slot === 'arma').model, null, 'sem arma equipada, sem modelo');
+  assert.equal(E.gearVisual(S2).find(g => g.slot === 'arma').model, null, 'sem arma equipada, sem modelo (o padrão da classe vem do defaultGear no cliente)');
+  // Espada do Monarca (guerreiro) → espada 2H na mão direita.
+  const S3 = E.newState(T0);
+  S3.equip = { frame: '', aura: '', gear: { arma: 'esp_monarca' } };
+  assert.deepEqual(E.gearVisual(S3).find(g => g.slot === 'arma').model, { file: 'gear/sword_2handed.glb', attach: 'handR', side: 'right', scale: 0.75 });
+  // Cajado Iniciante (mago) → cajado na mão direita.
+  const S4 = E.newState(T0);
+  S4.equip = { frame: '', aura: '', gear: { arma: 'caj_iniciante' } };
+  assert.deepEqual(E.gearVisual(S4).find(g => g.slot === 'arma').model, { file: 'gear/staff.glb', attach: 'handR', side: 'right', scale: 0.8 });
+  // Paladino/guardião não têm arma no EQUIP (só escudo/muralha no slot
+  // armadura) — o gearVisual não inventa arma; o padrão vem do cliente.
+  const S5 = E.newState(T0);
+  S5.equip = { frame: '', aura: '', gear: { armadura: 'esc_couro' } };
+  assert.equal(E.gearVisual(S5).find(g => g.slot === 'arma').model, null, 'paladino sem arma equipada: sem modelo no gearVisual');
 });
 
-// ---------- 2. README de origem e orçamento do GLB ----------
-test('premium: README de origem CC0 em vendor/characters/ e orçamento do GLB', () => {
+// ---------- 2. README de origem e orçamento dos GLBs ----------
+test('premium: README de origem CC0 em vendor/characters/ e orçamento dos GLBs', () => {
   const dir = path.join(__dirname, '..', 'public', 'vendor', 'characters');
   const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
   assert.match(readme, /CC0/, 'licença CC0 registrada');
-  assert.match(readme, /Rogue_Hooded/, 'modelo documentado');
-  assert.match(readme, /rogue_hooded\.glb/, 'arquivo esperado documentado');
-  const glb = path.join(dir, 'rogue_hooded.glb');
-  if (!fs.existsSync(glb)) {
-    assert.match(readme, /AINDA NÃO VENDADO/, 'sem o arquivo, o README diz que a vendagem está bloqueada/pendente');
-    return;
+  for (const f of ['rogue_hooded.glb', 'barbarian.glb', 'mage.glb', 'knight.glb']) {
+    assert.match(readme, new RegExp(f.replace('.', '\\.')), 'modelo ' + f + ' documentado');
+    const glb = path.join(dir, f);
+    assert.ok(fs.existsSync(glb), f + ' vendado');
+    const st = fs.statSync(glb);
+    assert.ok(st.size < 750 * 1024, f + ' limpo < 750KB (atual: ' + st.size + ' bytes)');
+    const buf = fs.readFileSync(glb);
+    assert.equal(buf.slice(0, 4).toString('ascii'), 'glTF', f + ' é um GLB');
+    const jsonLen = buf.readUInt32LE(12);
+    const json = JSON.parse(buf.slice(20, 20 + jsonLen).toString('utf8'));
+    assert.ok(Array.isArray(json.animations) && json.animations.length > 0, f + ' tem animações');
+    assert.ok(json.animations.some(a => /idle/i.test(a.name || '')), f + ' tem clip Idle');
+    assert.ok(json.nodes && json.nodes.some(n => /hand/i.test(n.name || '')), f + ' tem ossos de mão para o attach');
   }
-  // Com o arquivo no repo, o orçamento vale: piloto < 1 MB, GLB válido,
-  // com os clips do piloto (o bruto de 3,6 MB não pode subir).
-  const st = fs.statSync(glb);
-  assert.ok(st.size < 1024 * 1024, 'rogue_hooded.glb limpo < 1MB (atual: ' + st.size + ' bytes)');
-  const buf = fs.readFileSync(glb);
-  assert.equal(buf.slice(0, 4).toString('ascii'), 'glTF', 'é um GLB');
-  const jsonLen = buf.readUInt32LE(12);
-  const json = JSON.parse(buf.slice(20, 20 + jsonLen).toString('utf8'));
-  assert.ok(Array.isArray(json.animations) && json.animations.length > 0, 'GLB tem animações');
-  assert.ok(json.animations.some(a => /idle/i.test(a.name || '')), 'tem clip Idle');
-  assert.ok(json.nodes && json.nodes.some(n => /hand/i.test(n.name || '')), 'tem ossos de mão para o attach');
+  for (const f of ['gear/dagger.glb', 'gear/axe_2handed.glb', 'gear/staff.glb', 'gear/sword_1handed.glb', 'gear/shield_round.glb', 'gear/shield_square.glb']) {
+    assert.ok(fs.existsSync(path.join(dir, f)), f + ' vendado');
+  }
 });
 
-// ---------- 2b. GLB vendado: medidas reais do arquivo ----------
-test('premium: GLB vendado tem os 10 clips do piloto, os ossos medidos e nenhuma arma do pack', () => {
+// ---------- 2b. GLBs vendados: clips, ossos e textura recolorida ----------
+test('premium: GLBs vendados têm os clips da config, os ossos medidos e textura embutida', () => {
   const dir = path.join(__dirname, '..', 'public', 'vendor', 'characters');
-  const glbPath = path.join(dir, 'rogue_hooded.glb');
-  if (!fs.existsSync(glbPath)) return; // sem o arquivo, o teste do README cobre o estado
-  const buf = fs.readFileSync(glbPath);
-  assert.equal(buf.slice(0, 4).toString('ascii'), 'glTF', 'é um GLB');
-  assert.ok(buf.length < 1024 * 1024, 'GLB limpo < 1MB (atual: ' + buf.length + ' bytes)');
-  const jsonLen = buf.readUInt32LE(12);
-  const json = JSON.parse(buf.slice(20, 20 + jsonLen).toString('utf8'));
-  assert.deepEqual((json.animations || []).map(a => a.name).sort(), [...E.D.PREMIUM_CFG.clips].sort(), 'só os 10 clips do piloto');
-  const nodeNames = (json.nodes || []).map(n => n.name || '');
-  for (const b of ['head', 'hand.l', 'hand.r', 'handslot.l', 'handslot.r', 'chest', 'spine', 'hips', 'upperarm.l', 'upperarm.r']) {
-    assert.ok(nodeNames.includes(b), 'osso ' + b + ' existe no GLB');
+  const bones = ['head', 'hand.l', 'hand.r', 'handslot.l', 'handslot.r', 'chest', 'spine', 'hips', 'upperarm.l', 'upperarm.r'];
+  for (const [cls, m] of Object.entries(E.D.PREMIUM_CFG.models)) {
+    const glbPath = path.join(dir, m.file);
+    assert.ok(fs.existsSync(glbPath), cls + ': ' + m.file + ' vendado');
+    const buf = fs.readFileSync(glbPath);
+    assert.ok(buf.length < 750 * 1024, cls + ': GLB limpo < 750KB (atual: ' + buf.length + ' bytes)');
+    const jsonLen = buf.readUInt32LE(12);
+    const json = JSON.parse(buf.slice(20, 20 + jsonLen).toString('utf8'));
+    assert.deepEqual((json.animations || []).map(a => a.name).sort(), [...m.clips].sort(), cls + ': só os clips da config');
+    const nodeNames = (json.nodes || []).map(n => n.name || '');
+    for (const b of bones) assert.ok(nodeNames.includes(b), cls + ': osso ' + b + ' existe no GLB');
+    assert.equal((json.materials || []).length, 1, cls + ': um material (atlas único)');
+    assert.equal((json.images || []).length, 1, cls + ': uma imagem');
+    assert.ok(json.images[0].bufferView !== undefined && json.images[0].uri === undefined, cls + ': textura embutida, sem URI externa');
   }
-  // as armas do pack foram soltas: os nós continuam, mas sem mesh
-  for (const p of ['Knife', 'Knife_Offhand', '1H_Crossbow', '2H_Crossbow', 'Throwable']) {
-    const n = (json.nodes || []).find(x => x.name === p);
-    assert.ok(n && n.mesh === undefined, p + ' está sem mesh (a arma é presa pelo gear, não pelo modelo)');
+  // guardião compartilha o arquivo do paladino (sem duplicar)
+  assert.equal(E.D.PREMIUM_CFG.models.guardiao.file, E.D.PREMIUM_CFG.models.paladino.file);
+  // armas: GLB válido, 1 mesh, textura embutida
+  for (const f of ['gear/dagger.glb', 'gear/axe_1handed.glb', 'gear/axe_2handed.glb', 'gear/staff.glb', 'gear/wand.glb', 'gear/sword_1handed.glb', 'gear/sword_2handed.glb', 'gear/shield_round.glb', 'gear/shield_square.glb']) {
+    const p = path.join(dir, f);
+    assert.ok(fs.existsSync(p), f + ' vendado');
+    const b = fs.readFileSync(p);
+    assert.equal(b.slice(0, 4).toString('ascii'), 'glTF', f + ' é um GLB');
+    const len = b.readUInt32LE(12);
+    const j = JSON.parse(b.slice(20, 20 + len).toString('utf8'));
+    assert.equal((j.meshes || []).length, 1, f + ' tem 1 mesh');
+    assert.ok(j.images && j.images[0] && j.images[0].bufferView !== undefined, f + ': textura embutida');
   }
-  assert.equal((json.materials || []).length, 1, 'um material (atlas único)');
-  assert.equal(json.materials[0].name, 'rogue_texture', 'atlas rogue_texture');
-  assert.equal((json.images || []).length, 1, 'uma imagem');
-  assert.ok(json.images[0].bufferView !== undefined && json.images[0].uri === undefined, 'textura embutida, sem URI externa');
-  // adaga vendada: GLB válido, 1 mesh, textura embutida
-  const dgPath = path.join(dir, 'gear', 'dagger.glb');
-  assert.ok(fs.existsSync(dgPath), 'gear/dagger.glb vendado');
-  const dg = fs.readFileSync(dgPath);
-  assert.equal(dg.slice(0, 4).toString('ascii'), 'glTF', 'dagger é um GLB');
-  const dgLen = dg.readUInt32LE(12);
-  const dj = JSON.parse(dg.slice(20, 20 + dgLen).toString('utf8'));
-  assert.equal((dj.meshes || []).length, 1, 'dagger tem 1 mesh');
-  assert.ok(dj.images && dj.images[0] && dj.images[0].bufferView !== undefined, 'textura da dagger embutida');
+  // chapéu do mago reduzido no GLB (escala 0,6 assada no nó Mage_Hat)
+  const mageBuf = fs.readFileSync(path.join(dir, 'mage.glb'));
+  const mageLen = mageBuf.readUInt32LE(12);
+  const mageJson = JSON.parse(mageBuf.slice(20, 20 + mageLen).toString('utf8'));
+  const hat = (mageJson.nodes || []).find(n => n.name === 'Mage_Hat');
+  assert.ok(hat, 'nó Mage_Hat existe');
+  assert.deepEqual(hat.scale, [0.6, 0.6, 0.6], 'chapéu do mago reduzido para caber no palco');
 });
 
 // ---------- 3. cliente: stub de THREE + modelo premium falso ----------
@@ -283,29 +328,41 @@ function bootPremiumCtx() {
     outfitMat=new THREE.MeshStandardMaterial({name:'Rogue_Hooded_Body',color:'#ffffff'});
     eyeMat=new THREE.MeshStandardMaterial({name:'Rogue_Hooded_Eye',color:'#ffffff'});
     globalThis.__t={fakePremium,skinMat,outfitMat,eyeMat};
-    return {meta:!!META,premiumPath:META&&META.premium&&META.premium.path};
+    return {meta:!!META,premiumModels:META&&META.premium&&META.premium.models};
   })()`;
 }
 
-test('premium: premiumUrl só vale para Assassino (e nunca no modo leve)', async (t) => {
+test('premium: premiumUrl vale para as 5 classes (e nunca no modo leve)', async (t) => {
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const ctx = makeCtx(base, {});
   const out = await ctx.run(bootPremiumCtx());
   assert.equal(out.meta, true, 'META carregou do /api/meta');
-  assert.equal(out.premiumPath, '/vendor/characters/rogue_hooded.glb');
+  assert.equal(out.premiumModels.assassino.file, 'rogue_hooded.glb');
+  assert.equal(out.premiumModels.guardiao.file, 'knight.glb');
   const res = await ctx.runMore(`;(async()=>{
     const o={};
-    CRE.clsIntent='assassino'; CRE.lite=false; o.assassino=premiumUrl();
-    CRE.clsIntent='guerreiro'; o.guerreiro=premiumUrl();
+    CRE.lite=false;
+    for(const c of ['assassino','guerreiro','mago','paladino','guardiao']){CRE.clsIntent=c;o[c]=premiumUrl()}
+    CRE.clsIntent='berserker'; o.berserker=premiumUrl();
+    CRE.clsIntent='feiticeiro'; o.feiticeiro=premiumUrl();
+    CRE.clsIntent='templario'; o.templario=premiumUrl();
     CRE.clsIntent=''; o.semClasse=premiumUrl();
+    CRE.clsIntent='arqueiro'; o.inexistente=premiumUrl();
     CRE.clsIntent='assassino'; CRE.lite=true; o.lite=premiumUrl();
     CRE.lite=false;
     return o;
   })()`);
   assert.equal(res.assassino, '/vendor/characters/rogue_hooded.glb');
-  assert.equal(res.guerreiro, '', 'Guerreiro continua no RPM');
+  assert.equal(res.guerreiro, '/vendor/characters/barbarian.glb');
+  assert.equal(res.mago, '/vendor/characters/mage.glb');
+  assert.equal(res.paladino, '/vendor/characters/knight.glb');
+  assert.equal(res.guardiao, '/vendor/characters/knight.glb', 'guardião usa o mesmo Knight');
+  assert.equal(res.berserker, '/vendor/characters/barbarian.glb', 'evolução usa o modelo da classe-base');
+  assert.equal(res.feiticeiro, '/vendor/characters/mage.glb', 'evolução do mago usa o Mage');
+  assert.equal(res.templario, '/vendor/characters/knight.glb', 'evolução do paladino usa o Knight');
   assert.equal(res.semClasse, '', 'sem classe pretendida, sem premium');
+  assert.equal(res.inexistente, '', 'classe inexistente, sem premium');
   assert.equal(res.lite, '', 'modo leve nunca usa o premium');
 });
 
@@ -403,6 +460,75 @@ test('premium: attachPremiumGear prende uma adaga em cada mão (e nada sem arma/
   assert.equal(res.naoPremium, false, 'fora do modelo premium, nada é preso');
 });
 
+test('premium: attachPremiumGear prende espada+escudo do paladino (defaultGear) e espada 2H do guerreiro', async (t) => {
+  const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const ctx = makeCtx(base, {});
+  await ctx.run(bootPremiumCtx());
+  const res = await ctx.runMore(`;(async()=>{
+    const o={};
+    // Paladino sem arma equipada: defaultGear (espada direita + escudo esquerda).
+    C3D.group=globalThis.__t.fakePremium(); C3D.premium=true;
+    CRE.clsIntent='paladino';
+    o.paladino=attachPremiumGear([]);
+    const handL=C3D.group.getObjectByName('mixamorig:LeftHand');
+    const handR=C3D.group.getObjectByName('mixamorig:RightHand');
+    o.espadaNaDireita=handR.children.length;
+    o.escudoNaEsquerda=handL.children.length;
+    o.espadaKids=handR.children[0] ? handR.children[0].children.length : 0;
+    o.escudoKids=handL.children[0] ? handL.children[0].children.length : 0;
+    o.parts=(C3D.gearParts||[]).length;
+    // Guerreiro com a Espada do Monarca equipada: espada 2H só na direita.
+    C3D.group=globalThis.__t.fakePremium(); C3D.premium=true;
+    CRE.clsIntent='guerreiro';
+    const gv=[{slot:'arma',label:'Arma',item:{id:'esp_monarca',n:'Espada do Monarca',rar:4,color:'#f59e0b'},model:{file:'gear/sword_2handed.glb',attach:'handR',side:'right',scale:0.75}}];
+    o.guerreiro=attachPremiumGear(gv);
+    const hL2=C3D.group.getObjectByName('mixamorig:LeftHand');
+    const hR2=C3D.group.getObjectByName('mixamorig:RightHand');
+    o.espada2H=hR2.children.length; o.maoEsquerdaVazia=hL2.children.length;
+    return o;
+  })()`);
+  assert.equal(res.paladino, true, 'paladino ganha espada+escudo do defaultGear');
+  assert.equal(res.espadaNaDireita, 1, 'espada na mão direita');
+  assert.equal(res.escudoNaEsquerda, 1, 'escudo na mão esquerda');
+  assert.equal(res.espadaKids, 4, 'espada procedural tem lâmina + ponta + guarda + punho');
+  assert.equal(res.escudoKids, 2, 'escudo procedural tem disco + boss');
+  assert.equal(res.parts, 2, 'gearParts guarda as 2 peças');
+  assert.equal(res.guerreiro, true, 'guerreiro com espada equipada');
+  assert.equal(res.espada2H, 1, 'espada 2H na mão direita');
+  assert.equal(res.maoEsquerdaVazia, 0, 'espada 2H não duplica na esquerda');
+});
+
+test('premium: applyRaceToPremium usa os offsets de cada modelo (halo do mago acima do chapéu)', async (t) => {
+  const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const ctx = makeCtx(base, {});
+  await ctx.run(bootPremiumCtx());
+  const res = await ctx.runMore(`;(async()=>{
+    const o={};
+    CRE.race='celestial';
+    // Mago: halo acima da ponta do chapéu (y 1.85, raio 0.30).
+    C3D.group=globalThis.__t.fakePremium(); C3D.premium=true; C3D.premiumFile='mage.glb';
+    applyRaceToPremium();
+    const head=C3D.group.getObjectByName('mixamorig:Head');
+    const halo=head.children.find(c=>c.geometry&&c.geometry.type==='TorusGeometry');
+    o.haloMago=halo?{y:halo.position.y,r:halo.geometry.args[0]}:null;
+    // Cavaleiro: halo acima do elmo (y 0.45, raio 0.26).
+    C3D.group=globalThis.__t.fakePremium(); C3D.premium=true; C3D.premiumFile='knight.glb';
+    applyRaceToPremium();
+    const head2=C3D.group.getObjectByName('mixamorig:Head');
+    const halo2=head2.children.find(c=>c.geometry&&c.geometry.type==='TorusGeometry');
+    o.haloKnight=halo2?{y:halo2.position.y,r:halo2.geometry.args[0]}:null;
+    return o;
+  })()`);
+  // (objetos criados no contexto VM têm protótipo diferente — comparar
+  // por campo, não por deepStrictEqual)
+  assert.equal(res.haloMago.y, 1.85, 'halo do mago acima do chapéu');
+  assert.equal(res.haloMago.r, 0.3, 'raio do halo do mago');
+  assert.equal(res.haloKnight.y, 0.45, 'halo do cavaleiro acima do elmo');
+  assert.equal(res.haloKnight.r, 0.26, 'raio do halo do cavaleiro');
+});
+
 test('premium: disposeMixer para o mixer antigo e o animate3D o atualiza', async (t) => {
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
@@ -452,21 +578,28 @@ test('premium: loadPremium falha sem o GLB; com o GLB, o stub não tem GLTFLoade
   // Fonte: o loader espelha o loadRPM (sonda + Box3 + mixer + Idle).
   const src = fnSrc('loadPremium');
   assert.match(src, /rpmProbe/, 'loadPremium usa a sonda rpmProbe');
-  assert.match(src, /new THREE\.Box3/, 'loadPremium normaliza por Box3');
+  assert.match(src, /new THREE\.Box3/, 'loadPremium centraliza por Box3');
   assert.match(src, /updateMatrixWorld/, 'loadPremium atualiza as matrizes dos ossos antes do Box3 (box errado sem isto)');
   assert.match(src, /AnimationMixer/, 'loadPremium cria o AnimationMixer');
   assert.match(src, /idle/i, 'loadPremium toca o clip Idle');
-  assert.match(src, /attachPremiumGear/, 'loadPremium prende as adagas');
-  assert.match(src, /loadPremiumGear/, 'loadPremium tenta a adaga KayKit vendada');
-  // Fonte: a adaga KayKit é buscada por sonda e clonada para cada mão.
+  assert.match(src, /attachPremiumGear/, 'loadPremium prende as armas');
+  assert.match(src, /loadPremiumGear/, 'loadPremium tenta as armas KayKit vendadas');
+  // Fonte: escala UNIFORME (não normalizar pela altura do Box3 — o
+  // chapéu do mago encolheria o mago) + trava anti-branco (sem mapa, a
+  // cor cai para roxo escuro em vez de branco).
+  assert.match(src, /PREMIUM_SCALE/, 'loadPremium usa a escala uniforme PREMIUM_SCALE');
+  assert.doesNotMatch(src, /2\.1\/Math\.max/, 'loadPremium NÃO normaliza pela altura do Box3');
+  assert.match(src, /#241631/, 'loadPremium: material sem mapa cai para roxo escuro (nunca branco)');
+  // Fonte: as armas KayKit são buscadas por sonda e clonadas para cada mão.
   const gear = fnSrc('loadPremiumGear');
-  assert.match(gear, /rpmProbe/, 'loadPremiumGear sonda a adaga vendada');
-  assert.match(gear, /clone\(true\)/, 'loadPremiumGear clona a adaga para cada mão');
+  assert.match(gear, /rpmProbe/, 'loadPremiumGear sonda as armas vendadas');
+  assert.match(gear, /clone\(true\)/, 'loadPremiumGear clona a arma para cada mão');
+  assert.match(gear, /PREMIUM_GEAR_BUFS/, 'loadPremiumGear tem cache por arquivo');
   // Fonte: refreshStage tenta o premium ANTES do RPM.
   const rs = fnSrc('refreshStage');
   assert.ok(rs.indexOf('loadPremium') !== -1 && rs.indexOf('loadPremium') < rs.indexOf('rpmStageUrls'), 'refreshStage tenta o premium antes do RPM');
-  // Fonte: no premium, a arma em exposição some (já está na mão).
-  assert.match(code, /C3D\.premium&&clsId==='assassino'/, 'arma em exposição some no Assassino premium');
+  // Fonte: no premium (qualquer classe), a arma em exposição some (já está na mão).
+  assert.match(code, /if\(cls&&!C3D\.premium\)/, 'arma em exposição some em qualquer classe premium');
   // Fonte: a raça despacha para o ramo premium.
   assert.match(fnSrc('applyRaceToModel'), /applyRaceToPremium/, 'applyRaceToModel despacha para o premium');
 });
