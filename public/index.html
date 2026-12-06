@@ -46,28 +46,8 @@ body[data-fx="0"] .au,body[data-fx="0"] .lg{animation:none}
 .hero{text-align:center;padding:18px 8px 4px}.hero h1{font-size:34px;letter-spacing:.18em;margin:0;color:var(--c);text-shadow:0 0 24px var(--c)}.hero p{color:var(--dm);margin:6px 0 0}
 button.google{background:#fff;color:#111;border-color:#fff;font-weight:700;width:100%}
 button.google:hover{border-color:#fff}
-.race{border-left:4px solid var(--k,var(--c))}.race[aria-pressed=true]{background:color-mix(in srgb,var(--k) 22%,var(--p2));border-color:var(--k)}
-.race .blk{color:var(--bad);text-decoration:line-through}
-/* ---------- criação: card de raça, prévia e aparência ---------- */
-.procon{list-style:none;margin:6px 0 0;padding:0}
-.procon li{display:flex;gap:7px;align-items:flex-start;padding:3px 0;font-size:13px}
-.procon .pi{flex:none;font-weight:800;width:16px;text-align:center}
-.procon .pi.g{color:var(--ok)}.procon .pi.r{color:var(--bad)}
-.vsrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px}
-.vsrow .vs{flex:1;min-width:130px;border:1px solid var(--ln);border-radius:8px;padding:6px 8px}
-.vsrow .vs b{font-size:13px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+/* ---------- criação: prévia ---------- */
 .chipok{font-size:12px;border:1px solid var(--c);border-radius:20px;padding:2px 9px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
-.chipblk{font-size:12px;border:1px solid var(--ln);border-radius:20px;padding:2px 9px;color:var(--dm);text-decoration:line-through}
-.preview{border:2px solid var(--pc,#a855f7);border-radius:14px;padding:14px;background:radial-gradient(220px 160px at 50% 0%,color-mix(in srgb,var(--pc,#a855f7) 22%,transparent),var(--p) 70%);box-shadow:0 0 22px color-mix(in srgb,var(--pc,#a855f7) 30%,transparent)}
-.modecard{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;flex:1;min-width:150px}
-.modecard .mic{font-size:22px;flex:none}
-.modecard small{display:block;color:var(--dm);font-size:12px}
-.optgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
-.optcard{padding:8px 4px;text-align:center;min-height:56px}
-.optcard .swd{width:26px;height:26px;border-radius:50%;margin:0 auto 4px;border:2px solid var(--ln)}
-.optcard .onm{font-size:12px;display:block}
-.optcard[aria-pressed=true]{outline:2px solid var(--c);outline-offset:1px;border-color:var(--c)}
 #awakeOv{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#000;z-index:20;text-align:center;padding:20px}
 #awakeOv.on{display:flex}
 .portal{width:220px;height:220px;border-radius:50%;border:4px solid var(--ac,#3aa0ff);box-shadow:0 0 60px var(--ac,#3aa0ff),inset 0 0 60px var(--ac,#3aa0ff);animation:portal 3.5s ease forwards;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -151,7 +131,7 @@ a{color:var(--c)}small{color:var(--dm)}
 .sk .bar{margin:6px 0 2px}
 .spbar{height:7px;background:#0b0d12;border:1px solid var(--ln);border-radius:5px;margin:4px 0;overflow:hidden}
 .spbar>i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#000),var(--c))}
-/* ---------- tema Opção 1: roxo neon de base, cor da classe + raça ---------- */
+/* ---------- tema Opção 1: roxo neon de base, cor da classe ---------- */
 .ccard{border-color:var(--kc,var(--c));background:linear-gradient(160deg,color-mix(in srgb,var(--kc,#a855f7) 16%,var(--p)),var(--p) 65%);box-shadow:0 0 16px color-mix(in srgb,var(--kr,var(--c)) 32%,transparent)}
 .podc.ccard{border-width:2px}
 .tabs button{display:flex;align-items:center;gap:6px;white-space:nowrap}
@@ -198,7 +178,6 @@ img,svg,video,canvas{max-width:100%;height:auto}
 /* Celular pequeno (até 480px): ataques e aparência em 1–2 colunas. */
 @media (max-width:480px){
   .atk{grid-template-columns:1fr}
-  .optgrid{grid-template-columns:repeat(2,1fr)}
 }
 /* Tablet (641–1024px): intermediário — conteúdo mais largo, grades com mais colunas. */
 @media (min-width:641px) and (max-width:1024px){
@@ -227,7 +206,7 @@ img,svg,video,canvas{max-width:100%;height:auto}
 /* ---------- V2.2: criação — Dark Fantasy + Futuristic System + 3D ---------- */
 /* Mundo medieval escuro (pedra, névoa, portal) + interface System (painéis
    holográficos translúcidos, ciano padrão, fundo preto/grafite azulado).
-   UM SÓ ESTILO: só a cor muda por raça/classe (--pc raça, --cc classe). */
+   UM SÓ ESTILO: só a cor muda por classe (--pc e --cc: cor da classe). */
 .term{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#05080f;border:1px solid #1d3a4d;border-radius:10px;padding:10px 12px;margin-top:10px;box-shadow:0 0 18px #0e749022 inset}
 .term .tline{display:block;color:#7dd3fc;font-size:13px;letter-spacing:.06em;animation:fadein .8s ease both}
 .term .tline.ok{color:#a5f3c8;margin-top:4px;animation-delay:.9s}
@@ -244,8 +223,6 @@ img,svg,video,canvas{max-width:100%;height:auto}
 .wz-nav{grid-column:1/-1;display:flex;gap:8px;justify-content:space-between}
 .wz-nav button{flex:1;min-height:44px}
 .wz-nav span{flex:1}
-.classcard.blocked{opacity:.75;border-style:dashed}
-.classcard.blocked b{opacity:.85}
 .cattabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .cattab{min-height:44px;flex:1;min-width:70px;border:1px solid #2b2f38;background:#0b0e14;color:#c8d0dc;border-radius:10px;font-weight:600}
 .cattab.on{border-color:#7dd3fc;color:#fff;box-shadow:0 0 12px #0e749055}
@@ -346,24 +323,26 @@ const RC=['#9aa3b2','#4ade80','#3b9eff','#a855f7','#f59e0b','#ff4d6d'];
 // e servidos pelo proprio servidor — ver public/vendor/icons/README.md.
 // ic(k) devolve <img>; se a imagem falhar, icfb() troca por um SVG
 // simples embutido (ICFB) — nenhum slot fica vazio.
-const ICONS={perfil:'tab-perfil',habilidades:'tab-habilidades',equipamentos:'tab-equipamentos',arena:'tab-arena',ranking:'tab-ranking',missoes:'tab-missoes',dungeon:'tab-dungeon',mundo:'tab-mundo',guilda:'tab-guilda',sombras:'tab-sombras',loja:'tab-loja',conta:'tab-conta',adm:'tab-adm',spark:'spark',swords:'tab-arena',trophy:'tab-ranking',scroll:'scroll',flag:'tab-guilda',globe:'tab-mundo',shield:'skill-passiva',muscle:'muscle',crown:'crown',ghost:'tab-sombras',gems:'gems',cog:'tab-conta',skull:'skull',armor:'tab-equipamentos',bolt:'skill-ativa',coins:'coins',flame:'step-despertar',pencil:'step-personalizacao',person:'tab-perfil',portal:'tab-dungeon','elfo':'elfo','demonio':'demonio','celestial':'celestial','out-manto':'out-manto','out-tunica':'out-tunica','out-arcano':'out-arcano','out-couro':'out-couro','slot-arma':'slot-arma','slot-elmo':'slot-elmo','slot-luvas':'slot-luvas','slot-botas':'slot-botas','slot-acessorio':'slot-acessorio'};
+const ICONS={perfil:'tab-perfil',habilidades:'tab-habilidades',equipamentos:'tab-equipamentos',arena:'tab-arena',ranking:'tab-ranking',missoes:'tab-missoes',dungeon:'tab-dungeon',mundo:'tab-mundo',guilda:'tab-guilda',sombras:'tab-sombras',loja:'tab-loja',conta:'tab-conta',adm:'tab-adm',spark:'spark',swords:'tab-arena',trophy:'tab-ranking',scroll:'scroll',flag:'tab-guilda',globe:'tab-mundo',shield:'skill-passiva',muscle:'muscle',crown:'crown',ghost:'tab-sombras',gems:'gems',cog:'tab-conta',skull:'skull',armor:'tab-equipamentos',bolt:'skill-ativa',coins:'coins',flame:'step-despertar',person:'tab-perfil',portal:'tab-dungeon','slot-arma':'slot-arma','slot-elmo':'slot-elmo','slot-luvas':'slot-luvas','slot-botas':'slot-botas','slot-acessorio':'slot-acessorio'};
 function ic(k){const f=ICONS[k]||k;return `<img class="icn" src="/vendor/icons/${f}.png" alt="" loading="lazy" onerror="icfb(this,'${k}')">`}
 const ICFB={spark:'<svg class="icn" viewBox="0 0 24 24" fill="#38bdf8"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>',swords:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg>',trophy:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v4a5 5 0 0 1-10 0zM7 5H4.5v1.5a2.5 2.5 0 0 0 2.5 2.5M17 5h2.5V6.5A2.5 2.5 0 0 1 17 9M12 12v3M8.5 18h7M10 21h4"/></svg>',shield:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg>',bolt:'<svg class="icn" viewBox="0 0 24 24" fill="#38bdf8"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',scroll:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><path d="M6 3h9a3 3 0 0 1 3 3v15l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>',muscle:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"><path d="M6 20v-5l3-2 3 3 3-2 3-6M18 4l2 2"/></svg>',ghost:'<svg class="icn" viewBox="0 0 24 24" fill="#f472b6"><path d="M12 2a7 7 0 0 0-7 7v11l2.5-2 2.5 2 2.5-2 2.5 2 2.5-2V9a7 7 0 0 0-7-7z"/></svg>',coins:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><circle cx="9" cy="9" r="6"/><circle cx="16" cy="15" r="5"/></svg>',crown:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"><path d="M3 8l4 3 5-6 5 6 4-3-1.5 10h-15z"/></svg>',globe:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',flag:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v20M6 3h12l-3 4 3 4H6"/></svg>',cog:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 2.4"/></svg>',skull:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="12" cy="11" r="8"/><circle cx="9" cy="10" r="1" fill="#94a3b8"/><circle cx="15" cy="10" r="1" fill="#94a3b8"/></svg>',dungeon:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linejoin="round"><path d="M4 21V9l8-6 8 6v12h-5v-6h-6v6z"/></svg>',gems:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round"><path d="M7 3h10l4 6-9 12L3 9z"/></svg>'};
 function icfb(el,k){const s=ICFB[k]||ICFB.spark;if(el&&el.outerHTML!==undefined)el.outerHTML=s}
 const QUEST_ICON={1:'q-flexoes',2:'q-abdominais',3:'q-agachamentos',4:'q-correr',5:'q-academia',6:'q-estudar',7:'q-ler',8:'q-trabalhar'};
 const QUEST_CAT_ICON={fisico:'q-fisico',mente:'q-mente',trabalho:'q-trabalhar',outro:'scroll'};
 function questIcon(q){return ic(QUEST_ICON[q.id]||QUEST_CAT_ICON[q.cat]||'scroll')}
-const RACE_ICON={humano:'person',elfo:'elfo',demonio:'demonio',celestial:'celestial',sombra:'ghost'};
 const SECH_ICON={'✦':'spark','⚔':'swords','★':'trophy','▤':'scroll','⚑':'flag','◈':'dungeon','✧':'globe','🛡':'shield','💪':'muscle','👑':'crown','◐':'ghost','◆':'gems','⚙':'cog','🏆':'trophy','💀':'skull','⬡':'armor'};
-const SK=['#f2c6a0','#e0a878','#c98b5a','#a96a3c','#7b4a28','#4b2c18'],SKN=['Clara','Bege','Morena clara','Morena','Marrom','Escura'],HR=['#1a1a1a','#4a2c12','#8b5a2b','#d9b36c','#c0392b','#e8e8ee'],HRN=['Preto','Castanho escuro','Castanho','Loiro','Ruivo','Branco'],EYC=['#3b2f2f','#2f6b3a','#2f5a8a','#7a5a2b','#6b3a8a','#8a8a8a'],EYN=['Castanho','Verde','Azul','Mel','Violeta','Cinza'],OUTF=[['armadura','Armadura',ic('armor'),'Proteção pesada'],['manto','Manto',ic('out-manto'),'Magia e mistério'],['tunica','Túnica',ic('out-tunica'),'Leve e ágil'],['traje sombra','Traje sombra',ic('ghost'),'Furtivo e escuro'],['armadura dourada','Armadura dourada',ic('crown'),'Brilho de campeão'],['manto arcano','Manto arcano',ic('out-arcano'),'Runas de poder'],['armadura de couro','Armadura de couro',ic('out-couro'),'Resistente e leve'],['traje real','Traje real',ic('crown'),'Nobreza do Sistema']];
+// Paletas de pele/cabelo/olhos: só os índices fixos valem agora (pele
+// bege SK[1], cabelo castanho HR[1], olhos castanhos EYC[0]) — a
+// personalização foi removida do visual; os nomes (SKN/HRN/EYN) e as
+// vestimentas (OUTF) saíram com ela.
+const SK=['#f2c6a0','#e0a878','#c98b5a','#a96a3c','#7b4a28','#4b2c18'],HR=['#1a1a1a','#4a2c12','#8b5a2b','#d9b36c','#c0392b','#e8e8ee'],EYC=['#3b2f2f','#2f6b3a','#2f5a8a','#7a5a2b','#6b3a8a','#8a8a8a'];
 const FRAME={f_obsidiana:'#4b5563',f_chamas:'#ff6a2b',f_celestial:'#8fd3ff',f_abissal:'#7c3aed',f_eterna:'#ffd36b'},AUC={a_brisa:'#9be7ff',a_faiscas:'#ffe066',a_nevoa:'#b8b8d0',a_tempestade:'#6ea8ff',a_monarca:'#a855f7'};
 const VN={timer:'Cronômetro',gps:'GPS',foto:'Foto',quiz:'Quiz',manual:'Sem prova (50%)'},CAT={fisico:'Físico',mente:'Mente',trabalho:'Trabalho',outro:'Outro'};
 const ATTR=[['FOR','Força','+1% XP de missões físicas'],['INT','Inteligência','+1% XP de estudo e leitura'],['AGI','Agilidade','+1% de ouro'],['RES','Resistência','−1 XP na penalidade diária'],['VIT','Vitalidade','+2% de dano no chefe da dungeon'],['DIS','Disciplina','+1% XP de trabalho e outras']];
 let TOK=localStorage.getItem('st')||'',ST=null,META=null,TAB='mi',OPEN=0,MODE='login',RESET='',PHOTO=null,FX=localStorage.getItem('fx')!=='0',SUG=[],GW=null,GP=[],GT=0,BUSY=false,LEDG=null,RANK=null,RANK_LD=false,ARENA=null,ARENA_LD=false,ARK=null,SEL_GEAR=null;
-let CRE={step:1,race:'humano',clsIntent:'',cat:'rosto',lite:false,mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura',consent:false,file:null,name:'',rpmUrl:'',rpmOff:false,level:1,rankLabel:'',titleLabel:''};
+let CRE={step:1,clsIntent:'',lite:false,mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura',consent:false,file:null,name:'',rpmUrl:'',rpmOff:false,level:1,rankLabel:'',titleLabel:''};
 let PROF3D=false; // Perfil: palco 3D realista aberto ou não (CRE é sincronizado com ST ao abrir)
 let AIADD=null;
-let PHOTO_ERR='';
 
 async function api(p,b,m){const r=await fetch(p,{method:m||(b?'POST':'GET'),headers:{'Content-Type':'application/json',...(TOK?{Authorization:'Bearer '+TOK}:{})},body:b?JSON.stringify(b):undefined});
   const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401&&TOK){setTok('');ST=null;render()}throw new Error(j.error||'Erro '+r.status)}return j}
@@ -374,7 +353,7 @@ function showEv(e){toast(e.m,e.t==='bad');if(['level','rank','evolve','awaken'].
 let DANGER=null;
 function take(j){if(j.state){ST=j.state;ST.at=Date.now();try{ST._uid=JSON.parse(atob(TOK.split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).u}catch(e){}}if(j.danger){DANGER=j.danger}(j.ev||[]).forEach(showEv)}
 async function doAct(a,x){if(BUSY)return;BUSY=true;try{take(await api('/api/act',{a,...x}))}catch(e){toast(e.message,1)}BUSY=false;render()}
-async function load(){try{take(await api('/api/state'));if(ST.avatar.mode==='photo'&&!PHOTO)PHOTO=(await api('/api/photo')).data}catch(e){}}
+async function load(){try{take(await api('/api/state'))}catch(e){}}
 
 // ---------- imagens ----------
 // Validação da foto ANTES de decodificar: só JPG/PNG/WebP. HEIC/HEIF (foto
@@ -414,58 +393,27 @@ async function img2jpg(f,max,sq,stamp,maxLen){
   throw new Error('Essa foto ficou muito grande mesmo comprimida. Tire outra foto com menos qualidade.');
 }
 const badge=(i,sz=56)=>{const m=RM[i];return `<svg class="bdg${i===5?' lg':''}" width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="Rank ${META.rk[i].k}"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[0]}"/></linearGradient></defs><path d="M32 3l24 8v18c0 16-10 27-24 32C18 56 8 45 8 29V11z" fill="url(#g${i})" stroke="${m[1]}" stroke-width="2"/>${i>=3?`<path d="M32 9l18 6v14c0 12-7 21-18 26" fill="none" stroke="#fff6" stroke-width="1"/>`:''}<text x="32" y="40" text-anchor="middle" font-size="26" font-weight="700" fill="#000a">${META.rk[i].k}</text></svg>`};
-// VISUAL POR RAÇA — o personagem MUDA DE VERDADE conforme a raça (pedido
-// do usuário 2026-12-05, após o print do Demônio: "preciso que o
-// personagem se modifique conforme a raça dele"). Antes, a raça só mudava
-// a cor da aura/portal e o RPM era sempre o mesmo humano. Agora:
-// tint MULTIPLICA a cor do material de pele (a textura continua valendo —
-// nunca vira cor sólida e nunca volta a lavar o avatar para branco);
-// outfitTint faz o mesmo na roupa (tom da raça); eyeGlow é o brilho dos
-// olhos na cor da raça; acc é o acessório procedural preso à cabeça
-// (orelhas/chifres/halo); particles é a quantidade de partículas do
-// palco; bg é o cenário do palco por raça (céu, chão e partículas, sem
-// baixar imagem externa). Vale no RPM, no procedural e no avatar 2D.
-// Humano é o neutro: sem tint, sem brilho, sem acessório.
-const RACE_FX={
-  humano:{tint:null,outfitTint:null,eyeGlow:null,acc:null,particles:70,bg:{sky:'#0a1428',ground:'#0a0c12',particle:'#3aa0ff'}},
-  elfo:{tint:{r:.88,g:1,b:.82},outfitTint:{r:.7,g:1,b:.8},eyeGlow:'#2fbf71',acc:'ears',particles:70,bg:{sky:'#071a10',ground:'#08130c',particle:'#7cfc9a'}},
-  demonio:{tint:{r:1,g:.55,b:.5},outfitTint:{r:1,g:.65,b:.6},eyeGlow:'#e5484d',acc:'horns',particles:80,bg:{sky:'#1e0505',ground:'#120404',particle:'#ff7a35'}},
-  celestial:{tint:{r:1,g:.95,b:.78},outfitTint:{r:1,g:.92,b:.65},eyeGlow:'#e6b422',acc:'halo',particles:70,bg:{sky:'#241a05',ground:'#141007',particle:'#ffd36b'}},
-  sombra:{tint:{r:.6,g:.5,b:.85},outfitTint:{r:.75,g:.65,b:1},eyeGlow:'#a855f7',acc:null,particles:110,bg:{sky:'#12081f',ground:'#0b0614',particle:'#c084fc'}}
-};
+// VISUAL SÓ POR CLASSE (decisão 2026-12-06; raça removida do jogo
+// inteiro): o visual do personagem é definido só pela classe. A cor do
+// corpo 2D vem de S.calc.color (a cor da classe); o palco 3D usa
+// stageClassColor(). Aparência fixa: pele bege, cabelo castanho curto,
+// olhos castanhos, armadura. (O RACE_FX antigo — tint/emissivo/
+// acessórios/cenário por raça — foi removido com as raças.)
 function avatar(S,sz=150){const c=S.calc.color,tier=S.level>=30?2:S.level>=10?1:0,rk=RM[S.calc.rank.i],fc=S.previewColor||FRAME[S.equip.frame]||rk[1],ac=AUC[S.equip.aura]||c;
-  const raceId=(typeof S.race==='string'?S.race:(S.race&&S.race.id))||'humano';
-  const rf=RACE_FX[raceId]||RACE_FX.humano, eyeGlow=rf.eyeGlow||EYC[(S.avatar||{}).eyes||0];
-  const av=S.avatar||{},skin=SK[av.skin||0],hairC=HR[av.hair||0],eyeC=EYC[av.eyes||0],style=av.style||0,outfit=av.outfit||'armadura';
-  const hair = style===1?`<path d="M36 48c0-16 10-24 24-24s24 8 24 24v26c-4 2-8 2-10-2V48c-4-4-10-6-14-6s-10 2-14 6v24c-2 4-6 4-10 2z" fill="${hairC}"/>`
-    : style===2?`<path d="M36 50l6-14 6 8 6-12 6 10 6-12 6 10 6-8 6 12c-2-14-12-22-24-22S38 36 36 50z" fill="${hairC}"/>`
-    : style===3?`<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-6-8-14-11-24-11s-18 3-24 11z" fill="${hairC}"/><circle cx="86" cy="40" r="9" fill="${hairC}"/><path d="M86 48c6 10 4 20 0 26" fill="none" stroke="${hairC}" stroke-width="5"/>`
-    : style===4?`<path d="M54 28l6-14 6 14-3 8h-6z" fill="${hairC}"/><path d="M54 30q6-6 12 0" fill="none" stroke="${hairC}" stroke-width="4"/>`
-    : style===5?`<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-8-12-18-14-28-10-6 2-12 0-20 10z" fill="${hairC}"/><path d="M48 30q12-10 24-2" fill="none" stroke="${hairC}" stroke-width="4" stroke-linecap="round"/>`
-    : style===6?`<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-6-8-14-11-24-11s-18 3-24 11z" fill="${hairC}"/><path d="M84 46c6 12 2 24-4 30" fill="none" stroke="${hairC}" stroke-width="6" stroke-linecap="round"/><circle cx="82" cy="60" r="4" fill="${hairC}"/><circle cx="80" cy="72" r="4" fill="${hairC}"/>`
-    : style===7?`<path d="M44 32q16-8 32 0" fill="none" stroke="${skin}" stroke-width="1" opacity=".3"/>`
-    : `<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-6-8-14-11-24-11s-18 3-24 11z" fill="${hairC}"/>`;
+  // SÓ A CLASSE manda no visual (decisão 2026-12-06; raça removida do
+  // jogo inteiro): aparência FIXA — pele bege, cabelo castanho curto,
+  // olhos castanhos, armadura. A cor do corpo é a cor da classe
+  // (S.calc.color). Os campos salvos de personalização (S.avatar)
+  // continuam no servidor, mas não afetam mais nenhum visual.
+  const skin=SK[1],hairC=HR[1],eyeC=EYC[0],eyeGlow=eyeC;
+  const hair=`<path d="M36 48c0-16 10-24 24-24s24 8 24 24c-6-8-14-11-24-11s-18 3-24 11z" fill="${hairC}"/>`;
   // Modo 2D premium: olhos com brilho (halo + ponto de luz) e sombra/luz no rosto.
-  // O brilho dos olhos é na cor da RAÇA (eyeGlow), não na cor escolhida.
   const eyes=`<circle cx="52" cy="52" r="5.5" fill="${eyeGlow}" opacity=".3"/><circle cx="68" cy="52" r="5.5" fill="${eyeGlow}" opacity=".3"/><circle cx="52" cy="52" r="3.5" fill="${eyeGlow}"/><circle cx="68" cy="52" r="3.5" fill="${eyeGlow}"/><circle cx="53" cy="51" r="1" fill="#fff"/><circle cx="69" cy="51" r="1" fill="#fff"/>`;
-  // Traços raciais no avatar 2D: orelhas pontudas (Elfo), chifres + pele
-  // avermelhada (Demônio), halo + brilho dourado (Celestial), tom roxo
-  // sombrio (Sombra). Humano não ganha nada — é o neutro.
-  const raceHead=raceId==='elfo'?`<path d="M38 46 L24 34 L42 42 Z" fill="${skin}"/><path d="M82 46 L96 34 L78 42 Z" fill="${skin}"/>`
-    :raceId==='demonio'?`<path d="M46 30 Q40 14 52 10 Q50 22 54 28 Z" fill="#3a0d0d"/><path d="M74 30 Q80 14 68 10 Q70 22 66 28 Z" fill="#3a0d0d"/><circle cx="60" cy="50" r="24" fill="#e5484d" opacity=".22"/>`
-    :raceId==='celestial'?`<ellipse cx="60" cy="18" rx="16" ry="4" fill="none" stroke="#e6b422" stroke-width="3"/><circle cx="60" cy="50" r="24" fill="#e6b422" opacity=".12"/>`
-    :raceId==='sombra'?`<circle cx="60" cy="50" r="24" fill="#a855f7" opacity=".3"/>`
-    :'';
   const faceShade=`<ellipse cx="52" cy="60" rx="7" ry="3" fill="#000" opacity=".08"/><ellipse cx="68" cy="60" rx="7" ry="3" fill="#000" opacity=".08"/><path d="M60 54v6q0 2-2 2" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="60" cy="68" rx="6" ry="2" fill="#000" opacity=".1"/><path d="M48 30q8-5 16-2" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>`;
-  const body = outfit==='manto'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".9"/><path d="M52 96h16l-8 54z" fill="#0006"/>`
-    : outfit==='tunica'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".85"/><rect x="34" y="108" width="52" height="6" fill="#0008"/>`
-    : outfit==='traje sombra'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#1a1a2e" stroke="#a855f7" stroke-width="2"/>`
-    : outfit==='armadura dourada'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#e6b422" opacity=".92"/><path d="M40 96h40l-6 12H46z" fill="#b8860b"/><path d="M60 100l6 6-6 6-6-6z" fill="#fff3b0"/><path d="M28 100q10-12 22-8M92 100q-10-12-22-8" fill="none" stroke="#fff3b0" stroke-width="3"/>`
-    : outfit==='manto arcano'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#3b82f6" opacity=".9"/><path d="M60 88l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z" fill="#fff"/><circle cx="44" cy="120" r="2" fill="#fff"/><circle cx="76" cy="118" r="2" fill="#fff"/>`
-    : outfit==='armadura de couro'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#8b5a2b" opacity=".92"/><rect x="30" y="100" width="60" height="5" fill="#5a3a1a"/><rect x="30" y="118" width="60" height="5" fill="#5a3a1a"/><circle cx="60" cy="102" r="3" fill="#d9b36c"/><circle cx="60" cy="120" r="3" fill="#d9b36c"/>`
-    : outfit==='traje real'?`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="#7c3aed" opacity=".92"/><path d="M24 150c0-34 6-50 12-62l84 0c6 12 12 28 12 62z" fill="#4c1d95" opacity=".5"/><rect x="34" y="104" width="52" height="5" fill="#e6b422"/><path d="M52 92l8-6 8 6-8 4z" fill="#e6b422"/>`
-    : `<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".85"/><path d="M28 100q10-12 22-8M92 100q-10-12-22-8" fill="none" stroke="#fff8" stroke-width="3"/>`;
-  const head=PHOTO&&S.avatar.mode==='photo'?`<clipPath id="cp"><circle cx="60" cy="50" r="24"/></clipPath><image href="${PHOTO}" x="36" y="26" width="48" height="48" clip-path="url(#cp)" preserveAspectRatio="xMidYMid slice"/><circle cx="60" cy="50" r="24" fill="none" stroke="${c}" stroke-width="2"/>`:`<circle cx="60" cy="50" r="24" fill="${skin}"/>${faceShade}${hair}<path d="M46 36q8-10 20-8" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>${eyes}<path d="M46 46q6-4 12-1M70 45q6-3 12 1" fill="none" stroke="${hairC}" stroke-width="2.5" stroke-linecap="round"/><path d="M55 62q5 4 10 0" fill="none" stroke="#7a3b2e" stroke-width="2" stroke-linecap="round"/><ellipse cx="60" cy="70" rx="13" ry="4" fill="#000" opacity=".18"/>`;
+  // Corpo: armadura na cor da classe (a única vestimenta que existe
+  // agora — a personalização foi removida do visual).
+  const body=`<path d="M24 150c0-34 14-62 36-62s36 28 36 62z" fill="${c}" opacity=".85"/><path d="M28 100q10-12 22-8M92 100q-10-12-22-8" fill="none" stroke="#fff8" stroke-width="3"/>`;
+  const head=`<circle cx="60" cy="50" r="24" fill="${skin}"/>${faceShade}${hair}<path d="M46 36q8-10 20-8" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>${eyes}<path d="M46 46q6-4 12-1M70 45q6-3 12 1" fill="none" stroke="${hairC}" stroke-width="2.5" stroke-linecap="round"/><path d="M55 62q5 4 10 0" fill="none" stroke="#7a3b2e" stroke-width="2" stroke-linecap="round"/><ellipse cx="60" cy="70" rx="13" ry="4" fill="#000" opacity=".18"/>`;
   // V2.2: evolução visual (moldura pela cor do marco de nível), Despertar
   // (anel dourado) e equipamentos visíveis (arma e elmo equipados).
   const evoF=(S.calc&&S.calc.evo&&S.calc.evo.frame)||fc;
@@ -481,11 +429,11 @@ function avatar(S,sz=150){const c=S.calc.color,tier=S.level>=30?2:S.level>=10?1:
   const armor2=wArm?`<path d="M28 100q10-12 22-8M92 100q-10-12-22-8" fill="none" stroke="${wArm.color}" stroke-width="3"/><rect x="46" y="104" width="28" height="14" rx="3" fill="${wArm.color}" opacity=".35"/><path d="M60 106l4 5-4 5-4-5z" fill="${wArm.color}"/>`:'';
   const gloves=wLuv?`<circle cx="30" cy="98" r="9" fill="${wLuv.color}"/><circle cx="90" cy="98" r="9" fill="${wLuv.color}"/>`:'';
   const amulet=wAcs?`<path d="M52 88q8 6 16 0" fill="none" stroke="${wAcs.color}" stroke-width="1.5"/><circle cx="60" cy="96" r="7" fill="none" stroke="${wAcs.color}" stroke-width="1" opacity=".6"/><circle cx="60" cy="96" r="4" fill="${wAcs.color}"/>`:'';
-  const lite=(typeof CRE!=='undefined'&&CRE.lite);  return `<svg class="av2d${lite?' av-lite':''}" width="${sz}" height="${sz*1.25}" viewBox="0 0 120 150" role="img" aria-label="Personagem"><defs><radialGradient id="ag"><stop offset="0" stop-color="${ac}" stop-opacity=".55"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient><radialGradient id="bg2" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="${ac}" stop-opacity=".38"/><stop offset=".6" stop-color="#0b0d12"/><stop offset="1" stop-color="#05070a"/></radialGradient></defs><rect x="2" y="2" width="116" height="146" rx="14" fill="url(#bg2)"/><circle class="ring" cx="60" cy="80" r="56" fill="none" stroke="${c}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="4 7"/><circle class="ring2" cx="60" cy="80" r="70" fill="none" stroke="${ac}" stroke-opacity=".25" stroke-width="1" stroke-dasharray="2 8"/>${awStage?`<circle cx="60" cy="80" r="66" fill="none" stroke="#ffd36b" stroke-width="2" stroke-dasharray="2 6" class="ring"/>`:''}<circle class="au" cx="60" cy="80" r="62" fill="url(#ag)"/><circle class="pt" cx="22" cy="40" r="2.5" fill="${ac}"/><circle class="pt" cx="98" cy="34" r="2" fill="${ac}" style="animation-delay:.7s"/><circle class="pt" cx="104" cy="70" r="2.5" fill="${ac}" style="animation-delay:1.4s"/><circle class="pt" cx="16" cy="74" r="2" fill="${ac}" style="animation-delay:2s"/><ellipse cx="60" cy="146" rx="34" ry="5" fill="#000" opacity=".5"/><g class="av-breathe">${body}<path d="M36 100l20 34M52 96l14 26" stroke="#fff" stroke-opacity=".12" stroke-width="5" stroke-linecap="round"/>${weapon}${boots}${armor2}${amulet}${gloves||`<circle cx="30" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/><circle cx="90" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/>`}<rect x="30" y="116" width="60" height="7" rx="2" fill="#0008"/><rect x="54" y="116" width="12" height="7" fill="${rk[1]}"/><path d="M60 104l6 6-6 6-6-6z" fill="${rk[1]}" opacity=".9"/><text x="60" y="138" text-anchor="middle" font-size="9" fill="${rk[1]}" opacity=".85">✦ ✦ ✦</text>${tier>=1?`<path d="M22 102q12-14 26-10v14q-14-2-26 8zM98 102q-12-14-26-10v14q14-2 26 8z" fill="#2b2f38" stroke="${c}"/>`:''}${tier>=2?`<path d="M42 28l8-10 10 8 10-8 8 10" fill="none" stroke="${rk[1]}" stroke-width="3"/>`:''}${head}${raceHead}${helmet}</g><rect x="2" y="2" width="116" height="146" rx="14" fill="none" stroke="${evoF}" stroke-width="4"/>${S.calc.rank.i>=3?[[6,6],[114,6],[6,144],[114,144]].map(p=>`<path d="M${p[0]} ${p[1]-5}l5 5-5 5-5-5z" fill="${rk[1]}"/>`).join(''):''}</svg>`}
+  const lite=(typeof CRE!=='undefined'&&CRE.lite);  return `<svg class="av2d${lite?' av-lite':''}" width="${sz}" height="${sz*1.25}" viewBox="0 0 120 150" role="img" aria-label="Personagem"><defs><radialGradient id="ag"><stop offset="0" stop-color="${ac}" stop-opacity=".55"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient><radialGradient id="bg2" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="${ac}" stop-opacity=".38"/><stop offset=".6" stop-color="#0b0d12"/><stop offset="1" stop-color="#05070a"/></radialGradient></defs><rect x="2" y="2" width="116" height="146" rx="14" fill="url(#bg2)"/><circle class="ring" cx="60" cy="80" r="56" fill="none" stroke="${c}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="4 7"/><circle class="ring2" cx="60" cy="80" r="70" fill="none" stroke="${ac}" stroke-opacity=".25" stroke-width="1" stroke-dasharray="2 8"/>${awStage?`<circle cx="60" cy="80" r="66" fill="none" stroke="#ffd36b" stroke-width="2" stroke-dasharray="2 6" class="ring"/>`:''}<circle class="au" cx="60" cy="80" r="62" fill="url(#ag)"/><circle class="pt" cx="22" cy="40" r="2.5" fill="${ac}"/><circle class="pt" cx="98" cy="34" r="2" fill="${ac}" style="animation-delay:.7s"/><circle class="pt" cx="104" cy="70" r="2.5" fill="${ac}" style="animation-delay:1.4s"/><circle class="pt" cx="16" cy="74" r="2" fill="${ac}" style="animation-delay:2s"/><ellipse cx="60" cy="146" rx="34" ry="5" fill="#000" opacity=".5"/><g class="av-breathe">${body}<path d="M36 100l20 34M52 96l14 26" stroke="#fff" stroke-opacity=".12" stroke-width="5" stroke-linecap="round"/>${weapon}${boots}${armor2}${amulet}${gloves||`<circle cx="30" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/><circle cx="90" cy="98" r="8" fill="#2b2f38" stroke="${c}" stroke-width="1.5"/>`}<rect x="30" y="116" width="60" height="7" rx="2" fill="#0008"/><rect x="54" y="116" width="12" height="7" fill="${rk[1]}"/><path d="M60 104l6 6-6 6-6-6z" fill="${rk[1]}" opacity=".9"/><text x="60" y="138" text-anchor="middle" font-size="9" fill="${rk[1]}" opacity=".85">✦ ✦ ✦</text>${tier>=1?`<path d="M22 102q12-14 26-10v14q-14-2-26 8zM98 102q-12-14-26-10v14q14-2 26 8z" fill="#2b2f38" stroke="${c}"/>`:''}${tier>=2?`<path d="M42 28l8-10 10 8 10-8 8 10" fill="none" stroke="${rk[1]}" stroke-width="3"/>`:''}${head}${helmet}</g><rect x="2" y="2" width="116" height="146" rx="14" fill="none" stroke="${evoF}" stroke-width="4"/>${S.calc.rank.i>=3?[[6,6],[114,6],[6,144],[114,144]].map(p=>`<path d="M${p[0]} ${p[1]-5}l5 5-5 5-5-5z" fill="${rk[1]}"/>`).join(''):''}</svg>`}
 
 // Arena: estado mínimo para desenhar o avatar 2D premium do lutador
-// (o adversário só tem classe/raça/nível — o resto usa os padrões).
-function fighterState(clsId,raceId,level){const rc=(META.races[raceId]||META.races.humano),cc=(META.classes[clsId]||{}).color||rc.color;return {name:'',level:level||1,race:raceId,previewColor:rc.color,avatar:{mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura'},equip:{frame:'',aura:''},calc:{color:cc,rank:{i:0},evo:{frame:''},awaken:{stage:0},gearVisual:[]}}}
+// (o adversário só tem classe/nível — o resto usa os padrões).
+function fighterState(clsId,level){const cc=(META.classes[clsId]||{}).color||'#a855f7';return {name:'',level:level||1,previewColor:cc,avatar:{mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura'},equip:{frame:'',aura:''},calc:{color:cc,rank:{i:0},evo:{frame:''},awaken:{stage:0},gearVisual:[]}}}
 
 // ---------- telas ----------
 function vAuth(){
@@ -499,17 +447,12 @@ function vAuth(){
   <div class="add" style="display:block"><input id="ae" type="email" placeholder="E-mail" autocomplete="email" aria-label="E-mail">${MODE!=='forgot'?`<input id="ap" type="password" placeholder="Senha (mín. 8)" autocomplete="${MODE==='login'?'current-password':'new-password'}" aria-label="Senha" style="margin-top:8px">`:''}</div>
   <div class="add"><button class="pr" data-a="${MODE}">${t}</button></div>
   <div class="add dm">${MODE!=='login'?`<a href="#" data-a="m_login">Já tenho conta</a>`:''}${MODE!=='register'?`<a href="#" data-a="m_register">Criar conta</a>`:''}${MODE==='login'?`<a href="#" data-a="m_forgot">Esqueci a senha</a>`:''}</div></div>`}
-function raceCard(id){
-  const r=META.races[id],strong=META.races[r.strongAgainst],weak=META.races[r.weakAgainst];
-  const allowed=r.allowed.map(c=>META.classes[c].n),blocked=Object.keys(META.classes).filter(c=>!r.allowed.includes(c)).map(c=>META.classes[c].n);
-  return `<button class="cls race" data-a="cr" data-k="${id}" aria-pressed="${CRE.race===id}" style="--k:${r.color}"><b style="color:${r.color}">${ic(RACE_ICON[id]||'person')} ${r.n}</b><div class="dm">${r.d}</div>
-  <div class="dm">👁 <b>Visual:</b> ${r.visual||''}</div>
-  <ul class="procon">${r.pros.map(p=>`<li><span class="pi g">✓</span><span><b class="ok">Pró:</b> ${p}</span></li>`).join('')}${r.cons.map(p=>`<li><span class="pi r">✕</span><span><b class="bd">Contra:</b> ${p}</span></li>`).join('')}</ul>
-  <div class="vsrow"><div class="vs"><span class="ok">▲ Forte contra</span><br><b style="color:${strong.color}">${strong.n}</b></div><div class="vs"><span class="bd">▼ Fraco contra</span><br><b style="color:${weak.color}">${weak.n}</b></div></div>
-  <div class="dm" style="margin-top:8px">Classes no nível 5:</div><div class="chips">${allowed.map(n=>`<span class="chipok">${n}</span>`).join('')}${blocked.map(n=>`<span class="chipblk">${n}</span>`).join('')}</div></button>`}
 function previewState(){
-  const r=META.races[CRE.race]||META.races.humano;
-  return {name:CRE.name||'Seu personagem',level:1,race:CRE.race,previewColor:r.color,avatar:{mode:CRE.mode,skin:CRE.skin,hair:CRE.hair,style:CRE.style,eyes:CRE.eyes,outfit:CRE.outfit,consent:CRE.consent},equip:{frame:'',aura:''},calc:{color:r.color,rank:{i:0}}};
+  // SÓ A CLASSE manda na prévia: a cor é a da classe pretendida; sem
+  // intenção ainda, o roxo do Sistema (#a855f7).
+  const intent=CRE.clsIntent?META.classes[CRE.clsIntent]:null;
+  const col=intent?intent.color:'#a855f7';
+  return {name:CRE.name||'Seu personagem',level:1,previewColor:col,avatar:{mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura'},equip:{frame:'',aura:''},calc:{color:col,rank:{i:0}}};
 }
 // ---------- personagem 3D (criação) ----------
 // Dark Fantasy no mundo, Futuristic System na interface, personagem 3D no
@@ -532,7 +475,7 @@ function previewState(){
 const THREE_CDNS=['/vendor/three.min.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js','https://unpkg.com/three@0.160.0/build/three.min.js'];
 const THREE_CDN=THREE_CDNS[0]; // compat: a URL local é a padrão
 const PART_SLOTS=['cabeca','torso','bracos','pernas','armadura','arma','acessorios'];
-let C3D={ready:false,loading:false,failed:false,failReason:'',cdnIdx:0,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{},rpm:false,rpmUrl:'',rpmFailed:false,rpmFailedUrls:[],rpmFailReason:'',rpmLoading:false,rpmGen:0,fx:null,fxEmblem:null,raceParts:[],raceLight:null,scenery:null,torches:[],mistPlanes:[],premium:false,premiumUrl:'',premiumFailed:false,premiumFailedUrls:[],premiumFailReason:'',premiumClips:[],mixer:null,gearParts:[]};
+let C3D={ready:false,loading:false,failed:false,failReason:'',cdnIdx:0,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{},rpm:false,rpmUrl:'',rpmFailed:false,rpmFailedUrls:[],rpmFailReason:'',rpmLoading:false,rpmGen:0,fx:null,fxEmblem:null,stageLight:null,rimLight:null,runeRing:null,runeLight:null,scenery:null,torches:[],mistPlanes:[],premium:false,premiumUrl:'',premiumFailed:false,premiumFailedUrls:[],premiumFailReason:'',premiumClips:[],mixer:null,gearParts:[]};
 function registerPart(slot,obj){if(!PART_SLOTS.includes(slot))return false;C3D.slots[slot]=obj;return true}
 // Validação no cliente (mesma regra do servidor): só https://models.readyplayer.me/*.glb
 function rpmUrlOk(u){return /^https:\/\/models\.readyplayer\.me\/\S+\.glb(\?.*)?$/i.test(String(u||'').trim())}
@@ -575,43 +518,18 @@ const PREMIUM_SCALE=2.1/2.25; // Escala UNIFORME para todos os modelos
 // em todos os modelos, então a escala é a mesma — medida nos 4 GLBs
 // reais com o Three.js, 2026-12-06. O Box3 continua sendo usado só
 // para centralizar o modelo no palco, nunca para a escala.
-// PREMIUM_RACE: efeito da raça NO MODELO premium — precisa ser VISÍVEL
-// à primeira vista no celular. O tint do RACE_FX (multiplicação fraca
-// sobre um atlas já escuro) era quase invisível (Δlum ~10 entre raças)
-// e os acessórios ficavam ENTERRADOS no capuz/elmo/chapéu (medido nos
-// GLBs reais em 2026-12-06: o chifre do Demônio a x ±0,32 / y +0,52
-// ficava DENTRO do capuz do assassino, que vai até x ±0,55 / y 2,25;
-// no cavaleiro, até o halo ficava dentro do elmo). Por isso: tint
-// FORTE + emissivo na cor da raça (o modelo inteiro ganha um brilho
-// da raça, visível mesmo onde o atlas é escuro) + acessórios FORA do
-// chapéu/elmo/capuz + broche luminoso no peito (marcador garantido em
-// todas as raças, inclusive Sombra, que não tem acessório de cabeça).
-// Humano continua neutro (sem tint, sem emissivo, só o broche azul).
-const PREMIUM_RACE={
-  humano:{tint:null,emissive:null,emissiveIntensity:0,acc:null},
-  elfo:{tint:{r:.55,g:1,b:.6},emissive:'#2fbf71',emissiveIntensity:.45,acc:'ears'},
-  demonio:{tint:{r:1,g:.38,b:.32},emissive:'#e5484d',emissiveIntensity:.32,acc:'horns'},
-  celestial:{tint:{r:1,g:.82,b:.42},emissive:'#e6b422',emissiveIntensity:.38,acc:'halo'},
-  sombra:{tint:{r:.5,g:.35,b:1},emissive:'#a855f7',emissiveIntensity:.38,acc:null}
-};
-// PREMIUM_HEADGEAR: offsets dos acessórios de raça por modelo (relativos
-// ao osso da cabeça, em unidades do modelo). Chifres e orelhas ficam
-// FORA do capuz/elmo/chapéu (x além da borda, inclinados para fora) —
-// antes ficavam enterrados dentro e a raça não aparecia. O halo fica
-// ACIMA da ponta do chapéu/elmo/capuz. Medido nos GLBs reais: capuz do
-// assassino x ±0,55 / topo 2,25; elmo do cavaleiro x ±0,54 / topo 2,31;
-// chapéu do mago x ±0,54 / topo 2,20; cobertura do bárbaro x ±0,54 /
-// topo 2,19; osso da cabeça em y 1,241 em todos os modelos.
-const PREMIUM_HEADGEAR={
-  'rogue_hooded.glb':{hornX:.60,hornY:.30,earX:.60,earY:.22,haloY:1.15,haloR:.30,broochZ:.36},
-  'barbarian.glb':{hornX:.58,hornY:.30,earX:.58,earY:.22,haloY:1.30,haloR:.30,broochZ:.52},
-  'knight.glb':{hornX:.58,hornY:.35,earX:.58,earY:.28,haloY:1.35,haloR:.30,broochZ:.36},
-  'mage.glb':{hornX:.62,hornY:.25,earX:.62,earY:.18,haloY:1.85,haloR:.30,broochZ:.34},
-  'guardian.glb':{hornX:.58,hornY:.35,earX:.58,earY:.28,haloY:1.35,haloR:.30,broochZ:.36}
-};
+// REMOVIDO 2026-12-06 (decisão do usuário): PREMIUM_RACE e
+// PREMIUM_HEADGEAR — tint/emissivo/acessórios/broche por raça. A raça
+// não existe mais no jogo; o modelo premium chega pronto do GLB
+// (textura viva por classe + arma) e nada mais é aplicado por cima.
 const PREMIUM_IDLE='Idle';
 const PREMIUM_BONES={head:['head','Head','mixamorig:Head'],handL:['handslotl','handl','handslot.l','hand.l','LeftHand','mixamorig:LeftHand','Hand_L','hand.L'],handR:['handslotr','handr','handslot.r','hand.r','RightHand','mixamorig:RightHand','Hand_R','hand.R'],shoulderL:['upperarml','upperarm.l','LeftShoulder','mixamorig:LeftShoulder','Shoulder_L'],shoulderR:['upperarmr','upperarm.r','RightShoulder','mixamorig:RightShoulder','Shoulder_R'],spine:['chest','Spine2','Spine','Chest','mixamorig:Spine','mixamorig:Spine2']};
 function premiumClass(){ return CRE.clsIntent||((typeof ST!=='undefined'&&ST&&ST.cls&&ST.cls[0])||((typeof ST!=='undefined'&&ST&&ST.clsIntent)||'')); }
+// SÓ A CLASSE manda no visual do palco (decisões 2026-12-06): a cor do
+// palco — anel, portal, cristais, runas, luzes e partículas — é a cor
+// da classe pretendida (criação) ou da classe do personagem (perfil).
+// Sem classe escolhida ainda, o roxo do Sistema (#a855f7).
+function stageClassColor(){const id=premiumClass();return (id&&(META.classes[id]||{}).color)||'#a855f7'}
 // Evoluções (berserker, cavaleiro, feiticeiro...) usam o modelo da
 // classe-base (META.evo[id].p) — sobe a cadeia até achar uma classe com
 // modelo premium; sem modelo, devolve ''.
@@ -921,64 +839,59 @@ async function loadRPM(url,gen){
     return true;
   }catch(e){C3D.rpmFailReason='invalid';return false}
 }
-// Efeitos do palco que VALEM DE VERDADE no modelo RPM: anel de aura e
-// portal na cor da raça/classe, partículas mágicas, a arma da classe
-// pretendida em exposição ao lado do personagem, o CENÁRIO por raça e —
-// desde 2026-12-05 — o PERSONAGEM MUDANDO com a raça (applyRaceToRPM:
-// tint de pele/roupa, brilho dos olhos, acessórios e armadura por cima).
-// Pele, cabelo e vestimenta ESCOLHIDOS pelo jogador continuam valendo no
-// avatar do Sistema (procedural) e ficam salvos no servidor; no RPM, a
-// raça TINTA a pele e a roupa por cima da textura, sem apagá-la.
+// Efeitos do palco que VALEM DE VERDADE no modelo: anel de aura e portal
+// na cor da CLASSE, partículas mágicas, a arma da classe pretendida em
+// exposição ao lado do personagem e o CENÁRIO dark fantasy por classe.
+// SÓ A CLASSE manda no palco (decisões 2026-12-06): sem tint, sem
+// acessório e sem cenário por raça — o palco inteiro segue a cor da
+// classe (stageClassColor), ou o roxo do Sistema sem classe escolhida.
 function updateStageFX(){
   try{
     if(!C3D.scene)return;
     if(C3D.fx){C3D.scene.remove(C3D.fx);disposeGroup(C3D.fx);C3D.fx=null;C3D.parts=null;C3D.fxEmblem=null}
     clearScenery();
-    const T=THREE,race=META.races[CRE.race]||META.races.humano;
-    const rf=RACE_FX[CRE.race]||RACE_FX.humano;
+    const T=THREE;
     const clsId=CRE.clsIntent||'',cls=clsId?META.classes[clsId]:null;
+    const cc=stageClassColor();
     const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
     const M=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x||0,y||0,z||0);return o};
     const fx=new T.Group();
-    // Frente 2: o disco de fundo por raça saiu daqui — o cenário Dark
-    // Fantasy (muro, arcos, colunas, névoa) agora é o fundo do palco, e
-    // a cor do céu da raça continua no background + névoa da cena.
-    // A aura evolui com o nível (marcos 1/10/20/30/50/75/100): fica maior
-    // e mais brilhante — no RPM e no procedural. O portal muda de cor com
-    // a classe pretendida.
+    // Frente 2: o cenário Dark Fantasy (muro, arcos, colunas, névoa) é o
+    // fundo do palco. A aura evolui com o nível (marcos 1/10/20/30/50/75/
+    // 100): fica maior e mais brilhante — no RPM e no procedural. O
+    // anel, o portal e o emblema seguem a cor da classe.
     const ev=evoScale(CRE.level||1);
-    const ring=M(new T.TorusGeometry(.75*ev,.03,8,48),mat(race.color,{emissive:race.color,emissiveIntensity:Math.min(1.2*ev,1.8)}),0,.02,0);
+    const ring=M(new T.TorusGeometry(.75*ev,.03,8,48),mat(cc,{emissive:cc,emissiveIntensity:Math.min(1.2*ev,1.8)}),0,.02,0);
     ring.rotation.x=-Math.PI/2;fx.add(ring);
-    const portal=M(new T.TorusGeometry(.95*ev,.05,8,48),mat(cls?cls.color:race.color,{emissive:cls?cls.color:race.color,emissiveIntensity:Math.min(.8*ev,1.4),transparent:true,opacity:.7}),0,.02,0);
+    const portal=M(new T.TorusGeometry(.95*ev,.05,8,48),mat(cc,{emissive:cc,emissiveIntensity:Math.min(.8*ev,1.4),transparent:true,opacity:.7}),0,.02,0);
     portal.rotation.x=-Math.PI/2;fx.add(portal);
     // Emblema de rank/título em volta do personagem (cartão de jogador):
-    // um cristal flutuando acima da cabeça, na cor da classe/raça, que
+    // um cristal flutuando acima da cabeça, na cor da classe, que
     // gira na animação. Na criação o rank é Iniciante.
-    const emColor=cls?cls.color:race.color;
-    const em=M(new T.OctahedronGeometry(.12,0),mat(emColor,{emissive:emColor,emissiveIntensity:1}),0,2.55,0);
+    const em=M(new T.OctahedronGeometry(.12,0),mat(cc,{emissive:cc,emissiveIntensity:1}),0,2.55,0);
     fx.add(em);C3D.fxEmblem=em;
-    const ground=M(new T.CircleGeometry(1.15,32),mat(rf.bg.ground,{roughness:1}),0,0,0);
+    const ground=M(new T.CircleGeometry(1.15,32),mat('#0a0c12',{roughness:1}),0,0,0);
     ground.rotation.x=-Math.PI/2;fx.add(ground);
     // arma da classe pretendida em exposição (não na mão: a posição da mão
     // varia por modelo RPM; fingir que está empunhada seria mentira visual)
     // Modelo premium: todas as classes já empunham a arma de verdade
     // (attachPremiumGear) — a exposição ao lado some para não duplicar.
     if(cls&&!C3D.premium){
-      const cc=cls.color,w=new T.Group();
+      const wc=cls.color,w=new T.Group();
       if(clsId==='guerreiro'||clsId==='paladino'){
         w.add(M(new T.BoxGeometry(.09,.85,.02),mat('#dfe6ee',{metalness:.9,roughness:.2}),0,1.05,0));
-        w.add(M(new T.BoxGeometry(.2,.04,.04),mat(cc),0,.62,0));
+        w.add(M(new T.BoxGeometry(.2,.04,.04),mat(wc),0,.62,0));
         // Punho abaixo da guarda: sem ele a espada vira só uma barra cinza
         // na borda do palco (bug de campo 2026-12-05 — a barra cinza à
         // direita do print era a espada, sem punho e cortada na borda).
         w.add(M(new T.CylinderGeometry(.03,.03,.16,8),mat('#3a2c1a'),0,.52,0));
       }else if(clsId==='mago'){
         w.add(M(new T.CylinderGeometry(.03,.03,1.3,8),mat('#5a3a1a'),0,1.1,0));
-        w.add(M(new T.SphereGeometry(.09,10,8),mat(cc,{emissive:cc,emissiveIntensity:1}),0,1.82,0));
+        w.add(M(new T.SphereGeometry(.09,10,8),mat(wc,{emissive:wc,emissiveIntensity:1}),0,1.82,0));
       }else if(clsId==='assassino'){
         for(const s of [-1,1]){w.add(M(new T.BoxGeometry(.04,.34,.015),mat('#dfe6ee',{metalness:.9,roughness:.2}),s*.12,.85,0))}
       }else{
-        const sh=M(new T.CylinderGeometry(.15,.15,.05,20),mat(cc,{metalness:.6,roughness:.4}),0,1.05,0);
+        const sh=M(new T.CylinderGeometry(.15,.15,.05,20),mat(wc,{metalness:.6,roughness:.4}),0,1.05,0);
         sh.rotation.z=Math.PI/2;w.add(sh);
       }
       // A arma fica DENTRO do quadro: a 1.15 ela caía na borda direita do
@@ -986,55 +899,54 @@ function updateStageFX(){
       // 2026-12-05). A 0.85 ela aparece inteira ao lado do personagem.
       w.position.set(.85,0,0);w.rotation.y=.5;fx.add(w);
     }
-    const n=rf.particles,pos=new Float32Array(n*3);
+    const n=70,pos=new Float32Array(n*3);
     for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,r=.6+Math.random()*1.1;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=Math.random()*2.4;pos[i*3+2]=Math.sin(a)*r}
     const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));
     // Efeitos próprios de cada classe ao redor do personagem realista:
     // mago azul, guerreiro brasas vermelhas/laranja, paladino luz dourada,
     // assassino sombras roxas, guardião verde. Mudam com a intenção. Sem
-    // intenção de classe, as partículas são o ambiente da RAÇA (brasas do
-    // Demônio, esporos do Elfo, poeira dourada do Celestial, névoa roxa da
-    // Sombra, luz azul do Humano).
+    // intenção de classe, as partículas são o roxo do Sistema.
     const fxC=clsId&&CLASS_FX[clsId]?CLASS_FX[clsId]:null;
-    const pts=new T.Points(pg,new T.PointsMaterial({color:fxC?fxC.c:rf.bg.particle,size:fxC?fxC.size:.05,transparent:true,opacity:.85}));
+    const pts=new T.Points(pg,new T.PointsMaterial({color:fxC?fxC.c:cc,size:fxC?fxC.size:.05,transparent:true,opacity:.85}));
     fx.add(pts);C3D.parts=pts;
     C3D.fx=fx;C3D.scene.add(fx);
     rebuildScenery();
-    // A luz da raça do palco acompanha a troca de raça (o init3D só a cria
-    // uma vez — sem isto ela ficava na cor da raça anterior).
-    if(C3D.raceLight){try{C3D.raceLight.color.set(race.color)}catch(e){}}
-    applyRaceBackdrop();
-    // O PERSONAGEM muda com a raça no modelo realista (sem recarregar o GLB).
-    if(C3D.group&&(C3D.rpm||C3D.premium))applyRaceToModel();
+    // A luz do palco acompanha a troca de classe (o init3D só a cria
+    // uma vez — sem isto ela ficava na cor da classe anterior).
+    if(C3D.stageLight){try{C3D.stageLight.color.set(cc)}catch(e){}}
+    if(C3D.rimLight){try{C3D.rimLight.color.set(cc)}catch(e){}}
+    if(C3D.runeLight){try{C3D.runeLight.color.set(cc)}catch(e){}}
+    applyClassBackdrop();
   }catch(e){}
 }
-// Cenário do palco POR RAÇA: céu (fundo da cena), névoa e chão mudam com
-// a raça — ruína com brasas (Demônio), floresta (Elfo), céu dourado
-// (Celestial), névoa roxa (Sombra), cidade azul (Humano). Tudo procedural
-// (cor + névoa + partículas), sem baixar imagem externa. Aplica na hora,
-// sem recarregar o GLB; vale no RPM e no procedural.
-function applyRaceBackdrop(){
+// Cenário do palco: céu e névoa NEUTROS (dark fantasy escuro, #0b0d12) —
+// a cor da classe vive nos acentos (anel, portal, cristais, runas,
+// luzes, partículas), não no céu. Aplica na hora, sem recarregar o GLB;
+// vale no RPM e no procedural.
+function applyClassBackdrop(){
   try{
     if(!C3D.scene||typeof THREE==='undefined')return;
-    const rf=RACE_FX[CRE.race]||RACE_FX.humano;
-    C3D.scene.background=new THREE.Color(rf.bg.sky);
+    C3D.scene.background=new THREE.Color('#0b0d12');
     // Frente 2 — cenário Dark Fantasy: a névoa vai até 14 m para que o
     // muro de fundo (z≈-6) apareça enevoado, não apagado. Mantém THREE.Fog
     // (não FogExp2): os testes usam um stub de THREE sem FogExp2.
-    C3D.scene.fog=new THREE.Fog(rf.bg.sky,4.5,14);
+    C3D.scene.fog=new THREE.Fog('#0b0d12',4.5,14);
   }catch(e){}
 }
 // ---------- Frente 2 — cenário Dark Fantasy procedural ----------
 // Tudo em primitivas, sem baixar nada de fora e sem licença: chão de
 // pedra com textura procedural (canvas), muro de fundo em ruínas, arcos
-// góticos e colunas em 2 planos de profundidade, escadaria, cristais com
-// a cor da raça, tochas com chama e névoa em 3 camadas. O cenário vive
-// num grupo próprio (C3D.scenery), separado do personagem: não balança
-// com ele, é reconstruído junto com o palco (updateStageFX e
-// buildCharacter3D) e descartado em clearStageFX/stop3D. Se qualquer
-// parte falhar (ex.: THREE sem CanvasTexture no ambiente de teste),
-// buildScenery devolve null e o palco continua como antes — nunca
-// derruba o personagem nem a troca de raça.
+// góticos e colunas em 2 planos de profundidade, escadaria, cristais
+// com a cor da CLASSE, tochas com chama, braseiros, lua cheia, torres
+// góticas, círculo de runas luminoso no chão e névoa em 3 camadas — o
+// clima da referência do usuário (mago dark fantasy, 2026-12-06).
+// SÓ A CLASSE manda no cenário: nada varia com raça (removida do jogo).
+// O cenário vive num grupo próprio (C3D.scenery), separado do
+// personagem: não balança com ele, é reconstruído junto com o palco
+// (updateStageFX e buildCharacter3D) e descartado em clearStageFX/
+// stop3D. Se qualquer parte falhar (ex.: THREE sem CanvasTexture no
+// ambiente de teste), buildScenery devolve null e o palco continua
+// como antes — nunca derruba o personagem nem a troca de classe.
 function makeFloorTexture(){
   try{
     if(typeof document==='undefined'||typeof THREE.CanvasTexture!=='function')return null;
@@ -1067,10 +979,30 @@ function makeMistTexture(){
     return new THREE.CanvasTexture(c);
   }catch(e){return null}
 }
+// Círculo de runas luminoso no chão (referência do usuário): textura
+// procedural em canvas — 3 anéis + 16 traços de runa + 8 glifos —
+// desenhada na cor da classe, sobre fundo transparente. O material é
+// básico (sem luz): as runas brilham mesmo no palco escuro. O círculo
+// pulsa em animate3D (C3D.runeRing).
+function makeRuneTexture(color){
+  try{
+    if(typeof document==='undefined'||typeof THREE.CanvasTexture!=='function')return null;
+    const c=document.createElement('canvas');if(!c)return null;c.width=256;c.height=256;
+    const x=c.getContext&&c.getContext('2d');if(!x||typeof x.arc!=='function')return null;
+    x.clearRect(0,0,256,256);
+    x.strokeStyle=color;x.fillStyle=color;
+    x.lineWidth=5;x.beginPath();x.arc(128,128,118,0,Math.PI*2);x.stroke();
+    x.lineWidth=2.5;x.beginPath();x.arc(128,128,104,0,Math.PI*2);x.stroke();
+    x.lineWidth=2;x.beginPath();x.arc(128,128,62,0,Math.PI*2);x.stroke();
+    for(let i=0;i<16;i++){const a=i/16*Math.PI*2,rx=128+Math.cos(a)*111,ry=128+Math.sin(a)*111;x.save();x.translate(rx,ry);x.rotate(a+Math.PI/2);x.fillRect(-2,-5,4,10);x.restore()}
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8,rx=128+Math.cos(a)*83,ry=128+Math.sin(a)*83;x.save();x.translate(rx,ry);x.rotate(a);x.fillRect(-1.5,-7,3,14);x.fillRect(-5,-2,10,3);x.restore()}
+    return new THREE.CanvasTexture(c);
+  }catch(e){return null}
+}
 function buildScenery(){
   try{
     if(!C3D.scene||typeof THREE==='undefined')return null;
-    const T=THREE, race=META.races[CRE.race]||META.races.humano;
+    const T=THREE, cc=stageClassColor();
     const lite=!!CRE.lite, isMobile=(typeof window!=='undefined'&&window.innerWidth<640);
     const stone=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:.05},o||{}));
     const M=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x||0,y||0,z||0);return o};
@@ -1084,9 +1016,21 @@ function buildScenery(){
     // 2. Muro de fundo em ruínas (plano mais distante).
     const wall=M(new T.BoxGeometry(13,4.5,.5),stone('#0e0e14'),0,2.1,-6.2);
     wall.receiveShadow=true;g.add(wall);
-    // 3. Arcos góticos + colunas (plano médio), com filete na cor da raça.
+    // 2b. Torres góticas ao fundo — a silhueta do castelo da referência
+    // (a lua cheia fica entre as torres, como no quadro do mago).
+    for(const s of [-1,1]){
+      g.add(M(new T.BoxGeometry(1.1,5.2,.8),stone('#0b0b10'),s*4.6,2.6,-5.6));
+      const roof=M(new T.ConeGeometry(.8,1.4,4),stone('#0b0b10'),s*4.6,5.9,-5.6);
+      roof.rotation.y=Math.PI/4;g.add(roof);
+    }
+    // 2c. Lua cheia ao fundo (disco claro + halo), como na referência.
+    // Material básico (sem luz): brilha mesmo com a névoa. O halo fica
+    // atrás do disco (z -5,95), maior que ele, para vazar ao redor.
+    g.add(M(new T.CircleGeometry(1.15,32),new T.MeshBasicMaterial({color:'#8b7cff',transparent:true,opacity:.12,fog:false}),2.4,3.6,-5.95));
+    g.add(M(new T.CircleGeometry(.85,32),new T.MeshBasicMaterial({color:'#dfe6ff',fog:false}),2.4,3.6,-5.9));
+    // 3. Arcos góticos + colunas (plano médio), com filete na cor da CLASSE.
     const archMat=stone('#1c1c26');
-    const trimMat=new T.MeshStandardMaterial({color:race.color,roughness:.5,metalness:.2,emissive:race.color,emissiveIntensity:.55,transparent:true,opacity:.85});
+    const trimMat=new T.MeshStandardMaterial({color:cc,roughness:.5,metalness:.2,emissive:cc,emissiveIntensity:.55,transparent:true,opacity:.85});
     const arch=M(new T.TorusGeometry(1.35,.14,10,28,Math.PI),archMat,0,0,-3.6);
     arch.castShadow=true;g.add(arch);
     g.add(M(new T.TorusGeometry(1.35,.03,6,28,Math.PI),trimMat,0,0,-3.5));
@@ -1106,8 +1050,8 @@ function buildScenery(){
     const cap=M(new T.BoxGeometry(.44,.12,.44),archMat,2.5,1.12,-1.9);cap.rotation.z=.25;cap.rotation.y=.4;g.add(cap);
     // 4. Escadaria em ruínas ao fundo, subindo para o muro.
     for(let i=0;i<3;i++){const st=M(new T.BoxGeometry(3.2-i*.5,.16,.55),stone('#14141c'),0,.08+i*.16,-4.5-i*.55);st.receiveShadow=true;g.add(st)}
-    // 5. Cristais com a cor da raça flutuando no plano médio.
-    for(let i=0;i<4;i++){g.add(M(new T.OctahedronGeometry(.07,0),new T.MeshStandardMaterial({color:race.color,emissive:race.color,emissiveIntensity:1.2}),[-2.2,-.8,.8,2.2][i],1.9+((i%2)*.5),-3.1-(i%2)*.8))}
+    // 5. Cristais com a cor da CLASSE flutuando no plano médio.
+    for(let i=0;i<4;i++){g.add(M(new T.OctahedronGeometry(.07,0),new T.MeshStandardMaterial({color:cc,emissive:cc,emissiveIntensity:1.2}),[-2.2,-.8,.8,2.2][i],1.9+((i%2)*.5),-3.1-(i%2)*.8))}
     // 6. Tochas com chama (plano próximo). A luz pisca em animate3D.
     // Celular: só a tocha da esquerda tem luz de verdade (a da direita
     // fica só com a chama emissiva) — 2 PointLights pesam no aparelho.
@@ -1126,202 +1070,52 @@ function buildScenery(){
       }
       torches.push({light:light,flame:flame,base:1.6,phase:s>0?1.7:0});
     }
+    // 6b. Braseiros com fogo ao lado da escadaria (como na referência):
+    // tigela de pedra + chama emissiva maior. Sem luz nova — as tochas
+    // já iluminam o palco; no celular, menos luz é mais desempenho.
+    for(const s of [-1,1]){
+      const bg=new T.Group();
+      bg.add(M(new T.CylinderGeometry(.06,.09,.9,8),stone('#241a12'),0,.45,0));
+      bg.add(M(new T.CylinderGeometry(.22,.12,.18,10),stone('#2b2b33',{metalness:.6,roughness:.4}),0,.95,0));
+      bg.add(M(new T.ConeGeometry(.13,.34,8),new T.MeshStandardMaterial({color:'#ff7a1a',emissive:'#ff9a3c',emissiveIntensity:2.6}),0,1.2,0));
+      bg.position.set(s*2.4,0,-3.2);
+      g.add(bg);
+    }
     // 7. Névoa em camadas (3 planos de profundidade, deriva em animate3D).
     const mistTex=makeMistTexture();
     const mistSpots=[[-1.6,.9,-1.7,2.4],[1.4,1.2,-3.1,3.1],[0,1.6,-4.6,3.8]];
     for(let i=0;i<mistSpots.length;i++){
       const sp=mistSpots[i];
-      const mm=new T.MeshStandardMaterial({color:'#b9a8ff',transparent:true,opacity:.07,emissive:'#8b7cff',emissiveIntensity:.35,depthWrite:false});
+      const mm=new T.MeshStandardMaterial({color:'#b9a8ff',transparent:true,opacity:.07,emissive:cc,emissiveIntensity:.25,depthWrite:false});
       if(mistTex)mm.map=mistTex;
       const mp=M(new T.CircleGeometry(sp[3],24),mm,sp[0],sp[1],sp[2]);
       g.add(mp);mistPlanes.push({mesh:mp,baseX:sp[0],phase:i*2.1});
     }
-    C3D.torches=torches;C3D.mistPlanes=mistPlanes;
+    // 8. Círculo de runas no chão, na cor da CLASSE (textura procedural
+    // com runas, sem luz — brilha por si só). Pulsa em animate3D.
+    const runeTex=makeRuneTexture(cc);
+    if(runeTex){
+      const rune=M(new T.CircleGeometry(1.15,40),new T.MeshBasicMaterial({map:runeTex,transparent:true,opacity:.9,depthWrite:false}),0,0.012,0);
+      rune.rotation.x=-Math.PI/2;g.add(rune);C3D.runeRing=rune;
+    }else{C3D.runeRing=null}
+    // 9. Luz de baixo do círculo de runas (só desktop): joga a cor da
+    // classe no personagem por baixo, como o brilho das runas da
+    // referência. No celular e no modo leve, o círculo brilha sozinho.
+    let runeLight=null;
+    if(!lite&&!isMobile){
+      try{runeLight=new T.PointLight(cc,1.2,4,2);runeLight.position.set(0,.35,0);g.add(runeLight)}catch(e){runeLight=null}
+    }
+    C3D.torches=torches;C3D.mistPlanes=mistPlanes;C3D.runeLight=runeLight;
     return g;
   }catch(e){return null}
 }
-function clearScenery(){try{if(C3D.scenery&&C3D.scene){C3D.scene.remove(C3D.scenery);disposeGroup(C3D.scenery)}}catch(e){}C3D.scenery=null;C3D.torches=[];C3D.mistPlanes=[]}
+function clearScenery(){try{if(C3D.scenery&&C3D.scene){C3D.scene.remove(C3D.scenery);disposeGroup(C3D.scenery)}}catch(e){}C3D.scenery=null;C3D.torches=[];C3D.mistPlanes=[];C3D.runeRing=null;C3D.runeLight=null}
 function rebuildScenery(){clearScenery();try{if(!C3D.scene)return;const s=buildScenery();if(s){C3D.scenery=s;C3D.scene.add(s)}}catch(e){}}
-// Traços raciais NO MODELO REALISTA (Ready Player Me): tint de pele e de
-// roupa, brilho dos olhos, acessórios procedurais presos aos ossos e
-// peças de armadura por cima do modelo. Não recarrega o GLB: o modelo já
-// carregado é modificado no lugar — a troca de raça é instantânea e o
-// clique nunca se perde (updateStageFX é chamado pelo fast path do
-// refreshStage, que não recarrega quando o GLB já está no palco).
-// Coordenadas medidas do esqueleto RPM vendado (metros, antes da escala):
-// osso Head na base da cabeça, HeadTop_End a +0,226 m (topo), olhos a
-// ±0,03 / +0,088 / +0,082; ombros a ±0,047 / +0,141 de Spine2; peito em
-// Spine2, frente em z≈+0,10. O tint MULTIPLICA a cor do material (a
-// textura continua valendo — nunca vira cor sólida e nunca volta a lavar
-// o avatar para branco): a cor original é guardada e restaurada a cada
-// troca, então Humano volta ao normal e trocar de raça não acumula tint.
-function applyRaceToRPM(){
-  try{
-    if(!C3D.group||typeof THREE==='undefined')return;
-    const T=THREE,raceId=CRE.race||'humano',rf=RACE_FX[raceId]||RACE_FX.humano;
-    const race=META.races[raceId]||META.races.humano, model=C3D.group;
-    // 1. Pele e roupa: restaura a cor original e aplica o tint da raça.
-    model.traverse(o=>{
-      if(!o.material)return;
-      const ms=Array.isArray(o.material)?o.material:[o.material];
-      for(const m of ms){
-        const nm=String((m&&m.name)||'');
-        const isSkin=/skin|body/i.test(nm), isOutfit=/outfit/i.test(nm), isEye=/eye/i.test(nm);
-        if(!isSkin&&!isOutfit&&!isEye)continue;
-        if(!m.userData)m.userData={};
-        if(m.color&&m.color.clone&&!m.userData.origColor)m.userData.origColor=m.color.clone();
-        if(m.userData.origColor&&m.color&&m.color.copy)m.color.copy(m.userData.origColor);
-        if(m.emissive&&m.emissive.set){m.emissive.set('#000000');m.emissiveIntensity=0}
-        if(isSkin&&rf.tint&&m.color&&m.color.multiply)m.color.multiply(new T.Color(rf.tint.r,rf.tint.g,rf.tint.b));
-        if(isOutfit&&rf.outfitTint&&m.color&&m.color.multiply)m.color.multiply(new T.Color(rf.outfitTint.r,rf.outfitTint.g,rf.outfitTint.b));
-        if(isSkin&&raceId==='celestial'&&m.emissive){m.emissive.set('#e6b422');m.emissiveIntensity=.18}
-        if(isEye&&rf.eyeGlow&&m.emissive){m.emissive.set(rf.eyeGlow);m.emissiveIntensity=.9}
-      }
-    });
-    // 2. Peças presas aos ossos: remove as antigas e prende as novas.
-    // C3D.raceParts guarda cada peça; se o modelo foi trocado (novo GLB),
-    // as peças antigas já foram descartadas com o modelo velho — só
-    // remove quem ainda tem pai.
-    for(const p of (C3D.raceParts||[])){try{if(p&&p.parent){p.parent.remove(p);disposeGroup(p)}}catch(e){}}
-    C3D.raceParts=[];
-    const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
-    const M=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x||0,y||0,z||0);return o};
-    const attach=(boneName,obj)=>{const b=model.getObjectByName?model.getObjectByName(boneName):null;if(!b)return false;b.add(obj);C3D.raceParts.push(obj);return true};
-    const headBone=model.getObjectByName?model.getObjectByName('Head'):null;
-    if(headBone){
-      const skinC=new T.Color('#bd8173');if(rf.tint)skinC.multiply(new T.Color(rf.tint.r,rf.tint.g,rf.tint.b));
-      const skinHex='#'+skinC.getHexString();
-      if(rf.acc==='ears'){for(const s of [-1,1]){const e=M(new T.ConeGeometry(.035,.16,6),mat(skinHex),s*.105,.10,0);e.rotation.z=s*-1.25;headBone.add(e);C3D.raceParts.push(e)}}
-      else if(rf.acc==='horns'){for(const s of [-1,1]){const h=M(new T.ConeGeometry(.04,.18,6),mat('#3a0d0d',{emissive:'#e5484d',emissiveIntensity:.3}),s*.07,.22,0);h.rotation.z=s*.35;headBone.add(h);C3D.raceParts.push(h)}}
-      else if(rf.acc==='halo'){const halo=M(new T.TorusGeometry(.13,.012,8,32),mat('#e6b422',{emissive:'#e6b422',emissiveIntensity:1}),0,.31,.02);halo.rotation.x=Math.PI/2;headBone.add(halo);C3D.raceParts.push(halo)}
-    }
-    // 3. Peças de armadura por cima do realista (não a armadura 3D inteira,
-    // só as peças que dão cara de RPG): ombreiras nos ossos dos ombros e
-    // peitoral no osso da coluna, escuros com detalhe na cor da raça. A
-    // armadura completa continua no modelo do Sistema.
-    const armorC='#1a1d24';
-    for(const side of ['LeftShoulder','RightShoulder']){
-      const g=new T.Group();
-      const p=M(new T.SphereGeometry(.10,10,8),mat(armorC,{metalness:.75,roughness:.35}),0,.02,0);
-      p.scale.set(1.15,.7,1.05);g.add(p);
-      const trim=M(new T.TorusGeometry(.085,.008,6,20),mat(race.color,{emissive:race.color,emissiveIntensity:.8}),0,.02,0);
-      trim.rotation.x=Math.PI/2;g.add(trim);
-      attach(side,g);
-    }
-    const chest=new T.Group();
-    chest.add(M(new T.BoxGeometry(.34,.30,.08),mat(armorC,{metalness:.8,roughness:.3}),0,.03,.09));
-    chest.add(M(new T.BoxGeometry(.34,.035,.085),mat(race.color,{emissive:race.color,emissiveIntensity:.8}),0,.10,.09));
-    chest.add(M(new T.BoxGeometry(.05,.30,.085),mat(race.color,{emissive:race.color,emissiveIntensity:.5}),0,.03,.09));
-    attach('Spine2',chest);
-  }catch(e){}
-}
-// Traços raciais NO MODELO PREMIUM (KayKit): o KayKit usa UM atlas de
-// textura — não há materiais Wolf3D_Skin/Outfit/Eye. O tint é por nome
-// de mesh/material (pele/cabeça/rosto, roupa/armadura/capuz, olhos) e é
-// best-effort: se nada casar com os nomes, o fallback tinta TODOS os
-// materiais com o tint forte + emissivo da raça (em vez de não mudar
-// nada, como acontecia antes). O tint FRACO do RACE_FX foi abandonado
-// aqui: multiplicar um atlas já escuro por (0.88,1,0.82) era invisível
-// (Δlum ~10 entre raças, medido em 2026-12-06) — o PREMIUM_RACE usa
-// tint forte + emissivo na cor da raça, e os acessórios ficam FORA do
-// capuz/elmo/chapéu (antes ficavam enterrados dentro e a raça não
-// aparecia). Materiais já processados não são tintados duas vezes (o
-// atlas é compartilhado por várias meshes). A armadura procedural
-// (ombreiras + peitoral) NÃO vai para o premium — o modelo já vem
-// vestido; só os acessórios de cabeça (orelhas/chifres/halo) continuam,
-// presos pelo findBoneByRole, mais o broche luminoso no peito com a
-// cor da raça (marcador garantido em todas as raças). Os olhos NÃO têm
-// mesh própria (são pintados na textura do atlas), então o brilho dos
-// olhos não acende no modelo real.
-function applyRaceToPremium(){
-  try{
-    if(!C3D.group||typeof THREE==='undefined')return;
-    const T=THREE,raceId=CRE.race||'humano',rf=RACE_FX[raceId]||RACE_FX.humano;
-    const race=META.races[raceId]||META.races.humano, model=C3D.group;
-    const pr=PREMIUM_RACE[raceId]||PREMIUM_RACE.humano;
-    const done=new Set(); let tinted=0;
-    model.traverse(o=>{
-      if(!o.material)return;
-      const ms=Array.isArray(o.material)?o.material:[o.material];
-      const hay=(String(o.name||'')+' '+ms.map(m=>String((m&&m.name)||'')).join(' ')).toLowerCase();
-      for(const m of ms){
-        if(done.has(m))continue;
-        const isEye=/eye/.test(hay);
-        const isSkin=/skin|head|face/.test(hay);
-        const isOutfit=/outfit|cloth|armor|armour|cape|robe|tunic|hood|body|torso/.test(hay);
-        if(!isSkin&&!isOutfit&&!isEye)continue;
-        done.add(m); tinted++;
-        if(!m.userData)m.userData={};
-        if(m.color&&m.color.clone&&!m.userData.origColor)m.userData.origColor=m.color.clone();
-        if(m.userData.origColor&&m.color&&m.color.copy)m.color.copy(m.userData.origColor);
-        if(m.emissive&&m.emissive.set){m.emissive.set('#000000');m.emissiveIntensity=0}
-        // Tint FORTE da raça (PREMIUM_RACE), não o tint fraco do RACE_FX:
-        // o atlas já é escuro e multiplicar por (0.88,1,0.82) não muda
-        // nada visível. Exclusivo: um material só ganha UM tint (o atlas
-        // é compartilhado e um nome como 'Rogue_Hooded_Head' casa pele e
-        // 'hood'/roupa ao mesmo tempo — dois tints multiplicados lavariam
-        // a cor).
-        if(isEye&&rf.eyeGlow&&m.emissive){m.emissive.set(rf.eyeGlow);m.emissiveIntensity=.9}
-        else if(pr.tint&&m.color&&m.color.multiply)m.color.multiply(new T.Color(pr.tint.r,pr.tint.g,pr.tint.b));
-        // Brilho da raça sobre o material tintado: garante que a raça
-        // apareça mesmo onde o atlas é escuro demais para o tint.
-        if(pr.emissive&&m.emissive&&!isEye){m.emissive.set(pr.emissive);m.emissiveIntensity=pr.emissiveIntensity}
-        if(isSkin&&raceId==='celestial'&&m.emissive){m.emissive.set('#e6b422');m.emissiveIntensity=Math.max(.38,pr.emissiveIntensity||0)}
-      }
-    });
-    // Segurança: se nenhum nome casou (meshes genéricas do KayKit —
-    // Cube.199, PrototypePete_body.025), tinta TODOS os materiais com
-    // o tint forte + emissivo da raça, em vez de não mudar nada.
-    if(!tinted){
-      model.traverse(o=>{
-        if(!o.material)return;
-        const ms=Array.isArray(o.material)?o.material:[o.material];
-        for(const m of ms){
-          if(!m.userData)m.userData={};
-          if(m.color&&m.color.clone&&!m.userData.origColor)m.userData.origColor=m.color.clone();
-          if(m.userData.origColor&&m.color&&m.color.copy)m.color.copy(m.userData.origColor);
-          if(pr.tint&&m.color&&m.color.multiply)m.color.multiply(new T.Color(pr.tint.r,pr.tint.g,pr.tint.b));
-          if(pr.emissive&&m.emissive){m.emissive.set(pr.emissive);m.emissiveIntensity=pr.emissiveIntensity}
-        }
-      });
-    }
-    for(const p of (C3D.raceParts||[])){try{if(p&&p.parent){p.parent.remove(p);disposeGroup(p)}}catch(e){}}
-    C3D.raceParts=[];
-    const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
-    const M=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x||0,y||0,z||0);return o};
-    const headBone=findBoneByRole(model,'head');
-    if(headBone){
-      const skinC=new T.Color('#bd8173');if(rf.tint)skinC.multiply(new T.Color(rf.tint.r,rf.tint.g,rf.tint.b));
-      const skinHex='#'+skinC.getHexString();
-      // Offsets por MODELO (PREMIUM_HEADGEAR, medidos nos GLBs reais):
-      // chifres e orelhas ficam FORA do capuz/elmo/chapéu (x além da
-      // borda, inclinados para fora) — antes ficavam enterrados dentro
-      // e a raça não aparecia. O halo fica acima da ponta do chapéu/
-      // elmo/capuz. Posição exata ainda sem confirmação visual.
-      const hg=PREMIUM_HEADGEAR[C3D.premiumFile]||PREMIUM_HEADGEAR['rogue_hooded.glb'];
-      if(rf.acc==='ears'){for(const s of [-1,1]){const e=M(new T.ConeGeometry(.05,.22,6),mat(skinHex),s*hg.earX,hg.earY,0);e.rotation.z=s*-1.15;headBone.add(e);C3D.raceParts.push(e)}}
-      else if(rf.acc==='horns'){for(const s of [-1,1]){const h=M(new T.ConeGeometry(.05,.30,6),mat('#3a0d0d',{emissive:'#e5484d',emissiveIntensity:.6}),s*hg.hornX,hg.hornY,0);h.rotation.z=s*.9;headBone.add(h);C3D.raceParts.push(h)}}
-      else if(rf.acc==='halo'){const halo=M(new T.TorusGeometry(hg.haloR,.02,8,32),mat('#e6b422',{emissive:'#e6b422',emissiveIntensity:1}),0,hg.haloY,.02);halo.rotation.x=Math.PI/2;headBone.add(halo);C3D.raceParts.push(halo)}
-    }
-    // Broche luminoso no peito com a cor da raça: marcador garantido em
-    // todas as raças (inclusive Sombra, sem acessório de cabeça) e em
-    // todos os modelos — fica na frente do peito, fora da armadura.
-    // O osso 'spine' do PREMIUM_BONES resolve para o osso 'chest'
-    // (y 0,973 em todos os modelos); o broche fica em y 1,05. A frente
-    // do peito (medida nos GLBs, |x|<0,2, y 0,93–1,17) é z 0,342 no
-    // assassino, 0,488 no bárbaro (bem mais largo), 0,306 no mago e
-    // 0,329 no cavaleiro — por isso o z do broche é por modelo
-    // (hg.broochZ): com raio 0,07, a metade de trás fica embutida no
-    // peito e a da frente brilha para fora.
-    const spineBone=findBoneByRole(model,'spine');
-    if(spineBone){
-      const hg2=PREMIUM_HEADGEAR[C3D.premiumFile]||PREMIUM_HEADGEAR['rogue_hooded.glb'];
-      const gem=M(new T.OctahedronGeometry(.07,0),mat(race.color,{emissive:race.color,emissiveIntensity:1}),0,.08,hg2.broochZ||.36);
-      spineBone.add(gem);C3D.raceParts.push(gem);
-    }
-  }catch(e){}
-}
-function applyRaceToModel(){ if(C3D.premium)applyRaceToPremium(); else applyRaceToRPM(); }
+// REMOVIDO 2026-12-06 (decisão do usuário): applyRaceToRPM,
+// applyRaceToPremium e applyRaceToModel — a raça não existe mais no
+// jogo. O modelo RPM não recebe tint nenhum; o premium chega pronto do
+// GLB (textura viva por classe + arma) e nada é aplicado por cima.
+
 // Decide o que vai ao palco: RPM realista (padrão: exemplo do Ready Player
 // Me) ou o modelo procedural do Sistema. Nunca deixa o jogador sem
 // personagem: se o GLB falhar, cai para o procedural; se o procedural
@@ -1429,27 +1223,22 @@ function disposeGroup(g){
 }
 function buildCharacter3D(){
   // Modelo procedural modular: cabeça/corpo/braços/pernas/armadura/arma,
-  // cores por raça/classe, cabelo e vestimenta trocando de verdade.
-  const T=THREE,race=META.races[CRE.race]||META.races.humano;
+  // com a cor da CLASSE (armadura) e aparência FIXA (pele bege, cabelo
+  // castanho curto, olhos castanhos). SÓ A CLASSE manda no visual —
+  // raça e personalização foram removidas do jogo: sem tint de raça,
+  // sem orelhas/chifres/halo, sem corpo sombrio.
+  const T=THREE;
   const clsId=CRE.clsIntent||'',cls=clsId?META.classes[clsId]:null;
-  const skin=SK[CRE.skin||0],hairC=HR[CRE.hair||0],eyeC=EYC[CRE.eyes||0];
-  const OUTF3D={'armadura':{c:'#8a909b',metal:.75,shape:'armor'},'manto':{c:null,shape:'robe'},'tunica':{c:null,shape:'robe'},'traje sombra':{c:'#1a1a2e',metal:.2,shape:'shadow'},'armadura dourada':{c:'#e6b422',metal:.85,shape:'armor'},'manto arcano':{c:'#3b82f6',metal:.1,shape:'robe'},'armadura de couro':{c:'#8b5a2b',metal:.2,shape:'armor'},'traje real':{c:'#7c3aed',metal:.3,shape:'robe'}};
-  const of=OUTF3D[CRE.outfit]||OUTF3D.armadura,oc=of.c||race.color;
-  const shadow=CRE.race==='sombra';
-  const rf=RACE_FX[CRE.race]||RACE_FX.humano;
-  // Pele do procedural também ganha o tom da raça (multiplica a cor
-  // escolhida — nunca vira cor sólida): Demônio avermelhada, Elfo
-  // esverdeada/clara, Celestial dourada; Sombra já era escura por si só.
-  let skinHex=skin;
-  if(CRE.race==='demonio'||CRE.race==='celestial'||CRE.race==='elfo'){const cc=new T.Color(skin);cc.multiply(new T.Color(rf.tint.r,rf.tint.g,rf.tint.b));skinHex='#'+cc.getHexString()}
+  const cc=stageClassColor();
+  const skin=SK[1],hairC=HR[1],eyeC=EYC[0];
   const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
   const M=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x||0,y||0,z||0);return o};
   if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group)}
   disposeMixer();C3D.premium=false;C3D.premiumUrl='';C3D.gearParts=[];
   clearScenery();
   const g=new T.Group(),slots={};
-  const bodyMat=mat(shadow?'#241a33':skinHex,{transparent:shadow,opacity:shadow?.88:1,emissive:CRE.race==='celestial'?'#e6b422':undefined,emissiveIntensity:CRE.race==='celestial'?.18:0});
-  const clothMat=mat(oc,{metalness:of.metal,roughness:of.metal>.5?.35:.8,transparent:shadow,opacity:shadow?.9:1});
+  const bodyMat=mat(skin);
+  const clothMat=mat(cc,{metalness:.75,roughness:.35});
   // pernas + botas
   const legs=new T.Group();
   legs.add(M(new T.CylinderGeometry(.085,.075,.7,10),bodyMat,-.12,.35,0));
@@ -1457,22 +1246,15 @@ function buildCharacter3D(){
   legs.add(M(new T.BoxGeometry(.16,.12,.26),mat('#2b2f38'),-.12,.06,.04));
   legs.add(M(new T.BoxGeometry(.16,.12,.26),mat('#2b2f38'),.12,.06,.04));
   g.add(legs);slots.pernas=legs;
-  // torso / vestimenta
+  // torso / vestimenta — sempre armadura na cor da classe
   const torso=new T.Group();
-  if(of.shape==='robe'){
-    const robe=M(new T.ConeGeometry(.46,1.5,12),clothMat,0,.75,0);torso.add(robe);
-    torso.add(M(new T.CylinderGeometry(.2,.24,.6,10),clothMat,0,1.15,0));
-  }else{
-    torso.add(M(new T.CylinderGeometry(.2,.24,.65,10),clothMat,0,1.05,0));
-    torso.add(M(new T.BoxGeometry(.5,.38,.3),mat(oc,{metalness:.85,roughness:.3}),0,1.12,0)); // peitoral
-    torso.add(M(new T.BoxGeometry(.52,.06,.32),mat('#00000088'),0,.92,0)); // cinto
-  }
+  torso.add(M(new T.CylinderGeometry(.2,.24,.65,10),clothMat,0,1.05,0));
+  torso.add(M(new T.BoxGeometry(.5,.38,.3),mat(cc,{metalness:.85,roughness:.3}),0,1.12,0)); // peitoral
+  torso.add(M(new T.BoxGeometry(.52,.06,.32),mat('#00000088'),0,.92,0)); // cinto
   g.add(torso);slots.torso=torso;
   const armor=new T.Group();
-  if(of.shape==='armor'){
-    armor.add(M(new T.SphereGeometry(.13,10,8),mat(oc,{metalness:.8,roughness:.3}),-.3,1.32,0));
-    armor.add(M(new T.SphereGeometry(.13,10,8),mat(oc,{metalness:.8,roughness:.3}),.3,1.32,0));
-  }
+  armor.add(M(new T.SphereGeometry(.13,10,8),mat(cc,{metalness:.8,roughness:.3}),-.3,1.32,0));
+  armor.add(M(new T.SphereGeometry(.13,10,8),mat(cc,{metalness:.8,roughness:.3}),.3,1.32,0));
   g.add(armor);slots.armadura=armor;
   // braços
   const arms=new T.Group();
@@ -1486,34 +1268,18 @@ function buildCharacter3D(){
   // corpo; rosto com olhos, sobrancelhas, nariz e boca — não é só uma bola)
   const head=new T.Group();
   head.add(M(new T.SphereGeometry(.18,16,14),bodyMat,0,1.74,0));
-  // Olhos com brilho na cor da RAÇA (não na cor escolhida): verde Elfo,
-  // vermelho Demônio, dourado Celestial, roxo Sombra; Humano usa a cor
-  // escolhida, como antes.
-  head.add(M(new T.SphereGeometry(.024,8,8),mat(eyeC,{emissive:rf.eyeGlow||eyeC,emissiveIntensity:rf.eyeGlow?.9:.6}),-.06,1.76,.155));
-  head.add(M(new T.SphereGeometry(.024,8,8),mat(eyeC,{emissive:rf.eyeGlow||eyeC,emissiveIntensity:rf.eyeGlow?.9:.6}),.06,1.76,.155));
+  head.add(M(new T.SphereGeometry(.024,8,8),mat(eyeC,{emissive:eyeC,emissiveIntensity:.6}),-.06,1.76,.155));
+  head.add(M(new T.SphereGeometry(.024,8,8),mat(eyeC,{emissive:eyeC,emissiveIntensity:.6}),.06,1.76,.155));
   const browM=mat(hairC,{roughness:.85});
   const browL=M(new T.BoxGeometry(.05,.012,.01),browM,-.06,1.82,.16);browL.rotation.z=.15;head.add(browL);
   const browR=M(new T.BoxGeometry(.05,.012,.01),browM,.06,1.82,.16);browR.rotation.z=-.15;head.add(browR);
   const nose=M(new T.ConeGeometry(.018,.05,6),bodyMat,0,1.71,.185);nose.rotation.x=Math.PI/2;head.add(nose);
   head.add(M(new T.BoxGeometry(.07,.014,.012),mat('#5a2e2e',{roughness:.8}),0,1.65,.172));
-  const st=CRE.style||0,hm=mat(hairC,{roughness:.85});
-  if(st===0)head.add(M(new T.SphereGeometry(.185,14,10,0,Math.PI*2,0,Math.PI*.55),hm,0,1.76,0));
-  else if(st===1){head.add(M(new T.SphereGeometry(.185,14,10,0,Math.PI*2,0,Math.PI*.55),hm,0,1.76,0));head.add(M(new T.BoxGeometry(.3,.7,.08),hm,0,1.32,-.2))}
-  else if(st===2){for(const dx of [-.12,0,.12]){const c=M(new T.ConeGeometry(.06,.28,6),hm,dx,1.94,0);c.rotation.z=-dx*1.2;head.add(c)}}
-  else if(st===3){head.add(M(new T.SphereGeometry(.185,14,10,0,Math.PI*2,0,Math.PI*.55),hm,0,1.76,0));head.add(M(new T.CylinderGeometry(.05,.03,.55,8),hm,0,1.42,-.22))}
-  else if(st===4){head.add(M(new T.BoxGeometry(.07,.2,.34),hm,0,1.92,0))}
-  else if(st===5){const t=M(new T.SphereGeometry(.14,10,8),hm,0,1.9,.1);t.scale.set(1,.7,1);head.add(t)}
-  else if(st===6){head.add(M(new T.SphereGeometry(.185,14,10,0,Math.PI*2,0,Math.PI*.55),hm,0,1.76,0));head.add(M(new T.CylinderGeometry(.045,.03,.5,8),hm,.24,1.47,0))}
-  else if(st===7){/* careca: sem cabelo */}
-  // traços raciais
-  if(CRE.race==='elfo'){for(const s of [-1,1]){const e=M(new T.ConeGeometry(.05,.22,6),bodyMat,s*.28,1.78,0);e.rotation.z=s*-1.2;head.add(e)}}
-  if(CRE.race==='demonio'){for(const s of [-1,1]){const h=M(new T.ConeGeometry(.05,.26,6),mat('#3a0d0d',{roughness:.5}),s*.13,1.94,0);h.rotation.z=s*.35;head.add(h)}}
-  if(CRE.race==='celestial'){const halo=M(new T.TorusGeometry(.26,.02,8,32),mat('#e6b422',{emissive:'#e6b422',emissiveIntensity:.9}),0,2.0,0);halo.rotation.x=Math.PI/2;head.add(halo)}
+  head.add(M(new T.SphereGeometry(.185,14,10,0,Math.PI*2,0,Math.PI*.55),mat(hairC,{roughness:.85}),0,1.76,0));
   g.add(head);slots.cabeca=head;
   // arma da classe pretendida (só aparece se houver intenção escolhida)
   const weapon=new T.Group();
   if(cls){
-    const cc=cls.color;
     if(clsId==='guerreiro'||clsId==='paladino'){
       weapon.add(M(new T.BoxGeometry(.07,.85,.02),mat('#dfe6ee',{metalness:.9,roughness:.2}),.5,1.05,0));
       weapon.add(M(new T.BoxGeometry(.2,.04,.04),mat(cc),.5,.62,0));
@@ -1538,26 +1304,26 @@ function buildCharacter3D(){
   // anel de aura no chão + portal (evoluem com o nível, como no RPM)
   const aura=new T.Group();
   const ev=evoScale(CRE.level||1);
-  const ring=M(new T.TorusGeometry(.75*ev,.03,8,48),mat(race.color,{emissive:race.color,emissiveIntensity:Math.min(1.2*ev,1.8)}),0,.02,0);
+  const ring=M(new T.TorusGeometry(.75*ev,.03,8,48),mat(cc,{emissive:cc,emissiveIntensity:Math.min(1.2*ev,1.8)}),0,.02,0);
   ring.rotation.x=-Math.PI/2;aura.add(ring);
-  const portal=M(new T.TorusGeometry(.95*ev,.05,8,48),mat(cls?cls.color:race.color,{emissive:cls?cls.color:race.color,emissiveIntensity:Math.min(.8*ev,1.4),transparent:true,opacity:.7}),0,.02,0);
+  const portal=M(new T.TorusGeometry(.95*ev,.05,8,48),mat(cc,{emissive:cc,emissiveIntensity:Math.min(.8*ev,1.4),transparent:true,opacity:.7}),0,.02,0);
   portal.rotation.x=-Math.PI/2;aura.add(portal);
   g.add(aura);slots.acessorios=aura;
-  // partículas mágicas ao redor (quantidade e cor do ambiente da raça;
-  // Sombra tem mais partículas e maiores, como névoa)
-  const n=rf.particles,pos=new Float32Array(n*3);
+  // partículas mágicas ao redor (70, cor do efeito da classe ou da classe)
+  const fxC=clsId&&CLASS_FX[clsId]?CLASS_FX[clsId]:null;
+  const n=70,pos=new Float32Array(n*3);
   for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,r=.6+Math.random()*1.1;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=Math.random()*2.4;pos[i*3+2]=Math.sin(a)*r}
   const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));
-  const pts=new T.Points(pg,new T.PointsMaterial({color:rf.bg.particle,size:CRE.race==='sombra'?.07:.05,transparent:true,opacity:.85}));
+  const pts=new T.Points(pg,new T.PointsMaterial({color:fxC?fxC.c:cc,size:fxC?fxC.size:.05,transparent:true,opacity:.85}));
   g.add(pts);C3D.parts=pts;
-  // chão na cor do cenário da raça
-  const ground=M(new T.CircleGeometry(1.15,32),mat(rf.bg.ground,{roughness:1}),0,0,0);
+  // chão neutro
+  const ground=M(new T.CircleGeometry(1.15,32),mat('#0a0c12',{roughness:1}),0,0,0);
   ground.rotation.x=-Math.PI/2;g.add(ground);
   C3D.group=g;C3D.slots=slots;C3D.baseScale=1;C3D.baseY=0;
   g.traverse(o=>{if(o&&o.isMesh)o.castShadow=true});
   C3D.scene.add(g);
   rebuildScenery();
-  applyRaceBackdrop();
+  applyClassBackdrop();
 }
 function updateCharacter3D(){refreshStage()}
 function clearStageFX(){try{if(C3D.fx&&C3D.scene){C3D.scene.remove(C3D.fx);disposeGroup(C3D.fx)}C3D.fx=null;C3D.fxEmblem=null;clearScenery()}catch(e){}}
@@ -1584,6 +1350,8 @@ function animate3D(){
     // Frente 2: tochas com flicker e névoa derivando no palco.
     if(C3D.torches)for(const tc of C3D.torches){const f=.82+.18*Math.sin(time*11+tc.phase)+.08*Math.sin(time*23+tc.phase*2);if(tc.light)tc.light.intensity=tc.base*f;if(tc.flame)tc.flame.scale.set(1,.85+.3*f,1)}
     if(C3D.mistPlanes)for(const mp of C3D.mistPlanes){if(mp.mesh)mp.mesh.position.x=mp.baseX+Math.sin(time*.1+mp.phase)*.4}
+    // Círculo de runas pulsando (brilho do palco da referência).
+    if(C3D.runeRing&&C3D.runeRing.material){try{C3D.runeRing.material.opacity=.75+.2*Math.sin(time*2)}catch(e){}}
     try{C3D.renderer.render(C3D.scene,C3D.camera)}catch(e){}
   };
   C3D.raf=(typeof requestAnimationFrame==='function')?requestAnimationFrame(loop):0;
@@ -1595,7 +1363,7 @@ function stop3D(){
   disposeMixer();
   if(C3D.renderer){try{C3D.renderer.dispose()}catch(e){}C3D.renderer=null}
   if(C3D.group){disposeGroup(C3D.group);C3D.group=null}
-  C3D.fx=null;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';C3D.rpmLoading=false;C3D.fxEmblem=null;C3D.raceParts=[];C3D.raceLight=null;C3D.premium=false;C3D.premiumUrl='';C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.premiumFailReason='';C3D.premiumClips=[];C3D.gearParts=[];
+  C3D.fx=null;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';C3D.rpmLoading=false;C3D.fxEmblem=null;C3D.stageLight=null;C3D.rimLight=null;C3D.runeRing=null;C3D.runeLight=null;C3D.premium=false;C3D.premiumUrl='';C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.premiumFailReason='';C3D.premiumClips=[];C3D.gearParts=[];
   C3D.scene=null;C3D.camera=null;C3D.holder=null;
 }
 function init3D(holder){
@@ -1618,7 +1386,7 @@ function init3D(holder){
     // a pele (#bd8173) virava branca e o cabelo castanho (#594443) virava
     // branco — exatamente o print do usuário. Agora: tone mapping ACES
     // (os brilhos comprimem em vez de clipar), luz ambiente .55,
-    // direcional 1.0 e luz da raça 2.5 (≈ 0,7 no peito) — pico total na
+    // direcional 1.0 e luz do palco 2.5 (≈ 0,7 no peito) — pico total na
     // frente do avatar ≈ 2×, dentro da faixa do ACES. As texturas do GLB
     // são embutidas (bufferView, sem URI externa) e o GLTFLoader já marca
     // as baseColor como sRGB; o problema nunca foi textura faltando.
@@ -1626,17 +1394,17 @@ function init3D(holder){
     renderer.toneMappingExposure=1;
     const scene=new THREE.Scene();
     const camera=new THREE.PerspectiveCamera(42,1,.1,100);
-    camera.position.set(0,1.4,4.4);camera.lookAt(0,1.05,0);
+    camera.position.set(0,1.35,3.7);camera.lookAt(0,1.05,0);
     scene.add(new THREE.AmbientLight(0xffffff,.55));
     const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(2,4,3);scene.add(dl);
-    const pl=new THREE.PointLight((META.races[CRE.race]||{}).color||'#3aa0ff',2.5,7);pl.position.set(0,2.2,1.6);scene.add(pl);C3D.raceLight=pl;
+    const pl=new THREE.PointLight(stageClassColor(),2.5,7);pl.position.set(0,2.2,1.6);scene.add(pl);C3D.stageLight=pl;
     // Frente 2 — cenário Dark Fantasy: sombras e luz de contorno.
     // Tudo com guarda: o stub de THREE dos testes não tem shadowMap nem
     // HemisphereLight — sem a guarda, o init3D falharia no teste e o 3D
     // cairia para o Modo 2D. No celular as sombras ficam desligadas.
     try{
       if(renderer.shadowMap){renderer.shadowMap.enabled=!isMobile;if(THREE.PCFSoftShadowMap!==undefined)renderer.shadowMap.type=THREE.PCFSoftShadowMap}
-      const rim=new THREE.DirectionalLight(0x7c5cff,.45);rim.position.set(-2,3,-4);scene.add(rim);
+      const rim=new THREE.DirectionalLight(stageClassColor(),.45);rim.position.set(-2,3,-4);scene.add(rim);C3D.rimLight=rim;
       if(typeof THREE.HemisphereLight==='function')scene.add(new THREE.HemisphereLight(0x8b7cff,0x0a0a12,.25));
       dl.castShadow=!isMobile;
       if(dl.shadow&&dl.shadow.camera){dl.shadow.camera.left=-4;dl.shadow.camera.right=4;dl.shadow.camera.top=4;dl.shadow.camera.bottom=-4;dl.shadow.camera.far=15;if(dl.shadow.mapSize&&dl.shadow.mapSize.set)dl.shadow.mapSize.set(isMobile?512:1024,isMobile?512:1024)}
@@ -1657,13 +1425,12 @@ function init3D(holder){
   }catch(e){C3D.renderer=null;set3DFailed(/webgl|context/i.test(String(e&&e.message||''))?'webgl':(C3D.failReason||'init'))}
 }
 function classCard(id){
-  const cl=META.classes[id],r=META.races[CRE.race]||META.races.humano;
-  const allowed=r.allowed.includes(id);
+  const cl=META.classes[id];
   const main=META.skills[META.skillMain[id]];
-  return `<button class="cls classcard${allowed?'':' blocked'}" data-a="ccls" data-k="${id}" aria-pressed="${CRE.clsIntent===id}" aria-disabled="${!allowed}" style="--k:${cl.color}"><b style="color:${cl.color}">${ic('swords')} ${cl.n}</b>${CRE.clsIntent===id?'<span class="chipok">pretendida</span>':''}<div class="dm">${cl.d}</div>
+  return `<button class="cls classcard" data-a="ccls" data-k="${id}" aria-pressed="${CRE.clsIntent===id}" style="--k:${cl.color}"><b style="color:${cl.color}">${ic('swords')} ${cl.n}</b>${CRE.clsIntent===id?'<span class="chipok">pretendida</span>':''}<div class="dm">${cl.d}</div>
   <div class="dm">Habilidade principal: <b style="color:${cl.color}">${main?main.n:''}</b></div>
-  ${allowed?`<div class="dm ok">Liberada para ${r.n} — sua classe será despertada no nível 5.</div>`:`<div class="dm bd">Bloqueada para ${r.n} — ${r.n} não pode ser ${cl.n}.</div>`}</button>`}
-const WZ_STEPS=[['Identidade',ic('person')],['Raça',ic('gems')],['Classe',ic('swords')],['Personalização',ic('pencil')],['Despertar',ic('flame')]];
+  <div class="dm ok">Sua classe será despertada no nível 5.</div></button>`}
+const WZ_STEPS=[['Identidade',ic('person')],['Classe',ic('swords')],['Despertar',ic('flame')]];
 function vCreate(){
   const step=CRE.step||1;
   return `<div class="w wzhead"><h2>O Despertar</h2>
@@ -1673,97 +1440,50 @@ function vCreate(){
     <div class="wz-main">${vStep(step)}</div>
     <div class="wz-stage">${stageHTML()}</div>
     <div class="wz-info">${vStepInfo(step)}</div>
-    <div class="wz-nav">${step>1?`<button data-a="cw" data-s="${step-1}">← Voltar</button>`:'<span></span>'}${step<5?`<button class="pr" data-a="cnext">Continuar →</button>`:''}</div>
+    <div class="wz-nav">${step>1?`<button data-a="cw" data-s="${step-1}">← Voltar</button>`:'<span></span>'}${step<3?`<button class="pr" data-a="cnext">Continuar →</button>`:''}</div>
   </div>`;
 }
 function vStep(step){
-  const R=META.races,r=R[CRE.race]||R.humano;
   if(step===1)return `<div class="w"><h3>1 · Identidade</h3><div class="dm">O Sistema detectou um novo jogador. Escolha o nome que ecoará pelo mundo — ele é único: ninguém mais pode usar o mesmo nome.</div><input id="cn" type="text" maxlength="24" placeholder="Nome do personagem" value="${esc(CRE.name)}" aria-label="Nome" style="margin-top:10px"><div class="dm" style="margin-top:6px">Mínimo 2 letras. Se o nome já existir, o Sistema avisará no Despertar.</div></div>`;
-  if(step===2)return `<div class="w"><h3>2 · Raça</h3><div class="dm">Sua origem define bônus, vantagens e quais classes você poderá despertar no nível 5. A raça não muda depois.</div><div class="cc">${META.raceOrder.map(raceCard).join('')}</div></div>`;
-  if(step===3)return `<div class="w"><h3>3 · Classe — intenção</h3><div class="dm"><b>PREVIEW:</b> sua classe será despertada no nível 5. Aqui você escolhe a classe que pretende seguir — só as permitidas para a raça ${r.n}. Você pode mudar a intenção até o nível 5.</div><div class="cc">${Object.keys(META.classes).map(classCard).join('')}</div><div class="add"><button data-a="cclsClear">Decidir depois (sem intenção)</button></div></div>`;
-  if(step===4){
-    const cats=[['rosto','Rosto'],['pele','Pele'],['cabelo','Cabelo'],['olhos','Olhos'],['vestimenta','Vestimenta'],['rpm','3D Realista']];
-    return `<div class="w"><h3>4 · Personalização</h3><div class="cattabs" role="tablist" aria-label="Categorias de personalização">${cats.map(([k,n])=>`<button class="cattab${CRE.cat===k?' on':''}" data-a="ccat" data-v="${k}">${n}</button>`).join('')}</div>${vCat(CRE.cat||'rosto')}</div>`;
-  }
+  if(step===2)return `<div class="w"><h3>2 · Classe — intenção</h3><div class="dm"><b>PREVIEW:</b> sua classe será despertada no nível 5. Aqui você escolhe a classe que pretende seguir — todas as 5 estão liberadas. Você pode mudar a intenção até o nível 5.</div><div class="cc">${Object.keys(META.classes).map(classCard).join('')}</div><div class="add"><button data-a="cclsClear">Decidir depois (sem intenção)</button></div></div>`;
   const intent=CRE.clsIntent?META.classes[CRE.clsIntent]:null;
-  const styleNames=['Curto','Longo','Espetado','Preso','Moicano','Topete','Trança','Careca'];
-  return `<div class="w"><h3>5 · Despertar</h3><div class="dm">Tudo pronto, jogador. Revise seu destino:</div>
+  return `<div class="w"><h3>3 · Despertar</h3><div class="dm">Tudo pronto, jogador. Revise seu destino:</div>
   <div class="it"><span><b>Nome</b><div class="dm">${esc(CRE.name||'—')}</div></span></div>
-  <div class="it"><span><b>Raça</b><div class="dm" style="color:${r.color}">${r.n}</div></span></div>
   <div class="it"><span><b>Classe pretendida</b><div class="dm">${intent?`<span style="color:${intent.color}">${intent.n}</span> — despertada no nível 5`:'Sem intenção — você decide no nível 5'}</div></span></div>
-  <div class="it"><span><b>Aparência</b><div class="dm">${SKN[CRE.skin]} · cabelo ${HRN[CRE.hair]} (${styleNames[CRE.style]}) · olhos ${EYN[CRE.eyes]} · ${(OUTF.find(o=>o[0]===CRE.outfit)||[])[1]||CRE.outfit}</div></span></div>
-  <div class="it"><span><b>Modelo 3D</b><div class="dm">${(()=>{const eff=rpmStageUrl();if(!eff)return 'Do Sistema (procedural) — pele, cabelo, olhos, vestimenta, armadura e equipamentos valem nele';if(CRE.rpmUrl)return 'Realista (Ready Player Me) — seu avatar; aura, portal, arma e efeitos da classe valem nele';return 'Realista (Ready Player Me) — exemplo padrão, arquivo dentro do próprio app (a URL remota é só fallback); aura, portal, arma e efeitos da classe valem nele'})()}</div></span></div>
+  <div class="it"><span><b>Modelo 3D</b><div class="dm">${(()=>{const eff=rpmStageUrl();if(!eff)return 'Do Sistema (procedural) — o visual é só a classe: modelo, arma e cor';if(CRE.rpmUrl)return 'Realista (Ready Player Me) — seu avatar; aura, portal, arma e efeitos da classe valem nele';return 'Realista (Ready Player Me) — exemplo padrão, arquivo dentro do próprio app (a URL remota é só fallback); aura, portal, arma e efeitos da classe valem nele'})()}</div></span></div>
   <div class="dm" style="margin-top:8px">A sequência vai escurecer o ambiente, erguer partículas mágicas e envolver seu personagem na energia da classe. A animação não muda atributos, habilidades ou recompensas.</div>
   <div class="add"><button class="pr" data-a="cawake" style="width:100%">✦ Iniciar Despertar</button></div></div>`;
 }
-function vCat(cat){
-  // V2.3 — Personagem 3D realista (Ready Player Me). Honestidade visual:
-  // o que muda DE VERDADE no modelo RPM é só aura/portal (cor da raça e
-  // da classe pretendida), a arma da classe em exposição e a iluminação.
-  // Pele, cabelo, olhos e vestimenta NÃO mudam o modelo RPM (as roupas do
-  // Ready Player Me são modernas, não medievais) — elas continuam valendo
-  // no avatar do Sistema e ficam salvas no servidor.
-  if(cat==='rpm'){
-    const ex=(META.rpm&&META.rpm.examples)||[];
-    const eff=rpmStageUrl();
-    const effRemote=rpmSaveUrl(); // identidade do exemplo ativo: a URL remota (rpmStageUrl é o caminho local do arquivo)
-    return `<div class="dm" style="margin-top:10px"><b>Personagem 3D realista — Ready Player Me (padrão no palco)</b></div>
-    <div class="dm">O palco já abre com o avatar realista de exemplo. Você pode trocar pelo outro exemplo, colar a URL do seu avatar, ou voltar ao modelo do Sistema.</div>
-    <details class="rpmbox"><summary>Colar URL .glb do seu avatar (Ready Player Me)</summary>
-    <div class="add"><input type="text" id="rpmUrl" placeholder="https://models.readyplayer.me/seu-avatar.glb" value="${esc(CRE.rpmUrl||'')}" aria-label="URL do avatar Ready Player Me"><button class="pr" data-a="crpmSet">Usar este avatar</button></div>
-    ${eff?`<div class="ok" style="margin-top:6px">Avatar realista ativo no palco: ${esc(eff.length>52?eff.slice(0,52)+'…':eff)}</div>`:''}
-    </details>
-    <div class="add">${ex.map((e,i)=>`<button data-a="crpmExample" data-i="${i}" aria-pressed="${effRemote===e.url}">${esc(e.n)} (exemplo)${effRemote===e.url?' ✓':''}</button>`).join('')}<button data-a="crpmClear">Voltar ao modelo do Sistema</button></div>
-    <div class="dm" style="margin-top:8px"><b>Como criar o seu:</b> 1. Abra <b>readyplayer.me</b> e crie seu avatar. 2. Copie a URL .glb dele. 3. Cole aqui.</div>
-    <div class="dm" style="margin-top:6px"><b>O realista é você de verdade dentro do Sistema:</b> nele valem a aura e o portal (cor da raça/classe), a arma da classe ao lado, os efeitos da classe e o emblema de rank. <b>A armadura e os equipamentos continuam aparecendo no modelo do Sistema</b> (o boneco do jogo, procedural/2D) — as roupas do Ready Player Me são modernas, não medievais. O modelo precisa de internet para carregar; offline ou com URL inválida, aparece o modelo do Sistema.</div>`;
-  }
-  if(cat==='pele')return `<div class="dm" style="margin-top:10px">Pele</div><div class="optgrid">${SK.map((c,i)=>`<button class="optcard" data-a="cs" data-i="${i}" aria-pressed="${CRE.skin===i}" aria-label="Pele ${SKN[i]}"><span class="swd" style="background:${c}"></span><span class="onm">${SKN[i]}</span></button>`).join('')}</div>`;
-  if(cat==='cabelo')return `<div class="dm" style="margin-top:10px">Cor do cabelo</div><div class="optgrid">${HR.map((c,i)=>`<button class="optcard" data-a="ch" data-i="${i}" aria-pressed="${CRE.hair===i}" aria-label="Cabelo ${HRN[i]}"><span class="swd" style="background:${c}"></span><span class="onm">${HRN[i]}</span></button>`).join('')}</div>
-  <div class="dm">Estilo de cabelo</div><div class="add" style="margin:0">${['Curto','Longo','Espetado','Preso','Moicano','Topete','Trança','Careca'].map((n,i)=>`<button data-a="cst" data-i="${i}" aria-pressed="${CRE.style===i}">${n}</button>`).join('')}</div>`;
-  if(cat==='olhos')return `<div class="dm" style="margin-top:10px">Cor dos olhos</div><div class="optgrid">${EYC.map((c,i)=>`<button class="optcard" data-a="ce" data-i="${i}" aria-pressed="${CRE.eyes===i}" aria-label="Olhos ${EYN[i]}"><span class="swd" style="background:${c}"></span><span class="onm">${EYN[i]}</span></button>`).join('')}</div>`;
-  if(cat==='vestimenta')return `<div class="dm" style="margin-top:10px">Vestimenta</div><div class="optgrid">${OUTF.map(([v,n,ic,d])=>`<button class="optcard" data-a="co" data-v="${v}" aria-pressed="${CRE.outfit===v}"><span class="mic" style="font-size:20px">${ic}</span><span class="onm"><b>${n}</b></span><span class="onm dm">${d}</span></button>`).join('')}</div><div class="dm" style="margin-top:6px">Preparado para capacete, peitoral, calças, botas, arma e acessórios — eles aparecerão aqui quando você equipar.</div>`;
-  // rosto (padrão)
-  return `<div class="add" style="margin:10px 0 0"><button class="modecard" data-a="cm" data-v="manual" aria-pressed="${CRE.mode==='manual'}"><span class="mic">✎</span><span><b>Criar manualmente</b><small>Escolha pele, cabelo, olhos e roupa</small></span></button><button class="modecard" data-a="cm" data-v="photo" aria-pressed="${CRE.mode==='photo'}"><span class="mic">◉</span><span><b>Usar uma foto</b><small>Seu rosto no personagem</small></span></button></div>
-  ${CRE.mode==='manual'?`<div class="dm" style="margin-top:8px">Rosto manual: o personagem usa o rosto desenhado pelo Sistema. Ajuste pele, cabelo e olhos nas outras abas.</div>`
-  :`<div class="dm" style="margin:8px 0">Sua foto é usada só como rosto do personagem, fica guardada na sua conta e você pode apagá-la quando quiser. Não é enviada a nenhum serviço de IA. A vestimenta escolhida aparece no corpo, abaixo do rosto.</div>
-  <label><input type="checkbox" id="cc" ${CRE.consent?'checked':''}> Autorizo o uso e o armazenamento da minha foto para criar meu personagem.</label>
-  <div class="add"><input type="file" id="cf" accept="image/jpeg,image/png,image/webp" capture="user" aria-label="Foto"></div>
-  ${PHOTO_ERR?`<div class="bd">${esc(PHOTO_ERR)}</div><div class="add"><button data-a="cskip">Pular a foto e criar manualmente</button></div>`:''}${CRE.file?'<div class="ok">Foto selecionada.</div>':''}`}`;
-}
 function stageHTML(){
-  const R=META.races,r=R[CRE.race]||R.humano;
   const intent=CRE.clsIntent?META.classes[CRE.clsIntent]:null;
-  const col=intent?intent.color:r.color;
-  return `<div class="w stage" style="--pc:${r.color};--cc:${col}">
+  const col=intent?intent.color:'#a855f7';
+  return `<div class="w stage" style="--pc:${col};--cc:${col}">
   <h3>Prévia do personagem</h3>
   <div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando modelo 3D…</div><div class="stage-fallback" id="stageSvg">${avatar(previewState(),170)}</div></div>
-  <div class="stage-cap"><b>${esc(CRE.name||'Seu personagem')}</b> · <span style="color:${r.color}">${r.n}</span> · nível 1${intent?` · pretende ser <span style="color:${intent.color}">${intent.n}</span>`:' · classe no nível 5'}</div>
+  <div class="stage-cap"><b>${esc(CRE.name||'Seu personagem')}</b> · nível 1${intent?` · pretende ser <span style="color:${intent.color}">${intent.n}</span>`:' · classe no nível 5'}</div>
   <div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}${C3D.rpmFailed?`<button data-a="c3drpmretry">↻ Tentar o avatar novamente</button>`:''}</div>
-  <div class="dm">Arraste para girar · role para zoom · ${C3D.failed?`<b class="bd">Modo 2D premium</b> — ${failReasonMsg()}`:rpmStageUrl()?'Modelo 3D realista (Ready Player Me) — padrão no palco. O personagem muda com a raça (chifres, orelhas, halo, tom de pele e cenário). Se não carregar, aparece o modelo do Sistema.':'o modelo 3D é gerado pelo Sistema; se o aparelho for fraco ou estiver offline, aparece o Modo 2D premium.'}${C3D.rpmFailed?' <b class="bd">'+rpmFailReasonMsg()+'</b>':''}</div></div>`;
+  <div class="dm">Arraste para girar · role para zoom · ${C3D.failed?`<b class="bd">Modo 2D premium</b> — ${failReasonMsg()}`:rpmStageUrl()?'Modelo 3D realista (Ready Player Me) — padrão no palco. O personagem muda com a classe (modelo, arma e cor). Se não carregar, aparece o modelo do Sistema.':'o modelo 3D é gerado pelo Sistema; se o aparelho for fraco ou estiver offline, aparece o Modo 2D premium.'}${C3D.rpmFailed?' <b class="bd">'+rpmFailReasonMsg()+'</b>':''}</div></div>`;
 }
 function vStepInfo(step){
-  const R=META.races,r=R[CRE.race]||R.humano;
-  if(step===1)return `<div class="w"><h3>O Sistema</h3><div class="dm">Você foi escolhido. O protocolo de criação tem 5 etapas e nada se perde ao navegar entre elas.</div><div class="dm" style="margin-top:6px">Nome único no servidor · raça fixa · classe no nível 5.</div></div>`;
-  if(step===2)return `<div class="w"><h3>${r.n}</h3><div class="dm">${r.d}</div><ul class="procon">${r.pros.map(p=>`<li><span class="pi g">✓</span><span>${p}</span></li>`).join('')}${r.cons.map(p=>`<li><span class="pi r">✕</span><span>${p}</span></li>`).join('')}</ul><div class="vsrow"><div class="vs"><span class="ok">▲ Forte contra</span><br><b style="color:${META.races[r.strongAgainst].color}">${META.races[r.strongAgainst].n}</b></div><div class="vs"><span class="bd">▼ Fraco contra</span><br><b style="color:${META.races[r.weakAgainst].color}">${META.races[r.weakAgainst].n}</b></div></div><div class="dm" style="margin-top:8px">Classes no nível 5: <b>${r.allowed.map(c=>META.classes[c].n).join(', ')}</b></div></div>`;
-  if(step===3){
+  if(step===1)return `<div class="w"><h3>O Sistema</h3><div class="dm">Você foi escolhido. O protocolo de criação tem 3 etapas e nada se perde ao navegar entre elas.</div><div class="dm" style="margin-top:6px">Nome único no servidor · classe no nível 5.</div></div>`;
+  if(step===2){
     const intent=CRE.clsIntent?META.classes[CRE.clsIntent]:null;
-    if(!intent)return `<div class="w"><h3>Classe pretendida</h3><div class="dm">Nenhuma intenção escolhida. Você pode deixar para decidir no nível 5 — ou escolher agora a classe que pretende seguir.</div><div class="dm" style="margin-top:6px">A escolha final acontece no nível 5, só entre as classes permitidas para a sua raça.</div></div>`;
+    if(!intent)return `<div class="w"><h3>Classe pretendida</h3><div class="dm">Nenhuma intenção escolhida. Você pode deixar para decidir no nível 5 — ou escolher agora a classe que pretende seguir.</div><div class="dm" style="margin-top:6px">A escolha final acontece no nível 5, entre as 5 classes.</div></div>`;
     const main=META.skills[META.skillMain[CRE.clsIntent]];
     return `<div class="w"><h3 style="color:${intent.color}">${intent.n}</h3><div class="dm">${intent.d}</div><div class="dm" style="margin-top:6px">Habilidade principal: <b style="color:${intent.color}">${main?main.n:''}</b></div><div class="dm" style="margin-top:6px">Você pretende seguir <b>${intent.n}</b>. A classe será despertada no nível 5 — até lá, a intenção pode mudar.</div></div>`;
   }
-  if(step===4)return `<div class="w"><h3>Sua aparência</h3><div class="dm">Pele <b>${SKN[CRE.skin]}</b> · cabelo <b>${HRN[CRE.hair]}</b> · olhos <b>${EYN[CRE.eyes]}</b></div><div class="dm" style="margin-top:6px">Vestimenta: <b>${(OUTF.find(o=>o[0]===CRE.outfit)||[])[1]||CRE.outfit}</b></div><div class="dm" style="margin-top:6px">Cada escolha atualiza o personagem 3D na hora. Nada aqui mostra equipamentos que você não selecionou.</div></div>`;
-  return `<div class="w"><h3>O que acontece no Despertar</h3><div class="dm">1. O ambiente escurece e as partículas mágicas se erguem.<br>2. A energia da sua classe envolve o personagem.<br>3. O Sistema anuncia: DESPERTAR CONCLUÍDO.</div><div class="dm" style="margin-top:6px">Depois do Despertar você começa no nível 1, com sua raça e sua aparência — e a classe chega no nível 5.</div></div>`;
+  return `<div class="w"><h3>O que acontece no Despertar</h3><div class="dm">1. O ambiente escurece e as partículas mágicas se erguem.<br>2. A energia da sua classe envolve o personagem.<br>3. O Sistema anuncia: DESPERTAR CONCLUÍDO.</div><div class="dm" style="margin-top:6px">Depois do Despertar você começa no nível 1 — e a classe chega no nível 5.</div></div>`;
 }
 function head(){const S=ST,c=S.calc;return `<div class="w hud"><div class="hd">${badge(c.rank.i,48)}<div style="flex:1"><b>${esc(S.name)}</b><div class="dm">${S.title?esc(S.titleList.find(t=>t.id===S.title).n)+' · ':''}${c.path.map(p=>p.n).join(' › ')}</div></div><div style="text-align:right"><div>Nv <b>${S.level}</b></div><div class="gd">${ic('coins')} ${S.gold} ouro</div></div></div>
   <div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>Brasília <b id="clk">--:--:--</b> · encerra em <b id="rem" class="gd">--:--:--</b></span></div></div>
   <div class="tabs" role="tablist">${[['pf','Perfil',ic('perfil')],['hb','Habilidades',ic('habilidades')],['eq','Equipamentos',ic('equipamentos')],['ar','Arena',ic('arena')],['rk','Ranking',ic('ranking')],['mi','Missões',ic('missoes')],['du','Dungeon',ic('dungeon')],['wd','Mundo',ic('mundo')],['gu','Guilda',ic('guilda')],['so','Sombras',ic('sombras')],['lo','Loja',ic('loja')],['ct','Conta',ic('conta')],...(ST.isAdmin?[['adm','ADM',ic('adm')]]:[])].map(([k,n,ic])=>{const dot=(k==='ar'&&S.arena&&S.arena.battle&&S.arena.battle.status==='active'&&S.arena.battle.turnUid===(ST._uid||''))||(k==='mi'&&S.calc&&S.calc.season&&S.calc.season.tiers.some((t,i)=>S.calc.season.quests>=t.quests&&!S.calc.season.claimed.includes(i)));return `<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}"><span class="ti">${ic}</span>${n}${dot?'<span class="dot" title="Novidade"></span>':''}</button>`}).join('')}</div>`}
 
-function vProf(){const S=ST,c=S.calc,nx=c.rank.next,race=ST.race||null;
-  const classBanner=!S.cls[0]?(c.canChooseClass?`<div class="w"><h3>Sua classe está liberada!</h3><div class="dm">Você chegou ao nível 5. Escolha sua classe — só as permitidas para a raça ${race?race.n:''}:</div><div class="cc">${(race?race.allowed:[]).map(k=>`<button data-a="chooseClass" data-k="${k}"><b>${META.classes[k].n}</b><div class="dm">${META.classes[k].d}</div></button>`).join('')}</div></div>`
-  :`<div class="w"><h3>Classe</h3><div class="dm">Sua classe será liberada no nível 5. Faltam <b>${5-S.level}</b> nível(is). Quando liberar, você poderá escolher entre: <b>${race?race.allowed.map(k=>META.classes[k].n).join(', '):''}</b></div></div>`):'';
-  return `<div class="w ccard" ${cstyle(S.cls[0],race&&race.id)}><div class="hd"><div class="av">${avatar(S,130)}</div><div style="flex:1"><div style="font-size:21px;font-weight:800;line-height:1.2">${esc(S.name)}</div><div class="dm">${S.title?esc(S.titleList.find(t=>t.id===S.title).n)+' · ':''}${c.path.map(p=>p.n).join(' › ')||'Sem classe ainda — libera no nível 5'}</div><div class="r" style="margin-top:6px"><span><span class="chip">Nv ${S.level}</span> <span class="chip">Rank ${c.rank.k}</span></span><span class="gd"><b>${ic('coins')} ${S.gold} ouro</b></span></div><div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>próximo rank: ${nx?nx.k+' no nível '+nx.lv:'máximo'}</span></div></div></div>
-  <div class="stats"><div class="stat"><b>${race?`<span style="color:${race.color}">◆</span> ${race.n}`:'—'}</b><span>raça · forte vs ${race?race.strongName:'—'}</span></div><div class="stat"><b>${ic('flame')} ${S.streak}</b><span>dias de sequência</span></div><div class="stat"><b>◈ ${S.clears}</b><span>dungeons</span></div><div class="stat"><b>✓ ${S.ctr.quests}</b><span>missões feitas</span></div></div>
-  <div class="dm">${race?`Raça <b style="color:${race.color}">${race.n}</b> · forte contra <b>${race.strongName}</b>, fraco contra <b>${race.weakName}</b><br>`:''}Equipamentos: ${(S.calc.gearSlots||[]).map(s=>s.item?`<span class="chip" style="color:${RC[s.item.rar]}">${esc(s.item.n)}</span>`:`<span class="chip">${esc((META.slotNames||{})[s.slot]||s.slot)}: vazio</span>`).join(' ')} <button data-a="tab" data-k="eq" style="min-height:0;padding:2px 8px">Ver equipamentos</button> · melhor sequência: ${S.best} dia(s)</div>
+function vProf(){const S=ST,c=S.calc,nx=c.rank.next;
+  const classBanner=!S.cls[0]?(c.canChooseClass?`<div class="w"><h3>Sua classe está liberada!</h3><div class="dm">Você chegou ao nível 5. Escolha sua classe:</div><div class="cc">${Object.keys(META.classes).map(k=>`<button data-a="chooseClass" data-k="${k}"><b>${META.classes[k].n}</b><div class="dm">${META.classes[k].d}</div></button>`).join('')}</div></div>`
+  :`<div class="w"><h3>Classe</h3><div class="dm">Sua classe será liberada no nível 5. Faltam <b>${5-S.level}</b> nível(is). Quando liberar, você poderá escolher entre: <b>${Object.keys(META.classes).map(k=>META.classes[k].n).join(', ')}</b></div></div>`):'';
+  return `<div class="w ccard" ${cstyle(S.cls[0])}><div class="hd"><div class="av">${avatar(S,130)}</div><div style="flex:1"><div style="font-size:21px;font-weight:800;line-height:1.2">${esc(S.name)}</div><div class="dm">${S.title?esc(S.titleList.find(t=>t.id===S.title).n)+' · ':''}${c.path.map(p=>p.n).join(' › ')||'Sem classe ainda — libera no nível 5'}</div><div class="r" style="margin-top:6px"><span><span class="chip">Nv ${S.level}</span> <span class="chip">Rank ${c.rank.k}</span></span><span class="gd"><b>${ic('coins')} ${S.gold} ouro</b></span></div><div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>próximo rank: ${nx?nx.k+' no nível '+nx.lv:'máximo'}</span></div></div></div>
+  <div class="stats"><div class="stat"><b>${S.cls[0]?`<span style="color:${(META.classes[S.cls[0]]||{}).color||'#a855f7'}">◆</span> ${esc(META.classes[S.cls[0]].n)}`:'—'}</b><span>classe · libera no nível 5</span></div><div class="stat"><b>${ic('flame')} ${S.streak}</b><span>dias de sequência</span></div><div class="stat"><b>◈ ${S.clears}</b><span>dungeons</span></div><div class="stat"><b>✓ ${S.ctr.quests}</b><span>missões feitas</span></div></div>
+  <div class="dm">Equipamentos: ${(S.calc.gearSlots||[]).map(s=>s.item?`<span class="chip" style="color:${RC[s.item.rar]}">${esc(s.item.n)}</span>`:`<span class="chip">${esc((META.slotNames||{})[s.slot]||s.slot)}: vazio</span>`).join(' ')} <button data-a="tab" data-k="eq" style="min-height:0;padding:2px 8px">Ver equipamentos</button> · melhor sequência: ${S.best} dia(s)</div>
   ${S.freeRename?`<div class="ok" style="font-size:13px;margin-top:6px">Você tem 1 renomeação gratuita — seu nome foi ajustado na migração de nomes duplicados. Troque na aba Conta.</div>`:''}</div>
   ${classBanner}
   <div class="w">${sech('✦','Personagem 3D realista','Modelo do Ready Player Me no palco 3D — ou o modelo do Sistema, se não houver URL')}
@@ -1772,8 +1492,8 @@ function vProf(){const S=ST,c=S.calc,nx=c.rank.next,race=ST.race||null;
   <div class="add"><input type="text" id="rpmUrlProf" placeholder="https://models.readyplayer.me/seu-avatar.glb" value="${esc((ST.avatar&&ST.avatar.rpmUrl)||'')}" aria-label="URL do avatar Ready Player Me"><button class="pr" data-a="rpmSave">Salvar avatar 3D</button></div>
   </details>
   <div class="add">${(META.rpm&&META.rpm.examples||[]).map((e,i)=>`<button data-a="rpmExample" data-i="${i}">${esc(e.n)} (exemplo)</button>`).join('')}<button data-a="rpmClear">Remover avatar 3D</button><button data-a="prof3d">${PROF3D?'Fechar palco 3D':'Ver em 3D'}</button></div>
-  <div class="dm" style="margin-top:6px">Como criar o seu: abra <b>readyplayer.me</b>, crie seu avatar e cole aqui a URL .glb dele. No modelo realista valem de verdade a aura e o portal (cor da raça/classe, maiores com o nível), a arma da classe ao lado, os efeitos da classe e o emblema de rank — <b>a armadura e os equipamentos continuam no modelo do Sistema</b>, porque as roupas do Ready Player Me são modernas. Precisa de internet; se o modelo não carregar, o Sistema mostra o modelo procedural.</div>
-  ${PROF3D?`<div class="w stage" style="--pc:${(ST.race||{}).color||'#3aa0ff'};--cc:${ST.calc.color}"><h3>Seu personagem em 3D</h3><div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando modelo 3D…</div><div class="stage-fallback" id="stageSvg">${avatar(ST,170)}</div></div><div class="stage-cap"><b>${esc(ST.name)}</b> · <span style="color:${(ST.race||{}).color||'#3aa0ff'}">${esc((ST.race||{}).n||'')}</span> · nível ${ST.level} · Rank ${esc(ST.calc.rank.k)}${ST.title?` · <span class="chip">${esc(((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n)}</span>`:''}${rpmStageUrl()?' · <span class="chip">3D realista</span>':''}</div><div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}${C3D.rpmFailed?`<button data-a="c3drpmretry">↻ Tentar o avatar novamente</button>`:''}</div><div class="dm">Arraste para girar · role para zoom${rpmStageUrl()?' · modelo 3D realista (Ready Player Me) — padrão no palco.':''}${C3D.failed?` · <b class="bd">Modo 2D premium</b> — ${failReasonMsg()}`:C3D.rpmFailed?` · <b class="bd">${rpmFailReasonMsg()}</b>`:' · se o 3D não carregar, aparece o Modo 2D premium.'}</div></div>`:''}</div>
+  <div class="dm" style="margin-top:6px">Como criar o seu: abra <b>readyplayer.me</b>, crie seu avatar e cole aqui a URL .glb dele. No modelo realista valem de verdade a aura e o portal (cor da classe, maiores com o nível), a arma da classe ao lado, os efeitos da classe e o emblema de rank — <b>a armadura e os equipamentos continuam no modelo do Sistema</b>, porque as roupas do Ready Player Me são modernas. Precisa de internet; se o modelo não carregar, o Sistema mostra o modelo procedural.</div>
+  ${PROF3D?`<div class="w stage" style="--pc:${ST.calc.color};--cc:${ST.calc.color}"><h3>Seu personagem em 3D</h3><div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando modelo 3D…</div><div class="stage-fallback" id="stageSvg">${avatar(ST,170)}</div></div><div class="stage-cap"><b>${esc(ST.name)}</b> · nível ${ST.level} · Rank ${esc(ST.calc.rank.k)}${ST.title?` · <span class="chip">${esc(((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n)}</span>`:''}${rpmStageUrl()?' · <span class="chip">3D realista</span>':''}</div><div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}${C3D.rpmFailed?`<button data-a="c3drpmretry">↻ Tentar o avatar novamente</button>`:''}</div><div class="dm">Arraste para girar · role para zoom${rpmStageUrl()?' · modelo 3D realista (Ready Player Me) — padrão no palco.':''}${C3D.failed?` · <b class="bd">Modo 2D premium</b> — ${failReasonMsg()}`:C3D.rpmFailed?` · <b class="bd">${rpmFailReasonMsg()}</b>`:' · se o 3D não carregar, aparece o Modo 2D premium.'}</div></div>`:''}</div>
   <div class="w">${sech('✦','Evolução visual','Seu visual evolui nos níveis 1, 10, 20, 30, 50, 75 e 100')}
   <div class="dm">Marco atual: <b style="color:${c.evo.frame}">${esc(c.evo.n)}</b> (nível ${c.evo.lv}) · próximo marco: <b>${(META.evoStages||[]).find(s=>s.lv>S.level)?(META.evoStages.find(s=>s.lv>S.level).n+' no nível '+META.evoStages.find(s=>s.lv>S.level).lv):'máximo'}</b></div>
   <div class="dm" style="margin-top:4px">Equipamentos visíveis no personagem: ${(c.gearVisual||[]).map(g=>g.item?`<span class="chip" style="color:${g.item.color}">${esc(g.label)}: ${esc(g.item.n)}</span>`:`<span class="chip">${esc(g.label)}: vazio</span>`).join(' ')}</div></div>
@@ -1811,7 +1531,7 @@ function vSkills(){const S=ST,sk=S.skills,tot=sk.sp+sk.investedTotal;
     const fx=d=>Object.entries(d||{}).map(([k,v])=>`${k==='dmg'?'+'+v+'% dano':k==='xp'?'+'+v+'% XP':k==='gold'?'+'+v+'% ouro':'−'+v+' penalidade'}`).join(' · ');
     const spNext=s.invested%10, spPct=Math.round(spNext/10*100);
     const kc=(META.classes[S.cls[0]]||{}).color||'#a855f7';
-    return `<div class="sk ccard ${locked?'lk':''} ${s.level>=10?'mx':''} ${s.level>=5? 'lvlup':''}" ${cstyle(S.cls[0],ST.race&&ST.race.id)}><div class="skhead"><span class="skic" style="border-color:${kc};color:${kc}">${ic(s.cat==='ativa'?'bolt':'shield')}</span><div style="flex:1"><div class="r"><b>${esc(s.n)}</b><span class="chip">${s.cat}${s.level>=10?' · <span class="mst">DOMÍNIO</span>':s.level>=5?' · <span class="mst">'+esc(s.milestone)+'</span>':''}</span></div>
+    return `<div class="sk ccard ${locked?'lk':''} ${s.level>=10?'mx':''} ${s.level>=5? 'lvlup':''}" ${cstyle(S.cls[0])}><div class="skhead"><span class="skic" style="border-color:${kc};color:${kc}">${ic(s.cat==='ativa'?'bolt':'shield')}</span><div style="flex:1"><div class="r"><b>${esc(s.n)}</b><span class="chip">${s.cat}${s.level>=10?' · <span class="mst">DOMÍNIO</span>':s.level>=5?' · <span class="mst">'+esc(s.milestone)+'</span>':''}</span></div>
     <div class="dm">${esc(s.d)}</div></div></div><div class="dm">Nível ${s.level}/10 · ${s.invested} SP investidos · custo ${s.cost} energia · recarga ${s.cd?Math.floor(s.cd/60)+' min': '—'} · potência +${s.pot}%${s.fx? ' · '+fx(s.fx):''}${s.level>=5&&s.fx5?' · nv5: '+fx(s.fx5):''}${s.level>=10&&s.fx10?' · nv10: '+fx(s.fx10):''}</div>
     <div class="bar"><i style="width:${s.level*10}%"></i></div><div class="dm">Progresso de nível: ${s.level}/10</div>
     <div class="spbar"><i style="width:${locked?0:spPct}%"></i></div><div class="dm">${locked?'Bloqueada — evolua para desbloquear':max?'Nível máximo atingido':spNext+' SP de 10 para o próximo nível'}</div>
@@ -1836,8 +1556,8 @@ function vEquip(){const S=ST,c=S.calc,slots=c.gearSlots||[];
 function sech(icon,title,sub){const k=SECH_ICON[icon];return `<div class="sech"><span class="sic">${k?ic(k):icon}</span><div><h3>${title}</h3>${sub?`<div class="dm">${sub}</div>`:''}</div></div>`}
 function hpColor(p){return p>50?'#4ade80':p>25?'#f5c542':'#ff5d6c'}
 function shade(hex,f){const n=parseInt(String(hex||'#a855f7').slice(1),16),r=Math.min(255,Math.round(((n>>16)&255)*f)),g=Math.min(255,Math.round(((n>>8)&255)*f)),b=Math.min(255,Math.round((n&255)*f));return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0')}
-function pair(clsId,raceId){const kc=(META.classes[clsId]||{}).color||'#a855f7',rc=(META.races[raceId]||{}).color||'#3aa0ff';return kc.toLowerCase()===rc.toLowerCase()?{kc,kr:shade(kc,.55)}:{kc,kr:rc}}
-function cstyle(clsId,raceId){const p=pair(clsId,raceId);return `style="--kc:${p.kc};--kr:${p.kr}"`}
+function pair(clsId){const kc=(META.classes[clsId]||{}).color||'#a855f7';return {kc,kr:shade(kc,.55)}}
+function cstyle(clsId){const p=pair(clsId);return `style="--kc:${p.kc};--kr:${p.kr}"`}
 function podium(items,card,sty){
   if(!items||!items.length)return '';
   const top=items.slice(0,3),disp=[];
@@ -1850,11 +1570,11 @@ function logLine(l){
 }
 async function loadRank(){if(RANK_LD)return;RANK_LD=true;try{RANK=await api('/api/ranking')}catch(e){RANK={items:[],total:0,myPos:null}}render()}
 function vRank(){if(!RANK)return `<div class="w dm">Carregando ranking...</div>`;
-  const row=r=>`<div class="it rkrow${r.pos===RANK.myPos?' me':''}"><span><b>#${r.pos}</b> ${esc(r.name)}${r.pos===RANK.myPos?' <span class="chip">Você</span>':''} <span class="chip">${esc(r.clsName)}</span> <span class="chip" style="color:${(META.races[r.race]||{}).color||''}">${esc(r.raceName||'')}</span><div class="dm">Rank ${r.rank} (${esc(r.rankName)}) · sequência ${r.streak} dia(s) · ${r.clears} chefes</div></span><span><b>Nv ${r.level}</b><div class="dm">${r.xp} XP</div></span></div>`;
-  const card=r=>`<span class="chip">${esc(r.clsName)}</span> <span class="chip" style="color:${(META.races[r.race]||{}).color||''}">${esc(r.raceName||'')}</span><div class="dm">Nv ${r.level} · ${r.xp} XP<br>Rank ${r.rank} · ${r.clears} chefes</div>`;
+  const row=r=>`<div class="it rkrow${r.pos===RANK.myPos?' me':''}"><span><b>#${r.pos}</b> ${esc(r.name)}${r.pos===RANK.myPos?' <span class="chip">Você</span>':''} <span class="chip">${esc(r.clsName)}</span><div class="dm">Rank ${r.rank} (${esc(r.rankName)}) · sequência ${r.streak} dia(s) · ${r.clears} chefes</div></span><span><b>Nv ${r.level}</b><div class="dm">${r.xp} XP</div></span></div>`;
+  const card=r=>`<span class="chip">${esc(r.clsName)}</span><div class="dm">Nv ${r.level} · ${r.xp} XP<br>Rank ${r.rank} · ${r.clears} chefes</div>`;
   const meOut=RANK.myPos&&RANK.myPos>50?`<div class="it rkrow me"><span><b>#${RANK.myPos}</b> ${esc(ST.name)} <span class="chip">Você</span> <span class="chip">${esc(ST.cls[0]?META.classes[ST.cls[0]].n:'')}</span><div class="dm">Você está fora do top 50 — suba de nível para entrar!</div></span><span><b>Nv ${ST.level}</b><div class="dm">${ST.xp} XP</div></span></div>`:'';
   return `<div class="w">${sech('★','Ranking online',RANK.total+' jogador(es) · sua posição: '+(RANK.myPos||'—'))}
-  ${RANK.items.length?podium(RANK.items,card,r=>cstyle(r.cls,r.race))+RANK.items.slice(3).map(row).join('')+meOut:'<div class="dm">Nenhum jogador ainda.</div>'}</div>`}
+  ${RANK.items.length?podium(RANK.items,card,r=>cstyle(r.cls))+RANK.items.slice(3).map(row).join('')+meOut:'<div class="dm">Nenhum jogador ainda.</div>'}</div>`}
 let BATTLE=null,GUILD=null,BOSS=null,TRADES=null,ADM=null;
 async function loadArena(){if(ARENA_LD)return;ARENA_LD=true;try{ARENA=await api('/api/arena/opponents');ARK=await api('/api/arena/ranking');BATTLE=(await api('/api/arena/battle')).battle}catch(e){ARENA={opponents:[],battlesLeft:0,energy:0,points:0};ARK={items:[],myPos:null};BATTLE=null}render()}
 function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestStreak:0};
@@ -1870,8 +1590,8 @@ function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestS
     const bv=BATTLE&&BATTLE.id===B.id?BATTLE:null;
     const meA=bv?bv.vs!==B.bUid&&B.aUid===(ST._uid||''):B.aUid===(ST._uid||''), myHp=meA?B.aHp:B.bHp, myMax=meA?B.aMaxHp:B.bMaxHp, foeHp=meA?B.bHp:B.aHp, foeMax=meA?B.bMaxHp:B.aMaxHp;
     const myTurn=bv?bv.myTurn:B.turnUid===(ST._uid||'');
-    const myName=meA?B.aName:B.bName, foeName=meA?B.bName:B.aName, foeRace=meA?B.bRace:B.aRace, foeCls=meA?B.bCls:B.aCls, foeLevel=meA?B.bLevel:B.aLevel;
-    const myCls=meA?B.aCls:B.bCls, myRace=meA?B.aRace:B.bRace;
+    const myName=meA?B.aName:B.bName, foeName=meA?B.bName:B.aName, foeCls=meA?B.bCls:B.aCls, foeLevel=meA?B.bLevel:B.aLevel;
+    const myCls=meA?B.aCls:B.bCls;
     const myCol=(META.classes[myCls]||{}).color||S.calc.color, foeCol=(META.classes[foeCls]||{}).color||'#ff5d6c';
     const myPct=myMax?Math.round(myHp/myMax*100):0, foePct=foeMax?Math.round(foeHp/foeMax*100):0;
     const skills=S.skills.list.filter(x=>x.cat==='ativa');
@@ -1885,9 +1605,9 @@ function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestS
     return `<div class="w">${sech('⚔','Batalha na arena','Turno '+B.round+' · a batalha expira em 24h sem jogar')}
     <div class="turn ${myTurn?'me':'foe'}">${myTurn?'⚔ SUA VEZ — escolha 1 ataque!':'Vez do adversário — aguarde o turno dele.'}</div>
     <div class="fighters">
-      <div class="fighter ccard me" ${cstyle(myCls,myRace)}><div class="avt2d">${avatar(S,56)}</div><b>${esc(myName)}</b><div class="dm">${esc((META.classes[myCls]||{}).n||'')} · ${esc((META.races[myRace]||{}).n||'')} · Nv ${S.level}</div><div class="hpbar"><i style="width:${myPct}%;background:${hpColor(myPct)}"></i></div><div class="hpnum">HP <b>${myHp}/${myMax}</b></div>${dmgVal&&!dmgToFoe?`<div class="dmgnum">−${dmgVal} HP</div>`:''}</div>
+      <div class="fighter ccard me" ${cstyle(myCls)}><div class="avt2d">${avatar(S,56)}</div><b>${esc(myName)}</b><div class="dm">${esc((META.classes[myCls]||{}).n||'')} · Nv ${S.level}</div><div class="hpbar"><i style="width:${myPct}%;background:${hpColor(myPct)}"></i></div><div class="hpnum">HP <b>${myHp}/${myMax}</b></div>${dmgVal&&!dmgToFoe?`<div class="dmgnum">−${dmgVal} HP</div>`:''}</div>
       <div class="vs">VS</div>
-      <div class="fighter ccard foe" ${cstyle(foeCls,foeRace)}><div class="avt2d">${avatar(fighterState(foeCls,foeRace,foeLevel),56)}</div><b>${esc(foeName)}</b><div class="dm">${esc((META.classes[foeCls]||{}).n||'')} · ${esc((META.races[foeRace]||{}).n||'')} · Nv ${foeLevel}</div><div class="hpbar"><i style="width:${foePct}%;background:${hpColor(foePct)}"></i></div><div class="hpnum">HP <b>${foeHp}/${foeMax}</b></div>${dmgVal&&dmgToFoe?`<div class="dmgnum">−${dmgVal} HP</div>`:''}</div>
+      <div class="fighter ccard foe" ${cstyle(foeCls)}><div class="avt2d">${avatar(fighterState(foeCls,foeLevel),56)}</div><b>${esc(foeName)}</b><div class="dm">${esc((META.classes[foeCls]||{}).n||'')} · Nv ${foeLevel}</div><div class="hpbar"><i style="width:${foePct}%;background:${hpColor(foePct)}"></i></div><div class="hpnum">HP <b>${foeHp}/${foeMax}</b></div>${dmgVal&&dmgToFoe?`<div class="dmgnum">−${dmgVal} HP</div>`:''}</div>
     </div>
     <div class="dm">Energia: <b>${S.skills.energy}</b>/100 · cada habilidade gasta energia e tem recarga.</div>
     ${B.aiControlled===ST._uid?`<div class="banner">A IA está controlando você (você desconectou). <button class="pr" data-a="arenaReconnect">Reassumir controle</button></div>`:''}
@@ -1898,8 +1618,8 @@ function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestS
     <div class="dm">Habilidades gastam energia e têm recarga. Sem energia, use o ataque básico.</div></div>
     <div class="w">${sech('▤','Registro da batalha','O que aconteceu em cada turno')}${B.log.map(logLine).join('')||'<div class="dm">A batalha começou.</div>'}</div>`;
   }
-  const arkRow=r=>`<div class="it rkrow${r.pos===(ARK&&ARK.myPos)?' me':''}"><span><b>#${r.pos}</b> ${esc(r.name)}${r.pos===(ARK&&ARK.myPos)?' <span class="chip">Você</span>':''} <span class="chip">${esc(r.clsName)}</span> <span class="chip" style="color:${(META.races[r.race]||{}).color||''}">${esc(r.raceName||'')}</span><div class="dm">Nv ${r.level} · ${r.wins} vitórias · sequência ${r.streak}</div></span><span><b>${r.points} pts</b></span></div>`;
-  const arkCard=r=>`<span class="chip">${esc(r.clsName)}</span> <span class="chip" style="color:${(META.races[r.race]||{}).color||''}">${esc(r.raceName||'')}</span><div class="dm">Nv ${r.level} · ${r.wins} vitórias<br><b>${r.points} pts</b> de arena</div>`;
+  const arkRow=r=>`<div class="it rkrow${r.pos===(ARK&&ARK.myPos)?' me':''}"><span><b>#${r.pos}</b> ${esc(r.name)}${r.pos===(ARK&&ARK.myPos)?' <span class="chip">Você</span>':''} <span class="chip">${esc(r.clsName)}</span><div class="dm">Nv ${r.level} · ${r.wins} vitórias · sequência ${r.streak}</div></span><span><b>${r.points} pts</b></span></div>`;
+  const arkCard=r=>`<span class="chip">${esc(r.clsName)}</span><div class="dm">Nv ${r.level} · ${r.wins} vitórias<br><b>${r.points} pts</b> de arena</div>`;
   return `<div class="w">${sech('⚔','Arena PvP','Dois modos: automático (a IA luta por você) ou manual (1 ataque por turno)')}
   <div class="stats"><div class="stat"><b>${A.points}</b><span>pontos</span></div><div class="stat"><b>${A.wins}</b><span>vitórias</span></div><div class="stat"><b>${A.losses}</b><span>derrotas</span></div><div class="stat"><b>${A.streak}</b><span>sequência</span></div></div>
   <div class="dm">Melhor sequência: <b>${A.bestStreak}</b> · batalhas hoje: <b>${lb?lb.battlesLeft:'—'}</b>/5 · energia: <b>${S.skills.energy}</b>/100 (cada batalha custa 20)</div>
@@ -1923,13 +1643,12 @@ function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestS
   <div class="dm">Sua estratégia: <b>${esc((META.strategies[last.myStrategy]||{n:last.myStrategy}).n)}</b> · adversário: <b>${esc((META.strategies[last.foeStrategy]||{n:last.foeStrategy}).n)}</b></div>
   <div class="dm">Habilidades usadas: ${last.attSkills&&last.attSkills.length?esc(last.attSkills.join(', ')):'nenhuma'} · adversário: ${last.defSkills&&last.defSkills.length?esc(last.defSkills.join(', ')):'nenhuma'}</div>
   ${last.classAdv?`<div class="dm">${last.classAdv>0?'▲ Vantagem de classe (+15% de dano)':'▼ Desvantagem de classe (−15% de dano)'}</div>`:''}
-  ${last.raceAdv?`<div class="dm">${last.raceAdv>0?'▲ Vantagem de raça (+10% de dano)':'▼ Desvantagem de raça (−10% de dano)'}</div>`:''}
   ${last.log?last.log.map(logLine).join(''):''}</div>`
   :last?`<div class="w"><div class="banner"><b>Última batalha (manual):</b> ${last.win?'Vitória':'Derrota'} contra ${esc(last.name)}<br>${(last.log||[]).map(esc).join('<br>')}</div></div>`:''}
   <div class="w">${sech('⚔','Adversários','Escolha o modo e desafie')}
   ${!lb?'<div class="dm">Carregando adversários...</div>':lb.opponents.length?lb.opponents.map(o=>{const dis=lb.battlesLeft<=0||o.cdLeft>0||S.skills.energy<20||o.defendedToday>=3||o.inBattle;
-    return `<div class="it"><span><b>${esc(o.name)}</b> <span class="chip">${esc(o.clsName)}</span> <span class="chip" style="color:${(META.races[o.race]||{}).color||''}">${esc(o.raceName||'')}</span><div class="dm">Nv ${o.level} · Rank ${o.rank} · ${o.points} pts de arena · ${o.wins} vitórias${o.cdLeft>0?` · aguarde ${Math.ceil(o.cdLeft/60)} min`:''}${o.defendedToday>=3?' · já foi desafiado 3x hoje':''}${o.inBattle?' · em batalha':''}</div></span><span><button class="pr" data-a="arenaFight" data-vs="${esc(o.uid)}" ${dis?'disabled':''}>Desafiar · Automático</button> <button data-a="arenaStart" data-vs="${esc(o.uid)}" ${dis?'disabled':''}>Desafiar · Manual</button></span></div>`}).join(''):'<div class="dm">Nenhum adversário ainda.</div>'}</div>
-  <div class="w">${sech('★','Ranking da arena','Sua posição: '+(ARK&&ARK.myPos?ARK.myPos:'—'))}${ARK&&ARK.items.length?podium(ARK.items,arkCard,r=>cstyle(r.cls,r.race))+ARK.items.slice(3).map(arkRow).join(''):'<div class="dm">Ninguém pontuou ainda.</div>'}</div>
+    return `<div class="it"><span><b>${esc(o.name)}</b> <span class="chip">${esc(o.clsName)}</span><div class="dm">Nv ${o.level} · Rank ${o.rank} · ${o.points} pts de arena · ${o.wins} vitórias${o.cdLeft>0?` · aguarde ${Math.ceil(o.cdLeft/60)} min`:''}${o.defendedToday>=3?' · já foi desafiado 3x hoje':''}${o.inBattle?' · em batalha':''}</div></span><span><button class="pr" data-a="arenaFight" data-vs="${esc(o.uid)}" ${dis?'disabled':''}>Desafiar · Automático</button> <button data-a="arenaStart" data-vs="${esc(o.uid)}" ${dis?'disabled':''}>Desafiar · Manual</button></span></div>`}).join(''):'<div class="dm">Nenhum adversário ainda.</div>'}</div>
+  <div class="w">${sech('★','Ranking da arena','Sua posição: '+(ARK&&ARK.myPos?ARK.myPos:'—'))}${ARK&&ARK.items.length?podium(ARK.items,arkCard,r=>cstyle(r.cls))+ARK.items.slice(3).map(arkRow).join(''):'<div class="dm">Ninguém pontuou ainda.</div>'}</div>
   <div class="w">${sech('▤','Histórico da arena','Suas últimas batalhas')}${(A.history||[]).length?A.history.map(h=>`<div class="it"><span>${h.win?'Vitória':'Derrota'} contra ${esc(h.name)}${h.offline?' · offline':''}${h.wo?' · W.O.':''}${h.mode==='auto'?' · automático ('+esc((META.strategies[h.strategy]||{n:h.strategy||''}).n)+')':h.mode==='manual'?' · manual':''}<div class="dm">${new Date(h.ts).toLocaleString('pt-BR')}</div></span><span class="${h.gold<0?'bd':'ok'}">${h.gold>=0?'+':''}${h.gold} ouro · ${h.points>=0?'+':''}${h.points} pts</span></div>`).join(''):'<div class="dm">Nenhuma batalha ainda.</div>'}</div>`}
 function vWorld(){const S=ST,c=S.calc,ev=c.event;
   const regCard=r=>{const locked=S.level<r.req;return `<div class="it" style="border-left:4px solid ${r.color}"><span><b style="color:${r.color}">${esc(r.n)}</b> <span class="chip">Nv ${r.req}+</span><div class="dm">${esc(r.d)}</div><div class="dm">Inimigos: ${r.enemies.map(esc).join(', ')} · Chefe: ${esc(r.boss)}</div><div class="dm">Vitórias: ${r.wins} · chefes: ${r.bossWins} · hoje: ${r.triesToday}/3</div></span><button class="pr" data-a="regionFight" data-id="${r.id}" ${locked||S.skills.energy<10||r.triesToday>=3?'disabled':''}>${locked?'Nv '+r.req:'Explorar (10 energia)'}</button></div>`};
@@ -1939,7 +1658,7 @@ function vWorld(){const S=ST,c=S.calc,ev=c.event;
   <div class="add">${!ev.joined?`<button class="pr" data-a="eventJoin">Entrar no evento</button>`:ev.claimed?'':`<button class="pr" data-a="eventClaim" ${ev.missions>=ev.need?'':'disabled'}>Resgatar recompensa</button>`}</div></div>
   <div class="w">${sech('✧','Mundo','Regiões exploráveis — a dificuldade acompanha seu nível · seu poder: '+c.power)}
   ${c.regions.map(regCard).join('')}</div>
-  <div class="w">${sech('▤','Missões para você','Pela sua classe, raça, nível e rank')}
+  <div class="w">${sech('▤','Missões para você','Pela sua classe, nível e rank')}
   ${c.specific.map(m=>`<div class="it"><span>${esc(m.name)}<div class="dm">${CAT[m.cat]} · ${m.xp} XP · ${esc(m.why)}</div></span><button data-a="addSpec" data-n="${esc(m.name)}" data-x="${m.xp}" data-c="${m.cat}">Aceitar</button></div>`).join('')||'<div class="dm">Nenhuma sugestão agora.</div>'}</div>
   <div class="w">${sech('★','Missões lendárias','Nível 30+ · 1x cada, nunca repetem')}
   ${c.legendary.map(l=>`<div class="it"><span><b>${esc(l.n)}</b><div class="dm">${esc(l.d)}</div><div class="dm">${l.prog}/${l.need} · +${l.xp} XP, +${l.gold} ouro${l.done?' · concluída':''}</div></span><button class="pr" data-a="legendaryClaim" data-id="${l.id}" ${!l.done&&l.prog>=l.need&&S.level>=l.lv?'':'disabled'}>${l.done?'Concluída':'Resgatar'}</button></div>`).join('')}</div>
@@ -1958,7 +1677,7 @@ function vGuild(){const S=ST;
   <div class="w">${sech('★','Ranking de guildas','Por missões concluídas esta semana')}${GUILD.items.length?(()=>{const gs=GUILD.items.map((g,i)=>({...g,pos:i+1}));const card=g=>`<div class="dm">${g.count} membros<br>${g.score} missões · meta ${g.weeklyQuests}/${g.weeklyNeed}</div>`;const row=g=>`<div class="it rkrow${g.id===S.guildId?' me':''}"><span><b>#${g.pos}</b> ${esc(g.name)}${g.id===S.guildId?' <span class="chip">Sua guilda</span>':''} <span class="chip">Líder: ${esc(g.leaderName)}</span><div class="dm">${g.count} membros · ${g.score} missões esta semana · missão semanal ${g.weeklyQuests}/${g.weeklyNeed}</div></span>${g.id!==S.guildId?`<button data-a="guildJoin" data-id="${g.id}">Entrar</button>`:''}</div>`;return podium(gs,card)+gs.slice(3).map(row).join('')})():'<div class="dm">Nenhuma guilda ainda. Crie a primeira!</div>'}</div>`}
 function vAdmin(){if(!ST.isAdmin) return `<div class="w bd">Acesso negado.</div>`;
   return `<div class="w"><h3>Painel ADM</h3><div class="dm">Só o dono do app vê este painel. Toda ação é registrada no ledger como "admin".</div>
-  ${!ADM?'<div class="dm">Carregando jogadores...</div>':ADM.items.map(pl=>`<div class="it"><span><b>${esc(pl.name)}</b> <span class="chip">${esc(pl.clsName||pl.cls)}</span> ${esc(pl.race)}<div class="dm">Nv ${pl.level} · ${pl.gold} ouro · ${pl.xp} XP</div></span><span><button data-a="admGrant" data-uid="${pl.uid}">Dar ouro/XP</button> <button data-a="admReset" data-uid="${pl.uid}">Resetar arena</button> <button data-a="admLedger" data-uid="${pl.uid}">Ver logs</button></span></div>`).join('')}
+  ${!ADM?'<div class="dm">Carregando jogadores...</div>':ADM.items.map(pl=>`<div class="it"><span><b>${esc(pl.name)}</b> <span class="chip">${esc(pl.clsName||pl.cls)}</span><div class="dm">Nv ${pl.level} · ${pl.gold} ouro · ${pl.xp} XP</div></span><span><button data-a="admGrant" data-uid="${pl.uid}">Dar ouro/XP</button> <button data-a="admReset" data-uid="${pl.uid}">Resetar arena</button> <button data-a="admLedger" data-uid="${pl.uid}">Ver logs</button></span></div>`).join('')}
   </div><div class="w"><h3>Dar ouro / XP / item / nível</h3><div class="dm">Use os botões acima para dar 500 ouro e 500 XP ao jogador. Para outros valores, use o ledger do jogador.</div></div>`}
 function vMis(){const S=ST,c=S.calc,d=S.quests.filter(q=>q.done).length;
   return `<div class="w">${sech('▤','Missões de hoje',d+'/'+S.quests.length+' concluídas · penalidade −'+c.pen+' XP · metas só mudam à meia-noite'+(S.boost?' · <b class="gd">XP em dobro ativo</b>':''))}${S.quests.map(qrow).join('')}
@@ -1996,7 +1715,7 @@ function vAcc(){const D=ST._diary;
   ${LEDG?`<div class="w"><h3>Histórico</h3>${LEDG.length?LEDG.map(l=>`<div class="it"><span>${esc(l.note||l.type)}<div class="dm">${new Date(l.ts).toLocaleString('pt-BR')}</div></span><span class="${l.xp<0||l.gold<0?'bd':'ok'}">${l.xp?(l.xp>0?'+':'')+l.xp+' XP ':''}${l.gold?(l.gold>0?'+':'')+l.gold+' ouro':''}</span></div>`).join(''):'<div class="dm">Sem transações.</div>'}</div>`:''}`}
 function render(){document.body.dataset.fx=FX?1:0;const a=$('app');
   if(!TOK||!ST){a.innerHTML=TOK?'<div class="w dm">Carregando...</div>':'<div class="cols">'+vAuth()+'</div>';return}
-  if(!ST.created){document.documentElement.style.setProperty('--c',(META.races[CRE.race]||META.races.humano).color);a.innerHTML='<div class="cols">'+vCreate()+'</div>';maybeInit3D();return}
+  if(!ST.created){document.documentElement.style.setProperty('--c',(CRE.clsIntent&&META.classes[CRE.clsIntent]?META.classes[CRE.clsIntent].color:'#a855f7'));a.innerHTML='<div class="cols">'+vCreate()+'</div>';maybeInit3D();return}
   if(!(TAB==='pf'&&PROF3D))stop3D();
   document.documentElement.style.setProperty('--c',ST.calc.color);
   a.innerHTML=head()+'<div class="cols">'+({pf:vProf,hb:vSkills,eq:vEquip,ar:vArena,rk:vRank,mi:vMis,du:vDun,wd:vWorld,gu:vGuild,so:vSh,lo:vShop,ct:vAcc,adm:vAdmin}[TAB]||vProf)()+'</div><div class="sysfoot"><b>O SISTEMA</b> · Você foi escolhido · Desperte, evolua e conquiste seu lugar</div>';tick()
@@ -2015,12 +1734,12 @@ async function authgo(kind){const em=($('ae')||{}).value||'',pw=($('ap')||{}).va
     const r=await api('/api/auth/'+kind,{email:em,pass:pw});setTok(r.token);await load();render()}catch(e){toast(e.message,1)}}
 function showAwakening(){
   if(!FX||!ST||!ST.created) return;
-  const col=(ST.race&&ST.race.color)||ST.calc.color||'#3aa0ff';
+  const col=ST.calc.color||'#a855f7';
   const ov=$('awakeOv'); ov.style.setProperty('--ac',col);
   ov.innerHTML=`<div class="portal"><div class="av">${avatar(ST,150)}</div></div>
   <div class="awkTxt" style="margin-top:18px">DESPERTAR CONCLUÍDO</div>
   <div class="dm" style="color:#fff">Você despertou</div>
-  <div class="dm" style="color:#fff">${esc(ST.name)} · ${esc(ST.race?ST.race.n:'')} ${ST.cls[0]?esc(META.classes[ST.cls[0]].n):(ST.clsIntent?'· pretende ser '+esc(META.classes[ST.clsIntent].n):'· classe no nível 5')}</div>
+  <div class="dm" style="color:#fff">${esc(ST.name)} ${ST.cls[0]?esc(META.classes[ST.cls[0]].n):(ST.clsIntent?'· pretende ser '+esc(META.classes[ST.clsIntent].n):'· classe no nível 5')}</div>
   <div class="awkTxt" style="font-size:18px;margin-top:6px">O SISTEMA</div>
   <button class="pr" data-a="awakeSkip" style="margin-top:18px">Pular</button>`;
   ov.className='on';
@@ -2028,17 +1747,12 @@ function showAwakening(){
   showAwakening._t=setTimeout(()=>{ov.className='';ov.innerHTML=''},3600);
 }
 async function awake(){const nm=($('cn')||{}).value||CRE.name;CRE.name=nm;
-  if(CRE.mode==='photo'&&(!CRE.consent||!CRE.file)){toast('Autorize e escolha uma foto, ou crie manualmente.',1);return}
-  const payload={name:nm,race:CRE.race,avatar:{mode:CRE.mode,skin:CRE.skin,hair:CRE.hair,style:CRE.style,eyes:CRE.eyes,outfit:CRE.outfit,consent:CRE.consent,rpmUrl:rpmSaveUrl()}}; // rpmSaveUrl: sempre a URL remota — o servidor rejeita o caminho local do GLB vendado
+  const payload={name:nm,avatar:{mode:CRE.mode,skin:CRE.skin,hair:CRE.hair,style:CRE.style,eyes:CRE.eyes,outfit:CRE.outfit,consent:CRE.consent,rpmUrl:rpmSaveUrl()}}; // rpmSaveUrl: sempre a URL remota — o servidor rejeita o caminho local do GLB vendado
   // A classe na criação é só uma intenção (preview) — a classe efetiva vem
   // no nível 5. Nunca enviar `cls` aqui: o servidor atribuiria a classe já.
   if(CRE.clsIntent) payload.clsIntent=CRE.clsIntent;
   await doAct('create',payload);
   if(ST&&ST.created){
-    if(CRE.mode==='photo'&&CRE.file){
-      try{await api('/api/photo',{data:await img2jpg(CRE.file,256,true)});PHOTO=(await api('/api/photo')).data;}
-      catch(e){toast('Não consegui usar a foto: '+e.message+' Criando seu personagem sem foto — você pode trocar depois.',1);CRE.mode='manual';}
-    }
     showAwakening(); render();
   }}
 // Etapa 5 do assistente de criação: sequência cinematográfica do Despertar.
@@ -2046,12 +1760,11 @@ async function awake(){const nm=($('cn')||{}).value||CRE.name;CRE.name=nm;
 async function startAwakening(){
   const nm=($('cn')||{}).value||CRE.name;CRE.name=nm;
   if((nm||'').trim().length<2){toast('Escolha um nome com pelo menos 2 letras.',1);CRE.step=1;render();return}
-  if(CRE.mode==='photo'&&(!CRE.consent||!CRE.file)){toast('Autorize e escolha uma foto, ou crie manualmente.',1);CRE.step=4;CRE.cat='rosto';render();return}
-  const col=(META.races[CRE.race]||{}).color||'#3aa0ff';
+  const col=stageClassColor();
   const ov=$('awakeOv');ov.style.setProperty('--ac',col);
   ov.innerHTML=`<div class="portal"><div class="av">${avatar(previewState(),150)}</div></div>
   <div class="awkTxt" style="margin-top:18px">DESPERTAR INICIADO</div>
-  <div class="dm" style="color:#fff">${esc(nm)} · ${esc((META.races[CRE.race]||{}).n||'')} — a energia do Sistema envolve você...</div>`;
+  <div class="dm" style="color:#fff">${esc(nm)} — a energia do Sistema envolve você...</div>`;
   ov.className='on';
   await new Promise(r=>setTimeout(r,1800));
   ov.className='';ov.innerHTML='';
@@ -2064,37 +1777,27 @@ async function flush(id){if(!GP.length)return;const pts=GP.splice(0);GT=Date.now
 async function qsend(id){const ans=[0,1,2].map(i=>{const c=document.querySelector('input[name=qa'+i+']:checked');return c?+c.value:-1});if(ans.includes(-1)){toast('Responda as 3 perguntas.',1);return}
   await doAct('quizAnswer',{id,ans});if(ST.quizOk[id])await doAct('done',{id})}
 async function dl(){try{const r=await fetch('/api/export',{headers:{Authorization:'Bearer '+TOK}}),u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download='meus-dados.json';a.click();URL.revokeObjectURL(u)}catch(e){toast('Falha ao baixar.',1)}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cm'||a==='cs'||a==='ch'||a==='cw'||a==='cnext'||a==='ccls'||a==='cclsClear'||a==='ccat'||a==='c3drot'||a==='c3dretry'||a==='c3drpmretry'||a==='c3dlite'||a==='cawake'||a==='cr'||a==='cst'||a==='ce'||a==='co'||a==='cskip'||a==='crpmSet'||a==='crpmExample'||a==='crpmClear'||a==='rpmSave'||a==='rpmExample'||a==='rpmClear'||a==='prof3d'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='arenaReconnect'||a==='arenaDisconnect'||a==='dangerGo'||a==='dangerBack'||a==='regionFight'||a==='eventJoin'||a==='eventClaim'||a==='legendaryClaim'||a==='awakenClaim'||a==='addSpec'||a==='shopBuy'||a==='shopReroll'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cw'||a==='cnext'||a==='ccls'||a==='cclsClear'||a==='c3drot'||a==='c3dretry'||a==='c3drpmretry'||a==='c3dlite'||a==='cawake'||a==='rpmSave'||a==='rpmExample'||a==='rpmClear'||a==='prof3d'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='arenaReconnect'||a==='arenaDisconnect'||a==='dangerGo'||a==='dangerBack'||a==='regionFight'||a==='eventJoin'||a==='eventClaim'||a==='legendaryClaim'||a==='awakenClaim'||a==='addSpec'||a==='shopBuy'||a==='shopReroll'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
   // Feedback imediato: o card clicado marca como selecionado NA HORA,
   // antes do re-render — o clique nunca parece perdido.
-  if(['cr','cs','ch','cst','ce','co','ccls','ccat','cm','cw','cnext','crpmExample'].includes(a)){try{b.setAttribute('aria-pressed','true')}catch(_){}}
+  if(['ccls','cw','cnext'].includes(a)){try{b.setAttribute('aria-pressed','true')}catch(_){}}
   if(a==='tab'){TAB=d.k;render()}
   else if(a.startsWith('m_')){MODE=a.slice(2);render()}
   else if(a==='login'||a==='register'||a==='forgot'||a==='reset')authgo(a)
   else if(a==='google'){if(!META.google){toast('Login com Google não configurado neste servidor. Use e-mail e senha.',1)}else location.href='/api/auth/google'}
-  else if(a==='cm'){CRE.name=($('cn')||{}).value||CRE.name;CRE.mode=d.v;render()}
-  else if(a==='cs'){CRE.name=($('cn')||{}).value||CRE.name;CRE.skin=+d.i;render()}else if(a==='ch'){CRE.name=($('cn')||{}).value||CRE.name;CRE.hair=+d.i;render()}
-  else if(a==='cw'){CRE.name=($('cn')||{}).value||CRE.name;CRE.step=Math.max(1,Math.min(5,+d.s||1));render()}
-  else if(a==='cnext'){CRE.name=($('cn')||{}).value||CRE.name;if((CRE.step||1)===1&&(CRE.name||'').trim().length<2){toast('Escolha um nome com pelo menos 2 letras.',1);render()}else{CRE.step=Math.min(5,(CRE.step||1)+1);render()}}
-  else if(a==='ccls'){const r=META.races[CRE.race]||META.races.humano;if(!r.allowed.includes(d.k)){toast(META.classes[d.k].n+' é bloqueada para '+r.n+'. Escolha outra classe.',1)}else{CRE.clsIntent=d.k}render()}
+  else if(a==='cw'){CRE.name=($('cn')||{}).value||CRE.name;CRE.step=Math.max(1,Math.min(3,+d.s||1));render()}
+  else if(a==='cnext'){CRE.name=($('cn')||{}).value||CRE.name;if((CRE.step||1)===1&&(CRE.name||'').trim().length<2){toast('Escolha um nome com pelo menos 2 letras.',1);render()}else{CRE.step=Math.min(3,(CRE.step||1)+1);render()}}
+  else if(a==='ccls'){CRE.clsIntent=d.k;render()}
   else if(a==='cclsClear'){CRE.clsIntent='';render()}
-  else if(a==='ccat'){CRE.name=($('cn')||{}).value||CRE.name;CRE.cat=d.v;render()}
   else if(a==='c3drot'){if(C3D.renderer&&C3D.group){C3D.spin=Math.PI*2}else if(C3D.failed){retry3D()}else{toast('O modelo 3D ainda está carregando — tente de novo em instantes.',1)}}
   else if(a==='c3dretry'){retry3D()}
   else if(a==='c3drpmretry'){retryRPM()}
   else if(a==='c3dlite'){CRE.lite=!CRE.lite;render()}
   else if(a==='cawake')startAwakening()
-  else if(a==='cr'){CRE.name=($('cn')||{}).value||CRE.name;CRE.race=d.k;const r=META.races[d.k];if(CRE.clsIntent&&r&&!r.allowed.includes(CRE.clsIntent)){CRE.clsIntent='';toast('Sua intenção de classe não é permitida para essa raça e foi limpa.',1)}render()}
-  else if(a==='cst'){CRE.name=($('cn')||{}).value||CRE.name;CRE.style=+d.i;render()}else if(a==='ce'){CRE.name=($('cn')||{}).value||CRE.name;CRE.eyes=+d.i;render()}
-  else if(a==='co'){CRE.name=($('cn')||{}).value||CRE.name;CRE.outfit=d.v;render()}
-  else if(a==='cskip'){CRE.mode='manual';CRE.file=null;PHOTO_ERR='';render()}
-  else if(a==='crpmSet'){const u=(($('rpmUrl')||{}).value||'').trim();if(u&&!rpmUrlOk(u)){toast('URL inválida — use https://models.readyplayer.me/seu-avatar.glb',1)}else{CRE.rpmUrl=u;CRE.rpmOff=false;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';if(u)toast('Avatar realista carregando no palco — se não carregar, aparece o modelo do Sistema.')}render()}
-  else if(a==='crpmExample'){const ex=(META.rpm&&META.rpm.examples||[])[+d.i];if(ex){CRE.rpmUrl=ex.url;CRE.rpmOff=false;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';toast('Avatar de exemplo do Ready Player Me — é só uma demonstração, não é o seu personagem.')}render()}
-  else if(a==='crpmClear'){CRE.rpmUrl='';CRE.rpmOff=true;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';render()}
   else if(a==='rpmSave'){const u=(($('rpmUrlProf')||{}).value||'').trim();if(u&&!rpmUrlOk(u)){toast('URL inválida — use https://models.readyplayer.me/seu-avatar.glb',1);return}CRE.rpmUrl=u;CRE.rpmOff=(u==='');await doAct('rpmAvatar',{url:u})}
   else if(a==='rpmExample'){const ex=(META.rpm&&META.rpm.examples||[])[+d.i];if(ex){CRE.rpmUrl=ex.url;CRE.rpmOff=false;await doAct('rpmAvatar',{url:ex.url})}}
   else if(a==='rpmClear'){CRE.rpmUrl='';CRE.rpmOff=true;await doAct('rpmAvatar',{url:''})}
-  else if(a==='prof3d'){PROF3D=!PROF3D;if(PROF3D&&ST){CRE.race=(ST.race&&ST.race.id)||'humano';CRE.clsIntent=ST.clsIntent||'';CRE.skin=ST.avatar.skin;CRE.hair=ST.avatar.hair;CRE.style=ST.avatar.style;CRE.eyes=ST.avatar.eyes;CRE.outfit=ST.avatar.outfit;CRE.rpmUrl=(ST.avatar&&ST.avatar.rpmUrl)||'';CRE.rpmOff=false;CRE.level=ST.level||1;CRE.rankLabel=(ST.calc&&ST.calc.rank&&ST.calc.rank.k)||'';CRE.titleLabel=ST.title?((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n:'';CRE.name=ST.name;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';C3D.premium=false;C3D.premiumUrl='';C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.premiumFailReason='';disposeMixer()}render()}
+  else if(a==='prof3d'){PROF3D=!PROF3D;if(PROF3D&&ST){CRE.clsIntent=ST.clsIntent||'';CRE.skin=ST.avatar.skin;CRE.hair=ST.avatar.hair;CRE.style=ST.avatar.style;CRE.eyes=ST.avatar.eyes;CRE.outfit=ST.avatar.outfit;CRE.rpmUrl=(ST.avatar&&ST.avatar.rpmUrl)||'';CRE.rpmOff=false;CRE.level=ST.level||1;CRE.rankLabel=(ST.calc&&ST.calc.rank&&ST.calc.rank.k)||'';CRE.titleLabel=ST.title?((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n:'';CRE.name=ST.name;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';C3D.premium=false;C3D.premiumUrl='';C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.premiumFailReason='';disposeMixer()}render()}
   else if(a==='awakeSkip'){const o=$('awakeOv');o.className='';o.innerHTML='';clearTimeout(showAwakening._t)}
   else if(a==='chooseClass')doAct('chooseClass',{cls:d.k})
   else if(a==='arenaStart'){ARENA=null;ARENA_LD=false;ARK=null;BATTLE=null;await doAct('arenaStart',{vs:d.vs});await loadArena()}
@@ -2168,8 +1871,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
 });
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='fx'){FX=t.checked;localStorage.setItem('fx',FX?1:0);render()}
-  else if(t.id==='cc'){CRE.consent=t.checked}
-  else if(t.id==='cf'){const f=t.files[0]||null;const err=f?validatePhotoFile(f):'';if(err){PHOTO_ERR=err;CRE.file=null;toast(err,1)}else{PHOTO_ERR='';CRE.file=f}CRE.name=($('cn')||{}).value||CRE.name;render()}
   else if(t.dataset.pf){const f=t.files[0];if(!f)return;const err=validatePhotoFile(f);if(err){toast(err,1);return}try{take(await api('/api/proof',{id:+t.dataset.pf,data:await img2jpg(f,320,false,true,150000)}));render()}catch(x){toast(x.message,1)}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ap'||e.key==='Enter'&&e.target.id==='ae'){const b=document.querySelector('[data-a=login],[data-a=register],[data-a=forgot],[data-a=reset]');if(b)b.click()}});
 
