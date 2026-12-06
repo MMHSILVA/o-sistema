@@ -52,7 +52,6 @@ button.google:hover{border-color:#fff}
 #awakeOv.on{display:flex}
 .portal{width:220px;height:220px;border-radius:50%;border:4px solid var(--ac,#3aa0ff);box-shadow:0 0 60px var(--ac,#3aa0ff),inset 0 0 60px var(--ac,#3aa0ff);animation:portal 3.5s ease forwards;display:flex;align-items:center;justify-content:center;overflow:hidden}
 @keyframes portal{0%{transform:scale(.2);opacity:0}30%{transform:scale(1.05);opacity:1}70%{transform:scale(1)}100%{transform:scale(1.15);opacity:1}}
-.portal .av{animation:enter 3.5s ease forwards}
 @keyframes enter{0%{transform:scale(.4) translateY(30px);opacity:0}40%{transform:scale(1) translateY(0);opacity:1}100%{transform:scale(1)}}
 .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--ac,#3aa0ff);animation:spark 3s ease infinite}
 @keyframes spark{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-120px);opacity:0}}
@@ -1133,6 +1132,17 @@ function rebuildScenery(){clearScenery();try{if(!C3D.scene)return;const s=buildS
 async function refreshStage(){
   try{
     if(!C3D.renderer||!C3D.scene)return;
+    // Criação sem classe e sem avatar: só cenário + círculo de runas, sem
+    // personagem — nunca o manequim RPM de exemplo (decisão 2026-12-06).
+    // O ++rpmGen invalida um carregamento premium antigo que ainda esteja
+    // em voo quando a intenção é limpa.
+    const inCreation=!ST||!ST.created;
+    if(inCreation&&!CRE.clsIntent&&!CRE.rpmUrl){
+      C3D.rpmGen++;
+      if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group);C3D.group=null}
+      C3D.premium=false;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];
+      updateStageFX();showStageModel();return;
+    }
     // Piloto premium primeiro (só Assassino, sem o GLB não há tentativa):
     // sem o arquivo vendado a sonda falha silenciosa (404) e o palco cai
     // para o RPM como antes — nenhum toast, porque "sem premium" é o
@@ -1149,7 +1159,10 @@ async function refreshStage(){
         C3D.premiumFailedUrls=[...(C3D.premiumFailedUrls||[]),pUrl];
       }
     }
-    const urls=rpmStageUrls();
+    // Na criação, o RPM de exemplo nunca carrega — só a URL explícita do
+    // jogador (que hoje não existe na criação; o exemplo continua sendo o
+    // padrão no Perfil). Sem URL, cai para o procedural da classe.
+    const urls=inCreation&&!CRE.rpmUrl?[]:rpmStageUrls();
     if(urls.length){
       if(C3D.rpm&&C3D.rpmUrl&&urls.includes(C3D.rpmUrl)&&C3D.group){updateStageFX();return}
       const gen=++C3D.rpmGen;
@@ -1459,7 +1472,7 @@ function vStep(step){
   return `<div class="w"><h3>3 · Despertar</h3><div class="dm">Tudo pronto, jogador. Revise seu destino:</div>
   <div class="it"><span><b>Nome</b><div class="dm">${esc(CRE.name||'—')}</div></span></div>
   <div class="it"><span><b>Classe pretendida</b><div class="dm">${intent?`<span style="color:${intent.color}">${intent.n}</span> — despertada no nível 5`:'Sem intenção — você decide no nível 5'}</div></span></div>
-  <div class="it"><span><b>Modelo 3D</b><div class="dm">${(()=>{const eff=rpmStageUrl();if(!eff)return 'Do Sistema (procedural) — o visual é só a classe: modelo, arma e cor';if(CRE.rpmUrl)return 'Realista (Ready Player Me) — seu avatar; aura, portal, arma e efeitos da classe valem nele';return 'Realista (Ready Player Me) — exemplo padrão, arquivo dentro do próprio app (a URL remota é só fallback); aura, portal, arma e efeitos da classe valem nele'})()}</div></span></div>
+  <div class="it"><span><b>Modelo 3D</b><div class="dm">${(()=>{if(intent)return `Modelo 3D premium da classe ${intent.n} — modelo, arma e cor da classe.`;return 'Sem classe pretendida — o palco mostra só o cenário e o círculo de runas até você escolher uma classe.'})()}</div></span></div>
   <div class="dm" style="margin-top:8px">A sequência vai escurecer o ambiente, erguer partículas mágicas e envolver seu personagem na energia da classe. A animação não muda atributos, habilidades ou recompensas.</div>
   <div class="add"><button class="pr" data-a="cawake" style="width:100%">✦ Iniciar Despertar</button></div></div>`;
 }
@@ -1471,7 +1484,7 @@ function stageHTML(){
   <div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando o palco 3D…</div><div class="stage-msg" id="stageMsg" style="display:none"></div></div>
   <div class="stage-cap"><b>${esc(CRE.name||'Seu personagem')}</b> · nível 1${intent?` · pretende ser <span style="color:${intent.color}">${intent.n}</span>`:' · classe no nível 5'}</div>
   <div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}${C3D.rpmFailed?`<button data-a="c3drpmretry">↻ Tentar o avatar novamente</button>`:''}</div>
-  <div class="dm">Arraste para girar · role para zoom · ${C3D.failed?`<b class="bd">${failReasonMsg()}</b>`:rpmStageUrl()?'Modelo 3D realista (Ready Player Me) — padrão no palco. O personagem muda com a classe (modelo, arma e cor). Se não carregar, aparece o modelo 3D do Sistema.':'o modelo 3D é gerado pelo Sistema.'}${C3D.rpmFailed?' <b class="bd">'+rpmFailReasonMsg()+'</b>':''}</div></div>`;
+  <div class="dm">Arraste para girar · role para zoom · ${C3D.failed?`<b class="bd">${failReasonMsg()}</b>`:intent?`Modelo 3D premium da classe ${intent.n} — modelo, arma e cor da classe.`:`Escolha uma classe para ver o modelo 3D dela no palco.`}${C3D.rpmFailed?' <b class="bd">'+rpmFailReasonMsg()+'</b>':''}</div></div>`;
 }
 function vStepInfo(step){
   if(step===1)return `<div class="w"><h3>O Sistema</h3><div class="dm">Você foi escolhido. O protocolo de criação tem 3 etapas e nada se perde ao navegar entre elas.</div><div class="dm" style="margin-top:6px">Nome único no servidor · classe no nível 5.</div></div>`;
@@ -1483,14 +1496,20 @@ function vStepInfo(step){
   }
   return `<div class="w"><h3>O que acontece no Despertar</h3><div class="dm">1. O ambiente escurece e as partículas mágicas se erguem.<br>2. A energia da sua classe envolve o personagem.<br>3. O Sistema anuncia: DESPERTAR CONCLUÍDO.</div><div class="dm" style="margin-top:6px">Depois do Despertar você começa no nível 1 — e a classe chega no nível 5.</div></div>`;
 }
-function head(){const S=ST,c=S.calc;return `<div class="w hud"><div class="hd">${badge(c.rank.i,48)}<div style="flex:1"><b>${esc(S.name)}</b><div class="dm">${S.title?esc(S.titleList.find(t=>t.id===S.title).n)+' · ':''}${c.path.map(p=>p.n).join(' › ')}</div></div><div style="text-align:right"><div>Nv <b>${S.level}</b></div><div class="gd">${ic('coins')} ${S.gold} ouro</div></div></div>
+// Título com ranking e cor (2026-12-06): cada título tem tier (0-5, escala
+// de raridade Comum→Mítico) e color. O chip usa a cor do título; título
+// antigo sem tier/color cai para o Comum (#9aa3b2, RC[0]).
+function titleColor(t){return (t&&t.color)||RC[(t&&t.tier)||0]||RC[0]}
+function findTitle(id){return ((ST&&ST.titleList)||[]).find(t=>t.id===id)}
+function titleChip(t){const c=titleColor(t);return `<span class="chip" style="color:${c};border-color:${c}">${esc((t||{n:''}).n)}</span>`}
+function head(){const S=ST,c=S.calc;return `<div class="w hud"><div class="hd">${badge(c.rank.i,48)}<div style="flex:1"><b>${esc(S.name)}</b><div class="dm">${S.title?titleChip(findTitle(S.title))+' ':''}${c.path.map(p=>p.n).join(' › ')}</div></div><div style="text-align:right"><div>Nv <b>${S.level}</b></div><div class="gd">${ic('coins')} ${S.gold} ouro</div></div></div>
   <div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>Brasília <b id="clk">--:--:--</b> · encerra em <b id="rem" class="gd">--:--:--</b></span></div></div>
   <div class="tabs" role="tablist">${[['pf','Perfil',ic('perfil')],['hb','Habilidades',ic('habilidades')],['eq','Equipamentos',ic('equipamentos')],['ar','Arena',ic('arena')],['rk','Ranking',ic('ranking')],['mi','Missões',ic('missoes')],['du','Dungeon',ic('dungeon')],['wd','Mundo',ic('mundo')],['gu','Guilda',ic('guilda')],['so','Sombras',ic('sombras')],['lo','Loja',ic('loja')],['ct','Conta',ic('conta')],...(ST.isAdmin?[['adm','ADM',ic('adm')]]:[])].map(([k,n,ic])=>{const dot=(k==='ar'&&S.arena&&S.arena.battle&&S.arena.battle.status==='active'&&S.arena.battle.turnUid===(ST._uid||''))||(k==='mi'&&S.calc&&S.calc.season&&S.calc.season.tiers.some((t,i)=>S.calc.season.quests>=t.quests&&!S.calc.season.claimed.includes(i)));return `<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}"><span class="ti">${ic}</span>${n}${dot?'<span class="dot" title="Novidade"></span>':''}</button>`}).join('')}</div>`}
 
 function vProf(){const S=ST,c=S.calc,nx=c.rank.next;
   const classBanner=!S.cls[0]?(c.canChooseClass?`<div class="w"><h3>Sua classe está liberada!</h3><div class="dm">Você chegou ao nível 5. Escolha sua classe:</div><div class="cc">${Object.keys(META.classes).map(k=>`<button data-a="chooseClass" data-k="${k}"><b>${META.classes[k].n}</b><div class="dm">${META.classes[k].d}</div></button>`).join('')}</div></div>`
   :`<div class="w"><h3>Classe</h3><div class="dm">Sua classe será liberada no nível 5. Faltam <b>${5-S.level}</b> nível(is). Quando liberar, você poderá escolher entre: <b>${Object.keys(META.classes).map(k=>META.classes[k].n).join(', ')}</b></div></div>`):'';
-  return `<div class="w ccard" ${cstyle(S.cls[0])}><div class="hd"><div class="av">${avatar(S,130)}</div><div style="flex:1"><div style="font-size:21px;font-weight:800;line-height:1.2">${esc(S.name)}</div><div class="dm">${S.title?esc(S.titleList.find(t=>t.id===S.title).n)+' · ':''}${c.path.map(p=>p.n).join(' › ')||'Sem classe ainda — libera no nível 5'}</div><div class="r" style="margin-top:6px"><span><span class="chip">Nv ${S.level}</span> <span class="chip">Rank ${c.rank.k}</span></span><span class="gd"><b>${ic('coins')} ${S.gold} ouro</b></span></div><div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>próximo rank: ${nx?nx.k+' no nível '+nx.lv:'máximo'}</span></div></div></div>
+  return `<div class="w ccard" ${cstyle(S.cls[0])}><div class="hd"><div style="flex:1"><div style="font-size:21px;font-weight:800;line-height:1.2">${esc(S.name)}</div><div class="dm">${S.title?titleChip(findTitle(S.title))+' ':''}${c.path.map(p=>p.n).join(' › ')||'Sem classe ainda — libera no nível 5'}</div><div class="r" style="margin-top:6px"><span><span class="chip">Nv ${S.level}</span> <span class="chip">Rank ${c.rank.k}</span></span><span class="gd"><b>${ic('coins')} ${S.gold} ouro</b></span></div><div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>próximo rank: ${nx?nx.k+' no nível '+nx.lv:'máximo'}</span></div></div></div>
   <div class="stats"><div class="stat"><b>${S.cls[0]?`<span style="color:${(META.classes[S.cls[0]]||{}).color||'#a855f7'}">◆</span> ${esc(META.classes[S.cls[0]].n)}`:'—'}</b><span>classe · libera no nível 5</span></div><div class="stat"><b>${ic('flame')} ${S.streak}</b><span>dias de sequência</span></div><div class="stat"><b>◈ ${S.clears}</b><span>dungeons</span></div><div class="stat"><b>✓ ${S.ctr.quests}</b><span>missões feitas</span></div></div>
   <div class="dm">Equipamentos: ${(S.calc.gearSlots||[]).map(s=>s.item?`<span class="chip" style="color:${RC[s.item.rar]}">${esc(s.item.n)}</span>`:`<span class="chip">${esc((META.slotNames||{})[s.slot]||s.slot)}: vazio</span>`).join(' ')} <button data-a="tab" data-k="eq" style="min-height:0;padding:2px 8px">Ver equipamentos</button> · melhor sequência: ${S.best} dia(s)</div>
   ${S.freeRename?`<div class="ok" style="font-size:13px;margin-top:6px">Você tem 1 renomeação gratuita — seu nome foi ajustado na migração de nomes duplicados. Troque na aba Conta.</div>`:''}</div>
@@ -1502,7 +1521,7 @@ function vProf(){const S=ST,c=S.calc,nx=c.rank.next;
   </details>
   <div class="add">${(META.rpm&&META.rpm.examples||[]).map((e,i)=>`<button data-a="rpmExample" data-i="${i}">${esc(e.n)} (exemplo)</button>`).join('')}<button data-a="rpmClear">Remover avatar 3D</button><button data-a="prof3d">${PROF3D?'Fechar palco 3D':'Ver em 3D'}</button></div>
   <div class="dm" style="margin-top:6px">Como criar o seu: abra <b>readyplayer.me</b>, crie seu avatar e cole aqui a URL .glb dele. No modelo realista valem de verdade a aura e o portal (cor da classe, maiores com o nível), a arma da classe ao lado, os efeitos da classe e o emblema de rank — <b>a armadura e os equipamentos continuam no modelo do Sistema</b>, porque as roupas do Ready Player Me são modernas. Precisa de internet; se o modelo não carregar, o Sistema mostra o modelo procedural.</div>
-  ${PROF3D?`<div class="w stage" style="--pc:${ST.calc.color};--cc:${ST.calc.color}"><h3>Seu personagem em 3D</h3><div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando o palco 3D…</div><div class="stage-msg" id="stageMsg" style="display:none"></div></div><div class="stage-cap"><b>${esc(ST.name)}</b> · nível ${ST.level} · Rank ${esc(ST.calc.rank.k)}${ST.title?` · <span class="chip">${esc(((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n)}</span>`:''}${rpmStageUrl()?' · <span class="chip">3D realista</span>':''}</div><div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}${C3D.rpmFailed?`<button data-a="c3drpmretry">↻ Tentar o avatar novamente</button>`:''}</div><div class="dm">Arraste para girar · role para zoom${rpmStageUrl()?' · modelo 3D realista (Ready Player Me) — padrão no palco.':''}${C3D.failed?` · <b class="bd">${failReasonMsg()}</b>`:C3D.rpmFailed?` · <b class="bd">${rpmFailReasonMsg()}</b>`:''}</div></div>`:''}</div>
+  ${PROF3D?`<div class="w stage" style="--pc:${ST.calc.color};--cc:${ST.calc.color}"><h3>Seu personagem em 3D</h3><div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando o palco 3D…</div><div class="stage-msg" id="stageMsg" style="display:none"></div></div><div class="stage-cap"><b>${esc(ST.name)}</b> · nível ${ST.level} · Rank ${esc(ST.calc.rank.k)}${ST.title?` · ${titleChip(((ST.titleList||[]).find(t=>t.id===ST.title)))}`:''}${rpmStageUrl()?' · <span class="chip">3D realista</span>':''}</div><div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}${C3D.rpmFailed?`<button data-a="c3drpmretry">↻ Tentar o avatar novamente</button>`:''}</div><div class="dm">Arraste para girar · role para zoom${rpmStageUrl()?' · modelo 3D realista (Ready Player Me) — padrão no palco.':''}${C3D.failed?` · <b class="bd">${failReasonMsg()}</b>`:C3D.rpmFailed?` · <b class="bd">${rpmFailReasonMsg()}</b>`:''}</div></div>`:''}</div>
   <div class="w">${sech('✦','Evolução visual','Seu visual evolui nos níveis 1, 10, 20, 30, 50, 75 e 100')}
   <div class="dm">Marco atual: <b style="color:${c.evo.frame}">${esc(c.evo.n)}</b> (nível ${c.evo.lv}) · próximo marco: <b>${(META.evoStages||[]).find(s=>s.lv>S.level)?(META.evoStages.find(s=>s.lv>S.level).n+' no nível '+META.evoStages.find(s=>s.lv>S.level).lv):'máximo'}</b></div>
   <div class="dm" style="margin-top:4px">Equipamentos visíveis no personagem: ${(c.gearVisual||[]).map(g=>g.item?`<span class="chip" style="color:${g.item.color}">${esc(g.label)}: ${esc(g.item.n)}</span>`:`<span class="chip">${esc(g.label)}: vazio</span>`).join(' ')}</div></div>
@@ -1518,7 +1537,7 @@ function vProf(){const S=ST,c=S.calc,nx=c.rank.next;
   <div class="w"><h3>Classe</h3>${c.path.map((p,i)=>`<div class="it"><span><b>${p.n}</b><div class="dm">${i?'Evolução '+i:'Classe inicial'}: ${p.d}</div></span></div>`).join('')}
   ${c.evo.length?`<div style="margin-top:8px">Evolução disponível:</div><div class="cc">${c.evo.map(e=>`<button data-a="evolve" data-k="${e.k}"><b>${e.n}</b><div class="dm">${e.d}</div></button>`).join('')}</div>`:c.evoLv?`<div class="dm" style="margin-top:8px">Próxima evolução no nível ${c.evoLv}, apenas dentro da sua classe.</div>`:'<div class="dm" style="margin-top:8px">Evolução máxima.</div>'}
   ${c.path.length>1?`<div class="add"><button data-a="reclass">Reiniciar evoluções (${c.reclass} ouro)</button></div>`:''}</div>
-  <div class="w"><h3>Títulos</h3>${S.titleList.map(t=>`<div class="it"><span class="${t.got?'':'dm'}"><b>${t.n}</b> <span class="chip">${t.cat}</span><div class="dm">${t.d}${t.got?' · desbloqueado em '+t.got:''}</div></span>${t.got?`<button data-a="title" data-id="${S.title===t.id?'':t.id}">${S.title===t.id?'Em uso':'Usar'}</button>`:''}</div>`).join('')}</div>`}
+  <div class="w"><h3>Títulos</h3>${S.titleList.map(t=>{const tc=titleColor(t);const tn=(META.rar||[])[t.tier||0]||'Comum';return `<div class="it"><span class="${t.got?'':'dm'}"><b style="color:${tc}">${esc(t.n)}</b> <span class="chip" style="color:${tc};border-color:${tc}">${esc(t.cat)} · ${tn}</span><div class="dm">${t.d}${t.got?' · desbloqueado em '+t.got:''}</div></span>${t.got?`<button data-a="title" data-id="${S.title===t.id?'':t.id}">${S.title===t.id?'Em uso':'Usar'}</button>`:''}</div>`}).join('')}</div>`}
 
 function qrow(q){const lab=q.custom?esc(q.name):`${q.name}: <b>${fmt(q.t)} ${q.unit}</b>`;
   return `<div class="q${q.done?' dn':''}"><div class="qr"><button class="chk" data-a="${q.v==='manual'?'finish':'op'}" data-id="${q.id}" ${q.done?'disabled':''} aria-label="${q.done?'Concluída':'Abrir validação'}: ${esc(q.name)}">${q.done?'✓':q.v==='manual'?'':'▸'}</button>
@@ -1745,7 +1764,7 @@ function showAwakening(){
   if(!FX||!ST||!ST.created) return;
   const col=ST.calc.color||'#a855f7';
   const ov=$('awakeOv'); ov.style.setProperty('--ac',col);
-  ov.innerHTML=`<div class="portal"><div class="av">${avatar(ST,150)}</div></div>
+  ov.innerHTML=`<div class="portal"></div>
   <div class="awkTxt" style="margin-top:18px">DESPERTAR CONCLUÍDO</div>
   <div class="dm" style="color:#fff">Você despertou</div>
   <div class="dm" style="color:#fff">${esc(ST.name)} ${ST.cls[0]?esc(META.classes[ST.cls[0]].n):(ST.clsIntent?'· pretende ser '+esc(META.classes[ST.clsIntent].n):'· classe no nível 5')}</div>
@@ -1771,7 +1790,7 @@ async function startAwakening(){
   if((nm||'').trim().length<2){toast('Escolha um nome com pelo menos 2 letras.',1);CRE.step=1;render();return}
   const col=stageClassColor();
   const ov=$('awakeOv');ov.style.setProperty('--ac',col);
-  ov.innerHTML=`<div class="portal"><div class="av">${avatar(previewState(),150)}</div></div>
+  ov.innerHTML=`<div class="portal"></div>
   <div class="awkTxt" style="margin-top:18px">DESPERTAR INICIADO</div>
   <div class="dm" style="color:#fff">${esc(nm)} — a energia do Sistema envolve você...</div>`;
   ov.className='on';
