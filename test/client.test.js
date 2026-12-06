@@ -69,3 +69,60 @@ test('a interface renderiza todas as telas e executa as ações contra o servido
   assert.match(out.avatar, /<svg/); assert.equal((out.badges.match(/<svg/g) || []).length, 6);
   assert.doesNotMatch(Object.values(out.tabs).join(''), /undefined|NaN|\[object/);
 });
+
+// Excluir conta em dois toques (decisão do usuário 2026-12-06): o confirm()
+// nativo era descartado pelo navegador automático e o botão parecia morto.
+// 1º toque só arma, 2º toque dentro de 5s apaga; depois de 5s desarma.
+test('conta: excluir exige dois toques — o primeiro só arma, o segundo apaga', async (t) => {
+  const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const code = /<script>([\s\S]*)<\/script>/.exec(html)[1];
+  const els = {}, handlers = {}, store = {};
+  const el = () => ({ innerHTML: '', textContent: '', className: '', value: '', style: { setProperty() {} }, dataset: {}, querySelector: () => el() });
+  const sandbox = {
+    document: { getElementById: id => els[id] || (els[id] = el()), addEventListener: (t, f) => { handlers[t] = f; }, querySelector: () => null, querySelectorAll: () => [], body: { dataset: {} }, documentElement: { style: { setProperty() {} } }, createElement: () => ({ getContext: () => ({}) }) },
+    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
+    location: { hash: '', pathname: '/' }, history: { replaceState() {} }, navigator: {}, confirm: () => true, console,
+    fetch: (u, o) => fetch(base + u, o), setInterval: () => 0, setTimeout, clearTimeout, URL, Intl, Date, Math, JSON, Promise
+  };
+  vm.createContext(sandbox);
+  const call = async (m, p, b) => { const x = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); return x.json(); };
+  const r = await call('POST', '/api/auth/register', { email: 'del@teste.com', pass: 'senha-forte-1' });
+  store.st = r.token;
+  const harness = `
+  ;(async()=>{
+    const wait=ms=>new Promise(r=>setTimeout(r,ms)); await wait(400);
+    const out={};
+    await doAct('create',{name:'Dara',cls:'mago',avatar:{mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura',consent:false}});await wait(200);
+    out.created=ST&&ST.created;
+    const delBtn={dataset:{a:'del'},disabled:false,textContent:'Excluir minha conta e dados',style:{}};
+    const clickDel=async()=>{await document_handlers.click({target:{closest:()=>delBtn},preventDefault(){}});await wait(60)};
+    // 1º toque: só arma, não apaga
+    await clickDel();
+    out.afterFirst={alive:!!ST,btn:delBtn.textContent,toast:$('toast').textContent};
+    // espera o desarme (5s) e toca de novo: arma outra vez, não apaga
+    await wait(5200);
+    out.afterRearm={btn:delBtn.textContent};
+    await clickDel();
+    out.afterSecond={alive:!!ST,btn:delBtn.textContent};
+    // 3º toque, dentro da janela: apaga
+    await clickDel();
+    out.afterThird={alive:!!ST,tok:TOK};
+    return out;
+  })()`;
+  sandbox.document_handlers = handlers;
+  const out = await vm.runInContext(code + harness, sandbox);
+  assert.equal(out.created, true);
+  assert.equal(out.afterFirst.alive, true, '1º toque não apaga');
+  assert.equal(out.afterFirst.btn, 'Toque de novo para confirmar a exclusão');
+  assert.match(out.afterFirst.toast, /Toque de novo para confirmar/);
+  assert.equal(out.afterRearm.btn, 'Excluir minha conta e dados', 'o botão desarma após 5s');
+  assert.equal(out.afterSecond.alive, true, 'depois do desarme, o toque arma de novo sem apagar');
+  assert.equal(out.afterSecond.btn, 'Toque de novo para confirmar a exclusão');
+  assert.equal(out.afterThird.alive, false, '2º toque dentro da janela apaga a conta');
+  assert.equal(out.afterThird.tok, '');
+  // a conta sumiu do servidor: o login não funciona mais
+  const loginAfter = await call('POST', '/api/auth/login', { email: 'del@teste.com', pass: 'senha-forte-1' });
+  assert.ok(loginAfter.error, 'login com a conta excluída falha');
+});

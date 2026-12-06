@@ -159,8 +159,10 @@ test('criação 3D: Three.js via CDN com fallback, modelo procedural e slots GLB
   // CDN do Three.js + carregamento dinâmico com fallback
   assert.match(html, /cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/0\.160\.0\/three\.min\.js/);
   assert.match(html, /function loadThree/);
-  assert.match(html, /C3D\.failed=true/); // offline ou sem WebGL cai para o avatar 2D
-  assert.match(html, /showStageFallback/);
+  assert.match(html, /C3D\.failed=true/); // offline ou sem WebGL mostra a mensagem de erro no palco
+  assert.match(html, /showStageError/); // falha do 3D mostra mensagem de erro, nunca boneco 2D
+  assert.doesNotMatch(html, /showStageFallback/);
+  assert.doesNotMatch(html, /stageSvg/);
   // modelo procedural modular (nada de imagem estática fingindo ser 3D)
   assert.match(html, /function buildCharacter3D/);
   assert.match(html, /new THREE\.WebGLRenderer/);
@@ -179,11 +181,13 @@ test('criação 3D: Three.js via CDN com fallback, modelo procedural e slots GLB
   // desempenho mobile + acessibilidade
   assert.match(html, /setPixelRatio/);
   assert.match(html, /prefers-reduced-motion/);
-  assert.match(html, /Modo leve \(sem 3D\)/);
+  assert.doesNotMatch(html, /Modo leve/); // sem modo leve: só 3D
+  assert.doesNotMatch(html, /c3dlite/);
+  assert.match(html, /Voltar para a conta/); // criação tem saída para a escolha de conta
   assert.match(html, /document\.hidden/); // pausa o loop com a aba oculta
   // palco 3D presente no assistente
   assert.match(html, /id="stage3d"/);
-  assert.match(html, /Carregando modelo 3D/);
+  assert.match(html, /Carregando o palco 3D/);
   assert.match(html, /Girar personagem/);
   // modelo procedural só por classe: aparência fixa, cor da classe,
   // sem estilos de cabelo nem vestimentas (personalização removida)

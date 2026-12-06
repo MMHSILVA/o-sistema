@@ -400,7 +400,7 @@ function bootPremiumCtx() {
   })()`;
 }
 
-test('premium: premiumUrl vale para as 5 classes (e nunca no modo leve)', async (t) => {
+test('premium: premiumUrl vale para as 5 classes (não existe mais modo leve)', async (t) => {
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const ctx = makeCtx(base, {});
@@ -410,15 +410,13 @@ test('premium: premiumUrl vale para as 5 classes (e nunca no modo leve)', async 
   assert.equal(out.premiumModels.guardiao.file, 'guardian.glb');
   const res = await ctx.runMore(`;(async()=>{
     const o={};
-    CRE.lite=false;
     for(const c of ['assassino','guerreiro','mago','paladino','guardiao']){CRE.clsIntent=c;o[c]=premiumUrl()}
     CRE.clsIntent='berserker'; o.berserker=premiumUrl();
     CRE.clsIntent='feiticeiro'; o.feiticeiro=premiumUrl();
     CRE.clsIntent='templario'; o.templario=premiumUrl();
     CRE.clsIntent=''; o.semClasse=premiumUrl();
     CRE.clsIntent='arqueiro'; o.inexistente=premiumUrl();
-    CRE.clsIntent='assassino'; CRE.lite=true; o.lite=premiumUrl();
-    CRE.lite=false;
+    o.semLite=('lite' in CRE)===false; // CRE não tem mais o campo lite
     return o;
   })()`);
   assert.equal(res.assassino, '/vendor/characters/rogue_hooded.glb');
@@ -431,7 +429,7 @@ test('premium: premiumUrl vale para as 5 classes (e nunca no modo leve)', async 
   assert.equal(res.templario, '/vendor/characters/knight.glb', 'evolução do paladino usa o Knight');
   assert.equal(res.semClasse, '', 'sem classe pretendida, sem premium');
   assert.equal(res.inexistente, '', 'classe inexistente, sem premium');
-  assert.equal(res.lite, '', 'modo leve nunca usa o premium');
+  assert.equal(res.semLite, true, 'CRE não tem campo lite — modo leve removido');
 });
 
 test('premium: findBoneByRole acha os ossos KayKit por nome exato e por normalização', async (t) => {

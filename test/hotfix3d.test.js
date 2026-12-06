@@ -91,7 +91,7 @@ test('hotfix 3D: cadeia local + CDNs — falha do local, do 1º e do 2º CDN; fa
     scripts[2]._h.error(); o.afterErr3a={n:scripts.length,src:scripts[3]?scripts[3].src:'',failed:C3D.failed};
     // CDN 3 falha -> falha total, com motivo ESPECÍFICO
     scripts[3]._h.error();
-    o.afterErr3={failed:C3D.failed,reason:C3D.failReason,msg:failReasonMsg(),toast:$('toast').textContent,fallbackShown:($('stageSvg')||{}).style?($('stageSvg').style.display||'(vazio)'):'?'};
+    o.afterErr3={failed:C3D.failed,reason:C3D.failReason,msg:failReasonMsg(),toast:$('toast').textContent,msgShown:($('stageMsg')||{}).style?($('stageMsg').style.display||'(vazio)'):'?'};
     o.stageFailed=stageHTML();
     // "Girar personagem" com 3D falhado TENTA DE NOVO (não só mostra toast)
     await document_handlers.click({target:{closest:()=>({dataset:{a:'c3drot'},disabled:false})},preventDefault(){}}); await wait(60);
@@ -121,10 +121,11 @@ test('hotfix 3D: cadeia local + CDNs — falha do local, do 1º e do 2º CDN; fa
   assert.match(out.afterErr3.msg, /internet/i);
   assert.match(out.afterErr3.toast, /internet/i, 'o toast diz o motivo específico, não o genérico');
   assert.doesNotMatch(out.afterErr3.msg, /indisponível neste aparelho/);
-  assert.match(out.stageFailed, /Modo 2D premium/);
+  assert.doesNotMatch(out.stageFailed, /Modo 2D premium/);
+  assert.match(out.stageFailed, /stageMsg/, 'o palco tem a área de mensagem de erro');
   assert.match(out.stageFailed, /Tentar o 3D novamente/);
   assert.match(out.stageFailed, /internet/i);
-  assert.match(out.stageFailed, /av-breathe/, 'o fallback 2D premium já está no palco');
+  assert.doesNotMatch(out.stageFailed, /av-breathe/, 'nenhum boneco 2D no palco');
   // Girar tenta de novo
   assert.equal(out.afterRot.failed, false, 'Girar com 3D falhado tenta de novo');
   assert.equal(out.afterRot.n, 5); assert.equal(out.afterRot.src, '/vendor/three.min.js', 'o retry volta a tentar o arquivo local primeiro');
@@ -171,11 +172,11 @@ test('hotfix 3D: sem WebGL o motivo é webgl, o renderer nem é criado e a mensa
   assert.match(out.webgl.toast, /WebGL/i);
   assert.match(out.msgCdn, /internet/i);
   assert.match(out.msgWebgl, /WebGL/i);
-  assert.match(out.msgInit, /Modo 2D premium/);
+  assert.match(out.msgInit, /Tentar o 3D novamente/);
   assert.match(out.msgRpm, /realista/);
 });
 
-// ---------- 3. avatar 2D premium: detalhes, equipamentos, lite ----------
+// ---------- 3. avatar 2D (Arena/cartão): detalhes, equipamentos ----------
 test('hotfix 2D: avatar premium renderiza com detalhes, aura, portal, partículas e os 6 equipamentos com a cor da raridade', async (t) => {
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
@@ -198,8 +199,8 @@ test('hotfix 2D: avatar premium renderiza com detalhes, aura, portal, partícula
     const o={};
     o.svg=avatar(S,150);
     o.foe=avatar(fighterState('mago',12),56);
-    CRE.lite=true; o.lite=avatar(S,150);
-    CRE.lite=false; o.normal=avatar(S,150);
+    o.normal=avatar(S,150);
+    o.noLite=('lite' in CRE)===false;
     o.stageOk=stageHTML();
     return o;
   })()`);
@@ -223,17 +224,19 @@ test('hotfix 2D: avatar premium renderiza com detalhes, aura, portal, partícula
   assert.match(out.foe, /av-breathe/);
   assert.ok(out.foe.includes('#3b82f6'), 'cor da classe do adversário (mago)');
   assert.doesNotMatch(out.foe, /undefined|NaN/);
-  // Modo leve desliga as animações; normal mantém
-  assert.match(out.lite, /av-lite/);
+  // não existe mais modo leve: o avatar nunca tem a variante av-lite
+  assert.equal(out.noLite, true, 'CRE não tem campo lite');
   assert.doesNotMatch(out.normal, /av-lite/);
   assert.match(out.normal, /av-breathe/);
-  // palco da criação traz o avatar completo
-  assert.match(out.stageOk, /av-breathe/);
+  // palco da criação: 3D em primeiro lugar, sem boneco 2D
+  assert.match(out.stageOk, /Carregando o palco 3D/);
+  assert.match(out.stageOk, /stageMsg/);
+  assert.doesNotMatch(out.stageOk, /av-breathe/, 'nenhum boneco 2D no palco');
   assert.match(out.stageOk, /Girar personagem/);
 });
 
-// ---------- 4. fluxo real: falha do 3D -> Perfil e Arena com 2D premium ----------
-test('hotfix 2D: com o 3D falhado, Perfil e card da Arena mostram o 2D premium completo, sem corte', async (t) => {
+// ---------- 4. fluxo real: falha do 3D -> Perfil com erro, Arena com avatares ----------
+test('hotfix 3D: com o 3D falhado, o Perfil mostra a mensagem de erro e a Arena mantém os avatares 2D', async (t) => {
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const reg = await register(base, 'hf4@teste.com');
@@ -262,9 +265,10 @@ test('hotfix 2D: com o 3D falhado, Perfil e card da Arena mostram o 2D premium c
   })()`);
   assert.equal(out.failed.failed, true);
   assert.equal(out.failed.reason, 'cdn');
-  // Perfil
-  assert.match(out.perfil, /av-breathe/, 'Perfil mostra o 2D premium');
-  assert.match(out.perfil, /Modo 2D premium/);
+  // Perfil: o palco mostra a mensagem de erro (o cartão do personagem continua com o avatar)
+  assert.match(out.perfil, /stageMsg/, 'Perfil tem a área de mensagem no palco');
+  assert.match(out.perfil, /internet/i, 'o motivo da falha aparece no Perfil');
+  assert.doesNotMatch(out.perfil, /Modo 2D premium/);
   assert.match(out.perfil, /Tentar o 3D novamente/);
   assert.match(out.perfil, /Rin/);
   assert.doesNotMatch(out.perfil, /undefined|NaN/);
@@ -277,8 +281,8 @@ test('hotfix 2D: com o 3D falhado, Perfil e card da Arena mostram o 2D premium c
   assert.doesNotMatch(out.arena, /undefined|NaN/);
 });
 
-// ---------- 5. desktop: criação renderiza o 2D premium completo ----------
-test('hotfix 2D: no desktop (1280px) a criação também mostra o avatar 2D premium completo', async (t) => {
+// ---------- 5. desktop: criação com 3D falhado mostra a mensagem de erro ----------
+test('hotfix 3D: no desktop (1280px) a criação com 3D falhado mostra a mensagem de erro, sem boneco 2D', async (t) => {
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const r = await register(base, 'hf5@teste.com');
@@ -289,21 +293,21 @@ test('hotfix 2D: no desktop (1280px) a criação também mostra o avatar 2D prem
     const o={};
     scripts[0]._h.error(); scripts[1]._h.error(); scripts[2]._h.error(); scripts[3]._h.error();
     o.failed={failed:C3D.failed,reason:C3D.failReason};
-    render(); // re-renderiza o palco com o estado de falha (botão de retry + Modo 2D premium)
+    render(); // re-renderiza o palco com o estado de falha (botão de retry + mensagem de erro)
     o.html=$('app').innerHTML;
     o.counts={breathe:(o.html.match(/av-breathe/g)||[]).length,ring:(o.html.match(/class="ring"/g)||[]).length,pt:(o.html.match(/class="pt"/g)||[]).length};
     return o;
   })()`);
   assert.equal(out.failed.failed, true);
-  assert.match(out.html, /av-breathe/);
-  assert.match(out.html, /Modo 2D premium/);
+  assert.match(out.html, /stageMsg/);
+  assert.match(out.html, /internet/i);
   assert.match(out.html, /Tentar o 3D novamente/);
-  assert.ok(out.counts.breathe >= 1 && out.counts.ring >= 1 && out.counts.pt >= 4, 'avatar completo no desktop: respiração, portal e partículas');
+  assert.equal(out.counts.breathe, 0, 'nenhum boneco 2D na criação');
   assert.doesNotMatch(out.html, /undefined|NaN/);
 });
 
 // ---------- 6. código-fonte: cadeia, motivos, retry e 2D ----------
-test('hotfix: código contém a cadeia de CDNs, os motivos, o retry e o 2D premium', () => {
+test('hotfix: código contém a cadeia de CDNs, os motivos, o retry e a mensagem de erro (sem 2D)', () => {
   assert.match(html, /THREE_CDNS=\['\/vendor\/three\.min\.js','https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/build\/three\.min\.js','https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/0\.160\.0\/three\.min\.js','https:\/\/unpkg\.com\/three@0\.160\.0\/build\/three\.min\.js'\]/);
   assert.match(html, /function failReasonMsg/);
   assert.match(html, /function set3DFailed/);
@@ -313,10 +317,12 @@ test('hotfix: código contém a cadeia de CDNs, os motivos, o retry e o 2D premi
   assert.match(html, /failIfMajorPerformanceCaveat:false/);
   assert.match(html, /powerPreference:'default'/);
   assert.match(html, /data-a="c3dretry"/);
-  assert.match(html, /Modo 2D premium/);
+  assert.match(html, /showStageError/);
+  assert.match(html, /stageMsg/);
+  assert.doesNotMatch(html, /Modo leve/);
   assert.match(html, /Tentar o 3D novamente/);
   assert.match(html, /@keyframes breathe/);
-  assert.match(html, /\.av-lite/);
+  assert.doesNotMatch(html, /\.av-lite/);
   assert.match(html, /function fighterState/);
   assert.match(html, /avatar\(fighterState\(foeCls,foeLevel\),56\)/);
   assert.match(html, /avatar\(S,56\)/);

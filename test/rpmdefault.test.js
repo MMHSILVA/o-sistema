@@ -230,7 +230,7 @@ test('performance: duas trocas de avatar em sequência — a última vence, não
 });
 
 // ---------- 4. fallback em camadas ----------
-test('rpm padrão: GLB falha → procedural; procedural falha → Modo 2D premium', async (t) => {
+test('rpm padrão: GLB falha → procedural; procedural falha → mensagem de erro no palco', async (t) => {
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const r = await register(base, 'rpd4@teste.com');
@@ -243,18 +243,21 @@ test('rpm padrão: GLB falha → procedural; procedural falha → Modo 2D premiu
     await wait(400);
     const o={};
     o.rpmFailed=C3D.rpmFailed; o.buildsAfterFail=builds; o.isRpm=C3D.rpm;
-    o.fallbackHidden=($('stageSvg')||{}).style?($('stageSvg').style.display||'(visível)'):'?';
+    o.msgHidden=($('stageMsg')||{}).style?($('stageMsg').style.display||'(visível)'):'?';
     // agora o procedural também falha
     buildCharacter3D=()=>{throw new Error('procedural quebrou')};
     C3D.rpmFailed=false; C3D.rpmFailedUrls=[];
     await refreshStage(); await wait(50);
-    o.fallbackAfterProcFail=($('stageSvg').style.display===undefined)?'?':$('stageSvg').style.display;
+    o.msgAfterProcFail=($('stageMsg').style.display===undefined)?'?':$('stageMsg').style.display;
+    o.msgText=$('stageMsg').innerHTML;
     return o;
   })()`);
   assert.equal(out.rpmFailed, true, 'GLB falhou e foi registrado');
   assert.equal(out.isRpm, false);
   assert.ok(out.buildsAfterFail >= 1, 'caiu para o modelo procedural');
-  assert.equal(out.fallbackAfterProcFail, '', 'procedural falhou → o 2D premium aparece (fallback visível)');
+  assert.equal(out.msgAfterProcFail, '', 'procedural falhou → a mensagem de erro aparece no palco');
+  assert.match(out.msgText, /Tentar o 3D novamente/, 'a mensagem orienta a tentar o 3D de novo');
+  assert.doesNotMatch(out.msgText, /av-breathe/, 'nenhum boneco 2D no palco');
 });
 
 // ---------- 5. performance: 1 load, 1 renderer, última raça vence ----------

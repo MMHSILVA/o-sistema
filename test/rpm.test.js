@@ -129,7 +129,7 @@ test('rpm: cliente tem importmap, loadRPM, fallback e honestidade visual', () =>
   assert.match(html, /function refreshStage/);
   assert.match(html, /function updateStageFX/);
   assert.match(html, /C3D\.rpmFailed=true/); // falha no GLB cai para o procedural
-  assert.match(html, /Não foi possível carregar o avatar 3D realista — usando o modelo do Sistema/);
+  assert.match(html, /Não foi possível carregar o avatar 3D realista — usando o modelo 3D do Sistema/);
   // a respiração não destrói a escala de normalização do modelo RPM
   assert.match(html, /C3D\.baseScale/);
   assert.match(html, /C3D\.baseY/);

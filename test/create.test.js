@@ -98,3 +98,53 @@ test('criação: assistente em 3 etapas — prévia detalhada, ao vivo, e um só
   assert.doesNotMatch(html, /theme-(humano|elfo|demonio|celestial|sombra)|race-(humano|elfo|demonio|celestial|sombra)/);
   assert.doesNotMatch(out.create, /undefined|NaN|\[object/);
 });
+
+// Botão "Voltar para a conta" na criação + criação limpa (sem herdar o
+// personagem antigo). Regressão do relato do usuário 2026-12-06: entrar na
+// criação com outra conta mostrava o nome "Viper" pré-preenchido.
+test('criação: botão "Voltar para a conta" volta para a escolha de conta e a criação começa limpa', async (t) => {
+  const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const code = /<script>([\s\S]*)<\/script>/.exec(html)[1];
+  const els = {}, handlers = {}, store = {};
+  const el = () => ({ innerHTML: '', textContent: '', className: '', value: '', style: { setProperty() {} }, dataset: {}, querySelector: () => el() });
+  const sandbox = {
+    document: { getElementById: id => els[id] || (els[id] = el()), addEventListener: (t, f) => { handlers[t] = f; }, querySelector: () => null, querySelectorAll: () => [], body: { dataset: {} }, documentElement: { style: { setProperty() {} } }, createElement: () => ({ getContext: () => ({}) }) },
+    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
+    location: { hash: '', pathname: '/' }, history: { replaceState() {} }, navigator: {}, confirm: () => true, console,
+    fetch: (u, o) => fetch(base + u, o), setInterval: () => 0, setTimeout, clearTimeout, URL, Intl, Date, Math, JSON, Promise
+  };
+  vm.createContext(sandbox);
+  const call = async (m, p, b) => { const x = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); return x.json(); };
+  const r = await call('POST', '/api/auth/register', { email: 'voltar@teste.com', pass: 'senha-forte-1' });
+  store.st = r.token;
+  const harness = `
+  ;(async()=>{
+    const wait=ms=>new Promise(r=>setTimeout(r,ms)); await wait(400);
+    const out={};
+    out.create=$('app').innerHTML;
+    out.cleanName=CRE.name;
+    const click=async(a,data={})=>{const b={dataset:{a,...data},disabled:false};await document_handlers.click({target:{closest:()=>b},preventDefault(){}});await wait(60)};
+    await click('out');
+    out.afterOut=$('app').innerHTML;
+    out.tokAfterOut=TOK;
+    out.creAfterOut={name:CRE.name,step:CRE.step};
+    return out;
+  })()`;
+  sandbox.document_handlers = handlers;
+  const out = await vm.runInContext(code + harness, sandbox);
+  // a criação começa limpa: nome vazio, sem herdar o personagem antigo
+  assert.equal(out.cleanName, '', 'nome começa vazio na criação');
+  assert.doesNotMatch(out.create, /Viper/, 'nada do personagem antigo na criação');
+  // o botão existe no cabeçalho do assistente (visível nos 3 passos)
+  assert.match(out.create, /Voltar para a conta/);
+  assert.match(out.create, /data-a="out"/);
+  // clicar volta para a tela de login/escolha de conta
+  assert.match(out.afterOut, /Entrar/);
+  assert.match(out.afterOut, /Criar conta/);
+  assert.doesNotMatch(out.afterOut, /O Despertar/);
+  assert.equal(out.tokAfterOut, '', 'token limpo ao voltar');
+  assert.equal(out.creAfterOut.name, '', 'criação resetada ao voltar');
+  assert.equal(out.creAfterOut.step, 1, 'criação volta ao passo 1');
+});
