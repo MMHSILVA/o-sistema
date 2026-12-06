@@ -647,8 +647,8 @@ async function createServer() {
         legendaryMissions: D.LEGENDARY_MISSIONS, secretAch: D.SECRET_ACH.map(s => ({ id: s.id })), prestigeCfg: D.PRESTIGE_CFG, gearVisualSlots: D.GEAR_VISUAL_SLOTS,
         // V2.3: personagem 3D realista (Ready Player Me)
         rpm: { host: D.RPM_CFG.host, maxUrlLen: D.RPM_CFG.maxUrlLen, examples: D.RPM_CFG.examples },
-        // V2.3.2: piloto premium (KayKit Rogue_Hooded, CC0) para o Assassino
-        premium: { path: D.PREMIUM_CFG.path, classes: D.PREMIUM_CFG.classes, clips: D.PREMIUM_CFG.clips }
+        // V2.3.2: modelos premium (KayKit, CC0) — um por classe-base
+        premium: D.PREMIUM_CFG
       });
     }
     // Ranking online: público, sem expor e-mail ou dados privados. Ordena por
