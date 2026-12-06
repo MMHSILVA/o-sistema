@@ -4,88 +4,120 @@ Modelos 3D premium vendados (mesmo padrão de `public/vendor/avatars/` e
 `public/vendor/icons/`): o jogo não pode depender de download externo no
 celular.
 
-## Piloto: Viper / Assassino
+## Fonte (todos os modelos)
 
-- **Modelo:** `Rogue_Hooded`, do pack **KayKit — Character Pack:
-  Adventurers**, de Kay Lousberg.
+- **Pack:** **KayKit — Character Pack: Adventurers**, de Kay Lousberg.
 - **Fonte:** https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
   (página original: https://kaylousberg.itch.io/kaykit-adventurers)
 - **Licença:** **CC0 1.0 Universal** (domínio público — sem atribuição
   obrigatória, uso comercial permitido). Manter este README como registro
   de origem, no mesmo padrão dos ícones e dos avatares. Cópia da licença
   em `LICENSE.txt` (nesta pasta).
-- **Arquivo:** `rogue_hooded.glb` (nesta pasta).
-- **Acessórios:** `gear/dagger.glb` (adaga do pack, para as duas mãos do
-  Assassino — ver `PREMIUM_CFG.gear` em `lib/data.js`).
+- O ZIP do pack foi baixado pelo navegador (a pedido do Marcelo, depois
+  de ele ser avisado de que o conteúdo tinha falhado em verificações de
+  segurança e de ele confirmar que queria prosseguir mesmo assim) e
+  extraído localmente. Vendados SÓ os arquivos abaixo — nada mais do
+  pack (72 arquivos / 18 MB no total).
 
-## ✅ STATUS (2026-12-06): GLB VENDADO
+## Modelos por classe (config em `PREMIUM_CFG.models`, `lib/data.js`)
 
-O ZIP do pack foi baixado pelo navegador (a pedido do Marcelo, depois
-de ele ser avisado duas vezes de que o conteúdo tinha falhado em
-verificações de segurança e de ele confirmar que queria prosseguir
-mesmo assim) e extraído localmente. Vendados SÓ estes arquivos:
+| classe | modelo KayKit | arquivo | tamanho | clips |
+|---|---|---|---|---|
+| assassino | Rogue_Hooded | `rogue_hooded.glb` | 699.313 bytes | 10 (Idle, Dualwield_Melee_Attack_Chop/Slice/Stab, Dodge_Left/Right, Hit_A/B, Death_A/B) |
+| guerreiro | Barbarian | `barbarian.glb` | 721.909 bytes | 10 (Idle, 2H_Melee_Attack_Chop/Slice/Stab, Dodge_Left/Right, Hit_A/B, Death_A/B) |
+| mago | Mage | `mage.glb` | 725.609 bytes | 10 (Idle, Spellcast_Long/Shoot, Spellcasting, Dodge_Left/Right, Hit_A/B, Death_A/B) |
+| paladino | Knight | `knight.glb` | 692.786 bytes | 9 (Idle, 1H_Melee_Attack_Chop, Block, Dodge_Left/Right, Hit_A/B, Death_A/B) |
+| guardião | Knight (compartilhado) | `knight.glb` | — | 9 (iguais ao paladino) |
 
-| arquivo | tamanho | origem no pack |
+O pack só tem 5 personagens — não existe um 6º para o guardião. O
+guardião usa o mesmo Knight do paladino e se diferencia pela arma
+(espada + escudo quadrado "muralha") e pela cor da classe. As evoluções
+(EVO) usam o modelo da sua classe-base (campo `p`).
+
+## Armas vendadas em `gear/` (config em `PREMIUM_CFG.gear` e `defaultGear`)
+
+| arquivo | tamanho | uso |
 |---|---|---|
-| `rogue_hooded.glb` | 667.048 bytes | `Characters/gltf/Rogue_Hooded.glb` (bruto 3.597.652 bytes) |
-| `gear/dagger.glb` | 25.728 bytes | `Assets/gltf/dagger.gltf` + `dagger.bin` + `rogue_texture.png`, convertidos para GLB com a textura embutida |
-| `LICENSE.txt` | 891 bytes | raiz do pack |
+| `gear/dagger.glb` | 25.728 bytes | assassino (duas mãos) |
+| `gear/axe_1handed.glb` | 29.028 bytes | guerreiro 1H |
+| `gear/axe_2handed.glb` | 38.460 bytes | guerreiro 2H (padrão) |
+| `gear/staff.glb` | 36.284 bytes | mago 2H (padrão) |
+| `gear/wand.glb` | 23.664 bytes | mago 1H |
+| `gear/sword_1handed.glb` | 28.832 bytes | paladino/guardião (mão direita) |
+| `gear/sword_2handed.glb` | 35.492 bytes | espada do Monarca / templário |
+| `gear/shield_round.glb` | 27.588 bytes | paladino (mão esquerda) |
+| `gear/shield_square.glb` | 26.304 bytes | guardião (mão esquerda) |
 
-Nada mais do pack foi vendido (72 arquivos / 18 MB no total).
+Todas com 1 mesh, textura PNG 1024×1024 embutida, sem URI externa.
+`Rogue.glb` (sem capuz) não foi vendido — mesmo corpo do
+Rogue_Hooded, sem nada a acrescentar.
 
-## Limpeza dos clips (feita)
+## Correção do branco — textura recolorida (2026-12-06)
 
-O GLB bruto tinha 76 clips. Mantidos só os 10 de `PREMIUM_CFG.clips`
-em `lib/data.js`:
+O modelo aparecia **todo branco** no jogo. Causa medida: o branco é o
+modelo SEM a textura aplicada (material branco × luz) — o arquivo está
+correto e a textura original é verde (média RGB 61,124,86). Nenhum
+defeito nos arquivos produz branco; o gatilho exato no aparelho não foi
+determinado sem navegador ao vivo.
 
-`Idle`, `Dualwield_Melee_Attack_Chop`, `Dualwield_Melee_Attack_Slice`,
-`Dualwield_Melee_Attack_Stab`, `Dodge_Left`, `Dodge_Right`, `Hit_A`,
-`Hit_B`, `Death_A`, `Death_B`.
+Correção em duas camadas:
 
-(Walk/Run — `Walking_A`, `Running_A` — ficaram de fora para o piloto
-caber no orçamento; podem voltar depois.)
+1. **Textura assada escuro+roxo** (`tools/recolor-kaykit.mjs`, Node
+   puro, zero dependências): verde→roxo escuro, pele preservada, couro
+   marrom→ameixa escuro, quase-branco→lavanda (nunca branco). Média do
+   atlas do assassino: RGB (61,124,86) lum 108 → (73,43,60) lum 51.
+   Aplicada aos 4 modelos (o albedo escuro não consegue clipar para
+   branco com a iluminação atual).
+2. **Trava no código** (`loadPremium` em `public/index.html`): se um
+   material chegar sem mapa, a cor cai para roxo escuro `#241631` —
+   o palco nunca mais mostra um personagem branco, mesmo se a textura
+   falhar no aparelho.
 
-Também foram soltas as armas/acessórios que vinham presos nas mãos do
-modelo (`Knife`, `Knife_Offhand`, `1H_Crossbow`, `2H_Crossbow`,
-`Throwable`): todos renderizariam ao mesmo tempo. A arma do piloto é
-presa pelo `attachPremiumGear()`/`loadPremiumGear()` a partir do
-`gearVisual()` — primeiro a adaga KayKit vendada, com fallback para a
-adaga procedural.
+## Medido nos GLBs reais (com o Three.js r160, 2026-12-06)
 
-Orçamento do piloto: **rogue_hooded.glb 667 KB < 1 MB** (conferido em
-`test/premium.test.js`). Accessors 8827 → 1233, buffer 1.628.204 →
-388.084 bytes. Ferramenta: script Node próprio (não vendado) que
-filtra os clips e reconstrói o buffer só com os dados usados.
-
-## Medido no GLB real (com o Three.js r160, 2026-12-06)
-
-- **54 nós, 41 joints**, 7 meshes (6 do corpo + capa), **1 material**
-  (`rogue_texture`, atlas único embutido, PNG 16.670 bytes). Não há
-  mesh de olhos (olhos pintados na textura) nem material `Wolf3D_*` —
-  o tint de raça é best-effort sobre o atlas compartilhado.
-- **Altura nativa 2,25 m** (Box3 medido com `updateMatrixWorld(true)` —
-  sem ele o box sai errado, 1,36 m; ver o comentário no `loadPremium`).
-  Normalização para ~2,1 m (escala 0,9328).
+- **54 nós, 41 joints, esqueleto idêntico nos 4 modelos** (mesmos nomes
+  e posições em repouso) — o mesmo `BONE_MAP`/attach serve para todos.
+  **1 material** por modelo (atlas único embutido). Não há mesh de
+  olhos (olhos pintados na textura) nem material `Wolf3D_*` — o tint
+  de raça é best-effort sobre o atlas compartilhado.
+- **Alturas nativas (Box3, com `updateMatrixWorld(true)`):** rogue
+  2,25 m, barbarian 2,40 m, knight 2,47 m, mage 2,52 m (após o chapéu
+  ser reduzido — ver abaixo). **Escala uniforme 0,9328** para todos
+  (`PREMIUM_SCALE`): NÃO normalizar pela altura do Box3 — o chapéu do
+  mago (3,0 m antes da redução) o encolheria para ~70% dos outros.
+- **Chapéu do mago:** aba de 2,09 m de largura, ponta em y 3,00 —
+  grande demais para o palco. Escala 0,6 assada no nó `Mage_Hat` do
+  GLB (aba 1,26 m, ponta 2,52 m). Medido, não adivinhado.
 - **Ossos (nomes no arquivo):** `head`, `hand.l`/`hand.r`,
   `handslot.l`/`handslot.r` (é neles que o KayKit prende as armas),
   `chest`, `spine`, `hips`, `upperarm.l`/`upperarm.r`. ATENÇÃO: o
   GLTFLoader higieniza os nomes ao interpretar (tira o `.`) — no palco
   eles se chamam `handslotl`, `handl`, `upperarml` etc. O
   `PREMIUM_BONES` já lista as duas grafias.
-- **Capuz:** osso da cabeça em y 1,158 (mundo normalizado), capuz de y
-  1,119 a 2,10, meia-largura máx 0,55. Os acessórios de raça usam
-  offsets medidos para o capuz (chifres nas laterais, halo acima da
-  ponta) — ver `applyRaceToPremium()`. Posição exata ainda sem
-  confirmação visual (não há Chromium na VM).
-- **Adaga:** 1,206 unidades de comprimento (mesma da Knife do pack);
-  1 mesh (`dagger`), textura embutida.
-- **Idle:** 1,07 s; o mixer avança e o osso da mão gira (validado com
-  o `three.module.js` real).
+- **Acessórios de raça por modelo** (`PREMIUM_HEADGEAR`): o capuz do
+  assassino é alto (halo acima da ponta, chifres nas laterais); o
+  elmo do cavaleiro cobre a cabeça; o chapéu do mago esconde
+  parcialmente orelhas/chifres (limitação honesta do modelo) e o halo
+  vai acima da ponta do chapéu.
+
+## Limpeza dos clips (feita)
+
+Cada GLB bruto tinha 76 clips e ~3,6 MB. Mantidos só os de
+`PREMIUM_CFG.models[classe].clips` (9–10 por modelo, ver a tabela).
+Também foram soltas as armas/acessórios que vinham presos nas mãos
+dos modelos (todos renderizariam ao mesmo tempo). A arma é presa pelo
+`attachPremiumGear()`/`loadPremiumGear()` a partir do `gearVisual()`
+ou do `defaultGear` da classe — primeiro o GLB KayKit vendado, com
+fallback para a arma procedural.
+
+Orçamento: **cada modelo < 750 KB** (conferido em
+`test/premium.test.js`). Total vendado em `characters/`: ~3,0 MB.
 
 ## Pendente
 
-- Confirmação visual do palco (criação e Perfil como Viper): o
-  tamanho, a pose Idle, as adagas nas mãos e os acessórios de raça
-  só foram validados em Node, sem screenshot do jogo rodando.
-- Ajuste fino visual dos offsets das adagas e dos acessórios de raça,
+- Confirmação visual do palco (criação e Perfil, todas as classes e
+  raças): tamanho, pose Idle, armas nas mãos e acessórios de raça só
+  foram validados em Node, sem screenshot do jogo rodando (não há
+  Chromium na VM).
+- Ajuste fino visual dos offsets das armas e dos acessórios de raça,
   quando houver um print do palco real.
