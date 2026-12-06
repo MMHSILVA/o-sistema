@@ -232,6 +232,18 @@ img,svg,video,canvas{max-width:100%;height:auto}
 .stage-msg{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:400px;padding:12px;text-align:center}
 .stage-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#7dd3fc;font-size:13px;letter-spacing:.08em;z-index:0}
 .stage-cap{margin-top:10px;font-size:15px}
+/* Frente 1 — Batalhas 3D na Arena: HP por cima do canvas da batalha
+   (reaproveita .hpbar/.hpnum), palco um pouco mais baixo que o do Perfil. */
+.battlestage .stage3d{min-height:300px}
+.battlestage .stage-msg{min-height:300px}
+.bhp{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+.bhp-side{flex:1;min-width:0}
+.bhp-side b{display:block;font-size:13px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bhp-vs{align-self:center;font-weight:800;color:#f5c542}
+@media (max-width:640px){
+  .battlestage .stage3d{min-height:260px}
+  .battlestage .stage-msg{min-height:260px}
+}
 .stage-ctl button{flex:1;min-height:44px}
 @media (max-width:1024px){
   .wz{grid-template-columns:1fr}
@@ -489,7 +501,7 @@ function previewState(){
 const THREE_CDNS=['/vendor/three.min.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js','https://unpkg.com/three@0.160.0/build/three.min.js'];
 const THREE_CDN=THREE_CDNS[0]; // compat: a URL local é a padrão
 const PART_SLOTS=['cabeca','torso','bracos','pernas','armadura','arma','acessorios'];
-let C3D={ready:false,loading:false,failed:false,failReason:'',cdnIdx:0,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{},rpm:false,rpmUrl:'',rpmFailed:false,rpmFailedUrls:[],rpmFailReason:'',rpmLoading:false,rpmGen:0,fx:null,fxEmblem:null,stageLight:null,rimLight:null,runeRing:null,runeLight:null,scenery:null,torches:[],mistPlanes:[],premium:false,premiumUrl:'',premiumFailed:false,premiumFailedUrls:[],premiumFailReason:'',premiumClips:[],mixer:null,gearParts:[]};
+let C3D={ready:false,loading:false,failed:false,failReason:'',cdnIdx:0,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{},rpm:false,rpmUrl:'',rpmFailed:false,rpmFailedUrls:[],rpmFailReason:'',rpmLoading:false,rpmGen:0,fx:null,fxEmblem:null,stageLight:null,rimLight:null,runeRing:null,runeLight:null,scenery:null,torches:[],mistPlanes:[],premium:false,premiumUrl:'',premiumFailed:false,premiumFailedUrls:[],premiumFailReason:'',premiumClips:[],mixer:null,gearParts:[],gearSig:'',tintParts:[],fxRing:null,mode:'profile',battle:null};
 function registerPart(slot,obj){if(!PART_SLOTS.includes(slot))return false;C3D.slots[slot]=obj;return true}
 // Validação no cliente (mesma regra do servidor): só https://models.readyplayer.me/*.glb
 function rpmUrlOk(u){return /^https:\/\/models\.readyplayer\.me\/\S+\.glb(\?.*)?$/i.test(String(u||'').trim())}
@@ -553,8 +565,10 @@ function premiumBaseClass(cls){
   while(c&&!models[c]&&guard++<5){ const e=(META&&META.evo&&META.evo[c])||null; c=e?e.p:''; }
   return models[c]?c:'';
 }
-function premiumModelFile(){ const b=premiumBaseClass(premiumClass()); const models=(META&&META.premium&&META.premium.models)||{}; return b?(models[b].file||''):''; }
+function premiumModelFileFor(cls){ const b=premiumBaseClass(cls); const models=(META&&META.premium&&META.premium.models)||{}; return b?(models[b].file||''):''; }
+function premiumModelFile(){ return premiumModelFileFor(premiumClass()); }
 function premiumUrl(){ const f=premiumModelFile(); if(!f)return ''; return '/vendor/characters/'+f; }
+function premiumUrlFor(cls){ const f=premiumModelFileFor(cls); if(!f)return ''; return '/vendor/characters/'+f; }
 function normBone(n){ return String(n||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
 function findBoneByRole(model,role){
   try{
@@ -573,6 +587,49 @@ function disposeMixer(){
   try{ if(C3D.mixer){ if(C3D.mixer.stopAllAction)C3D.mixer.stopAllAction(); if(C3D.mixer.uncacheRoot&&C3D.group)C3D.mixer.uncacheRoot(C3D.group); } }catch(e){}
   C3D.mixer=null;
 }
+// Trava anti-branco + escala uniforme + centralização por Box3, comuns
+// ao palco do Perfil e aos lutadores da Arena: extraído do loadPremium
+// para os dois carregarem o mesmo modelo do mesmo jeito.
+function preparePremiumModel(model){
+  // Defesa contra o modelo TODO BRANCO (visto no jogo, 2026-12-06): o
+  // branco é o modelo SEM a textura aplicada (material branco × luz).
+  // O arquivo está correto, mas se a textura falhar no aparelho, o
+  // material não pode ficar branco: sem mapa, a cor cai para roxo
+  // escuro — o palco nunca mais mostra um personagem branco.
+  try{model.traverse(o=>{if(!o||!o.material)return;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(m&&!m.map&&m.color&&m.color.set)m.color.set('#241631')}})}catch(e){}
+  // Escala UNIFORME (PREMIUM_SCALE): a normalização por Box3 foi
+  // abandonada — o chapéu do mago (3,0 m) encolheria o mago para ~70%
+  // dos outros. O Box3 continua só para centralizar o modelo.
+  // O updateMatrixWorld(true) ANTES do Box3 é obrigatório: o Box3 de
+  // um SkinnedMesh usa o matrixWorld dos ossos, e o GLTFLoader os
+  // deixa desatualizados até o primeiro render — sem isto o box sai
+  // errado (medido: 1,36 m em vez de 2,25 m) e o modelo fica 65%
+  // maior que o palco. O RPM não sofre isto por sorte da ordem de
+  // travessia, mas o mesmo cuidado vale no loadRPM.
+  model.updateMatrixWorld(true);
+  const s=PREMIUM_SCALE;model.scale.setScalar(s);C3D.baseScale=s;
+  const box2=new THREE.Box3().setFromObject(model);
+  model.position.set(-(box2.min.x+box2.max.x)/2,-box2.min.y,-(box2.min.z+box2.max.z)/2);C3D.baseY=model.position.y;
+  model.rotation.y=0;
+  try{model.traverse(o=>{if(o&&o.isMesh)o.castShadow=true})}catch(e){}
+  return model;
+}
+// Sonda + parse + preparo de UM modelo premium por classe. Não instala
+// nada na cena nem toca em C3D.group: o chamador decide onde o modelo
+// vai (palco do Perfil ou arena). Devolve {model, clips} ou null.
+async function loadPremiumModel(url,gen){
+  if(!url||typeof THREE==='undefined')return null;
+  const probe=await rpmProbe(url);
+  if(!probe.ok){C3D.premiumFailReason=probe.reason;return null}
+  try{
+    const mod=await import('three/addons/loaders/GLTFLoader.js');
+    const loader=new mod.GLTFLoader();
+    const gltf=await new Promise((resolve,reject)=>{ try{ loader.parse(probe.buf,'',resolve,reject); }catch(e){ reject(e); } });
+    if(gen!==undefined&&gen!==C3D.rpmGen){try{disposeGroup(gltf.scene)}catch(_){}return null}
+    const model=preparePremiumModel(gltf.scene);
+    return {model,clips:gltf.animations||[]};
+  }catch(e){C3D.premiumFailReason='invalid';return null}
+}
 // V2.3.2 — Modelo premium (KayKit Rogue_Hooded): espelho do loadRPM —
 // sonda (rpmProbe) + parse do buffer, normalização por Box3 para ~2,1 m,
 // geração (rpmGen) para descartar carregamento antigo. Diferenças: cria
@@ -581,57 +638,31 @@ function disposeMixer(){
 // adaga KayKit vendada quando ela carrega). Sem o GLB, retorna false e
 // o palco cai para o RPM.
 async function loadPremium(url,gen){
-  if(!url||typeof THREE==='undefined')return false;
-  const probe=await rpmProbe(url);
-  if(!probe.ok){C3D.premiumFailReason=probe.reason;return false}
+  const r=await loadPremiumModel(url,gen);
+  if(!r)return false;
+  const model=r.model;
+  disposeMixer();
+  if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group)}
+  C3D.group=model;C3D.premium=true;C3D.premiumUrl=url;C3D.premiumFile=(url.split('/').pop()||'');C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.rpm=false;C3D.rpmUrl='';
+  C3D.scene.add(model);
+  // Animação: Idle em loop. O mixer só existe se o THREE trouxer
+  // AnimationMixer e o GLB trouxer clips — sem isso, o modelo fica
+  // parado como o RPM, sem quebrar nada.
   try{
-    const mod=await import('three/addons/loaders/GLTFLoader.js');
-    const loader=new mod.GLTFLoader();
-    const gltf=await new Promise((resolve,reject)=>{ try{ loader.parse(probe.buf,'',resolve,reject); }catch(e){ reject(e); } });
-    if(gen!==undefined&&gen!==C3D.rpmGen){try{disposeGroup(gltf.scene)}catch(_){}return false}
-    const model=gltf.scene;
-    // Defesa contra o modelo TODO BRANCO (visto no jogo, 2026-12-06): o
-    // branco é o modelo SEM a textura aplicada (material branco × luz).
-    // O arquivo está correto, mas se a textura falhar no aparelho, o
-    // material não pode ficar branco: sem mapa, a cor cai para roxo
-    // escuro — o palco nunca mais mostra um personagem branco.
-    try{model.traverse(o=>{if(!o||!o.material)return;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(m&&!m.map&&m.color&&m.color.set)m.color.set('#241631')}})}catch(e){}
-    // Escala UNIFORME (PREMIUM_SCALE): a normalização por Box3 foi
-    // abandonada — o chapéu do mago (3,0 m) encolheria o mago para ~70%
-    // dos outros. O Box3 continua só para centralizar o modelo.
-    // O updateMatrixWorld(true) ANTES do Box3 é obrigatório: o Box3 de
-    // um SkinnedMesh usa o matrixWorld dos ossos, e o GLTFLoader os
-    // deixa desatualizados até o primeiro render — sem isto o box sai
-    // errado (medido: 1,36 m em vez de 2,25 m) e o modelo fica 65%
-    // maior que o palco. O RPM não sofre isto por sorte da ordem de
-    // travessia, mas o mesmo cuidado vale no loadRPM.
-    model.updateMatrixWorld(true);
-    const s=PREMIUM_SCALE;model.scale.setScalar(s);C3D.baseScale=s;
-    const box2=new THREE.Box3().setFromObject(model);
-    model.position.set(-(box2.min.x+box2.max.x)/2,-box2.min.y,-(box2.min.z+box2.max.z)/2);C3D.baseY=model.position.y;
-    model.rotation.y=0;
-    disposeMixer();
-    if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group)}
-    C3D.group=model;C3D.premium=true;C3D.premiumUrl=url;C3D.premiumFile=(url.split('/').pop()||'');C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.rpm=false;C3D.rpmUrl='';
-    C3D.scene.add(model);
-    try{model.traverse(o=>{if(o&&o.isMesh)o.castShadow=true})}catch(e){}
-    // Animação: Idle em loop. O mixer só existe se o THREE trouxer
-    // AnimationMixer e o GLB trouxer clips — sem isso, o modelo fica
-    // parado como o RPM, sem quebrar nada.
-    try{
-      const clips=gltf.animations||[];
-      if(clips.length&&typeof THREE.AnimationMixer==='function'){
-        const mixer=new THREE.AnimationMixer(model);
-        const idle=clips.find(c=>/idle/i.test(c.name||''))||clips[0];
-        if(idle){const act=mixer.clipAction(idle);if(act&&act.play)act.play()}
-        C3D.mixer=mixer;C3D.premiumClips=clips.map(c=>c.name||'');
-      }
-    }catch(e){C3D.mixer=null}
-    updateStageFX();
-    attachPremiumGear();
-    loadPremiumGear(model,gen);
-    return true;
-  }catch(e){C3D.premiumFailReason='invalid';return false}
+    const clips=r.clips||[];
+    if(clips.length&&typeof THREE.AnimationMixer==='function'){
+      const mixer=new THREE.AnimationMixer(model);
+      const idle=clips.find(c=>/idle/i.test(c.name||''))||clips[0];
+      if(idle){const act=mixer.clipAction(idle);if(act&&act.play)act.play()}
+      C3D.mixer=mixer;C3D.premiumClips=clips.map(c=>c.name||'');
+    }
+  }catch(e){C3D.mixer=null}
+  updateStageFX();
+  attachPremiumGear();
+  loadPremiumGear(model,gen);
+  C3D.gearSig=gearSig();
+  applyEquippedTint();
+  return true;
 }
 // Adaga procedural presa na mão (dual-wield do Assassino): lâmina +
 // guarda + cabo, uma em cada mão. É o fallback imediato — a adaga
@@ -694,22 +725,107 @@ function makeWeapon(file){
   if(/sword/i.test(f))return makeSword();
   return makeDagger();
 }
+// ---------- Equipamento visível no modelo 3D (Frente 3) ----------
+// Cor de raridade (RC: 0 comum .. 4 lendário, com o 5º tom do jogo).
+function gearRarColor(rar){ return (typeof RC!=='undefined'&&RC[rar])||'#9aa3b2'; }
+// Recolor de UMA peça de gear pela raridade: o atlas dos GLBs vendados
+// é aço escuro, então o tint puro (color) multiplicaria para quase nada
+// — o mesmo motivo que matou o tint de raça em 2026-12-06. Por isso a
+// cor vai CLARA (raridade misturada com branco, 50%) e o canal que
+// realmente aparece é o EMISSIVO na cor da raridade, mais forte em
+// Épico/Lendário (0,3 + 0,3 por nível de raridade). Sem isto, Épico e
+// Lendário seriam indistinguíveis do Comum no palco escuro.
+function tintGearMaterial(m,rar){
+  if(!m||rar===undefined||rar===null)return m;
+  try{
+    const c=gearRarColor(rar);
+    if(m.color&&m.color.set){
+      if(typeof THREE!=='undefined'&&THREE.Color){
+        const lite=new THREE.Color(c);
+        if(lite.lerp)lite.lerp(new THREE.Color('#ffffff'),.5);
+        if(m.color.copy)m.color.copy(lite);else m.color.set(c);
+      }else m.color.set(c);
+    }
+    if(m.emissive&&m.emissive.set){ m.emissive.set(c); m.emissiveIntensity=.3+.3*(+rar||0); }
+  }catch(e){}
+  return m;
+}
+// Tinge TODAS as meshes de uma peça clonada: clona o material de cada
+// mesh ANTES de tingir — o GLB de gear (e o atlas do personagem) tem UM
+// material compartilhado; tingir sem clonar tingiria as duas mãos e
+// qualquer outro modelo que use o mesmo material. O clone é por peça
+// presa, então as duas mãos nunca compartilham o material.
+function tintGearClone(obj,rar){
+  if(!obj||rar===undefined||rar===null)return obj;
+  try{obj.traverse(o=>{
+    if(!o||!o.material)return;
+    const ms=Array.isArray(o.material)?o.material:[o.material];
+    const fresh=ms.map(m=>(m&&m.clone)?m.clone():m);
+    o.material=Array.isArray(o.material)?fresh:fresh[0];
+    fresh.forEach(m=>tintGearMaterial(m,rar));
+  })}catch(e){}
+  return obj;
+}
+// Assinatura do equipamento atual (ids + raridades, na ordem dos 6
+// slots): é o que diz se o palco precisa re-anexar o gear sem recarregar
+// o modelo — sem ela, equipar/desequipar só apareceria no próximo reload.
+function gearSig(list){
+  try{
+    const gv=list||((typeof ST!=='undefined'&&ST&&ST.calc&&ST.calc.gearVisual)||[]);
+    return JSON.stringify((gv||[]).map(g=>(g&&g.item)?g.item.id+'@'+g.item.rar:''));
+  }catch(e){return ''}
+}
 // Peças de arma a prender: a arma equipada (gearVisual, com `model`) ou,
 // sem arma equipada, a arma padrão da classe (META.premium.defaultGear
 // — paladino e guardião não têm arma no EQUIP, só espada+escudo padrão).
-function premiumGearPieces(list){
+// Frente 3: o slot ARMADURA também entra — escudo/muralha equipado vai
+// para a mão esquerda (o GLB vem do PREMIUM_CFG.gear); sem arma equipada,
+// o paladino/guardião mantém a espada padrão na mão direita. A raridade
+// viaja junto da peça (rar) para o recolor — o gearVisual do servidor
+// não muda de forma.
+function premiumGearPieces(list,clsId){
   const gv=list||((typeof ST!=='undefined'&&ST&&ST.calc&&ST.calc.gearVisual)||[]);
-  const arma=(gv||[]).find(g=>g&&g.slot==='arma'&&g.item&&g.model);
-  if(arma&&arma.model)return [arma.model];
   const dg=(META&&META.premium&&META.premium.defaultGear)||{};
-  const b=premiumBaseClass(premiumClass());
-  return (b&&dg[b])?dg[b].slice():[];
+  const b=premiumBaseClass(clsId||premiumClass());
+  const defaults=(b&&dg[b])?dg[b].slice():[];
+  const pieces=[];
+  const arma=(gv||[]).find(g=>g&&g.slot==='arma'&&g.item&&g.model);
+  if(arma&&arma.model)pieces.push(Object.assign({},arma.model,{rar:arma.item.rar}));
+  const arm=(gv||[]).find(g=>g&&g.slot==='armadura'&&g.item&&g.model);
+  if(arm&&arm.model)pieces.push(Object.assign({},arm.model,{rar:arm.item.rar}));
+  if(!pieces.length)return defaults;
+  // Completa as mãos vazias com o padrão da classe (só a peça cuja mão
+  // ainda não foi coberta pelo equipado — nunca duplica a mão ocupada).
+  const covered={};for(const p of pieces)for(const r of gearRoles(p))covered[r]=1;
+  for(const d of defaults){ if(gearRoles(d).every(r=>!covered[r]))pieces.push(d); }
+  return pieces;
 }
 function gearRoles(piece){
   if(!piece)return [];
   if(piece.attach==='handR'||piece.side==='right')return ['handR'];
   if(piece.attach==='handL'||piece.side==='left')return ['handL'];
   return ['handR','handL'];
+}
+// Prende as armas procedurais nas mãos de UM modelo (palco ou lutador
+// da arena). Devolve as peças presas (o chamador guarda e descarta) —
+// não toca em C3D.group: o modelo é parâmetro.
+function attachPremiumGearFor(model,pieces){
+  const parts=[];
+  try{
+    if(!model||typeof THREE==='undefined')return parts;
+    for(const piece of (pieces||[])){
+      for(const role of gearRoles(piece)){
+        const bone=findBoneByRole(model,role);
+        if(!bone)continue;
+        const d=makeWeapon(piece.file);
+        if(piece.rar!==undefined&&piece.rar!==null)tintGearClone(d,piece.rar);
+        d.scale.setScalar(piece.scale||1);
+        d.position.set(0,0,0);
+        bone.add(d);parts.push(d);
+      }
+    }
+  }catch(e){}
+  return parts;
 }
 function attachPremiumGear(list){
   try{
@@ -718,33 +834,165 @@ function attachPremiumGear(list){
     C3D.gearParts=[];
     const pieces=premiumGearPieces(list);
     if(!pieces.length)return false;
-    let attached=0;
-    for(const piece of pieces){
-      for(const role of gearRoles(piece)){
-        const bone=findBoneByRole(C3D.group,role);
-        if(!bone)continue;
-        const d=makeWeapon(piece.file);
-        d.scale.setScalar(piece.scale||1);
-        d.position.set(0,0,0);
-        bone.add(d);C3D.gearParts.push(d);attached++;
-      }
-    }
-    return attached>0;
+    C3D.gearParts=attachPremiumGearFor(C3D.group,pieces);
+    return C3D.gearParts.length>0;
   }catch(e){return false}
 }
-// Armas KayKit vendadas (characters/gear/): baixa e interpreta cada
-// peça uma vez só (cache do buffer por arquivo em PREMIUM_GEAR_BUFS) e
-// substitui as procedurais, no mesmo handslot e com a mesma escala. Uma
-// peça por mão (espada na direita + escudo na esquerda, por exemplo);
-// se o GLB de uma peça falhar, só aquela peça fica procedural. Se o
-// palco mudar no meio do download, o `gen` descarta o resultado (mesma
-// regra do loadPremium/loadRPM).
-let PREMIUM_GEAR_BUFS={};
-async function loadPremiumGear(model,gen){
+// Re-anexa o equipamento AO VIVO, sem recarregar o modelo: a arma
+// procedural aparece na hora (attachPremiumGear) e o GLB vendado a
+// substitui quando baixa (loadPremiumGear, como no loadPremium). O tint
+// por slot vai junto (applyEquippedTint). Sem isto, equipar/desequipar
+// só aparecia no próximo reload do modelo (o refreshStage nem chegava
+// aqui — tinha early-return quando o modelo já estava carregado).
+function applyEquippedGear(list){
   try{
-    if(!model||!C3D.premium||C3D.group!==model||typeof THREE==='undefined')return;
-    const pieces=premiumGearPieces();
-    if(!pieces.length)return;
+    if(!C3D.group||!C3D.premium||typeof THREE==='undefined')return false;
+    attachPremiumGear(list);
+    loadPremiumGear(C3D.group,C3D.rpmGen);
+    applyEquippedTint(list);
+    C3D.gearSig=gearSig(list);
+    return true;
+  }catch(e){return false}
+}
+// Nós semânticos por modelo (medidos nos GLBs reais, 2026-12-06): cada
+// parte do corpo é uma mesh `<Prefixo>_Parte` com o MESMO material
+// (atlas) compartilhado — o tint clona o material por mesh (tintPartMesh)
+// para não tingir o corpo inteiro junto. O elmo é mesh separada só em
+// Knight/Mage/Barbarian (Knight_Helmet/Mage_Hat/Barbarian_Hat); o
+// assassino não tem mesh de elmo — o capuz é a mesma mesh da cabeça e
+// tingi-la tingiria o rosto junto, então ele ganha overlay procedural.
+// O guardião usa os nós Knight_* (guardian.glb = mesma geometria).
+const PREMIUM_PART_PREFIX={rogue_hooded:'Rogue',barbarian:'Barbarian',mage:'Mage',knight:'Knight',guardian:'Knight'};
+const PREMIUM_PARTS={
+  Rogue:{body:'Rogue_Body',headgear:'',arms:['Rogue_ArmLeft','Rogue_ArmRight'],legs:['Rogue_LegLeft','Rogue_LegRight'],head:'Rogue_Head_Hooded'},
+  Barbarian:{body:'Barbarian_Body',headgear:'Barbarian_Hat',arms:['Barbarian_ArmLeft','Barbarian_ArmRight'],legs:['Barbarian_LegLeft','Barbarian_LegRight'],head:'Barbarian_Head'},
+  Mage:{body:'Mage_Body',headgear:'Mage_Hat',arms:['Mage_ArmLeft','Mage_ArmRight'],legs:['Mage_LegLeft','Mage_LegRight'],head:'Mage_Head'},
+  Knight:{body:'Knight_Body',headgear:'Knight_Helmet',arms:['Knight_ArmLeft','Knight_ArmRight'],legs:['Knight_LegLeft','Knight_LegRight'],head:'Knight_Head'}
+};
+function premiumPartPrefix(model){
+  try{
+    if(!model)return '';
+    let prefix='';
+    model.traverse(o=>{if(prefix||!o||!o.name)return;const m=/^([A-Za-z]+)_Body$/.exec(o.name);if(m)prefix=m[1]});
+    if(prefix&&PREMIUM_PARTS[prefix])return prefix;
+    return PREMIUM_PART_PREFIX[C3D.premiumFile||'']||'';
+  }catch(e){return ''}
+}
+function findPartMesh(model,name){
+  try{
+    if(!model||!name)return null;
+    let m=model.getObjectByName?model.getObjectByName(name):null;
+    if(m)return m;
+    const want=normBone(name);let found=null;
+    model.traverse(o=>{if(found||!o||!o.name)return;if(normBone(o.name)===want)found=o});
+    return found;
+  }catch(e){return null}
+}
+// Tinge UMA mesh do corpo pela raridade: guarda o material original em
+// userData (só na primeira vez) e trabalha sempre sobre um clone dele —
+// reaplicar nunca acumula tint sobre tint, e desequipar restaura o
+// original exato. O clone anterior é descartado antes de trocar.
+function tintPartMesh(mesh,rar){
+  if(!mesh||!mesh.material||rar===undefined||rar===null)return false;
+  try{
+    const ud=mesh.userData||(mesh.userData={});
+    if(!ud._origMat)ud._origMat=mesh.material;
+    const orig=ud._origMat,cur=mesh.material;
+    if(cur&&cur!==orig){(Array.isArray(cur)?cur:[cur]).forEach(m=>{if(m&&m.dispose)m.dispose()})}
+    const fresh=Array.isArray(orig)?orig.map(m=>(m&&m.clone)?m.clone():m):((orig&&orig.clone)?orig.clone():orig);
+    mesh.material=fresh;
+    (Array.isArray(fresh)?fresh:[fresh]).forEach(m=>tintGearMaterial(m,rar));
+    return true;
+  }catch(e){return false}
+}
+function clearPartMesh(mesh){
+  try{
+    if(!mesh||!mesh.userData||!mesh.userData._origMat)return false;
+    const cur=mesh.material,orig=mesh.userData._origMat;
+    if(cur&&cur!==orig){(Array.isArray(cur)?cur:[cur]).forEach(m=>{if(m&&m.dispose)m.dispose()})}
+    mesh.material=orig;
+    delete mesh.userData._origMat;
+    return true;
+  }catch(e){return false}
+}
+function clearTintParts(){
+  try{for(const p of (C3D.tintParts||[])){try{if(p&&p.parent)p.parent.remove(p);disposeGroup(p)}catch(e){}}}catch(e){}
+  C3D.tintParts=[];
+}
+// Aro + gema na cabeça (elmo do assassino — sem mesh própria) e cristal
+// no peito (acessório — nenhum modelo tem mesh de anel/colar). Overlays
+// procedurais presos nos ossos, na cor da raridade, guardados em
+// C3D.tintParts para remoção na próxima aplicação.
+function makeCirclet(color){
+  const T=THREE,mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.4,metalness:.7},o||{}));
+  const g=new T.Group();
+  const ring=new T.Mesh(new T.TorusGeometry(.15,.022,8,24),mat(color,{emissive:color,emissiveIntensity:.9}));
+  ring.rotation.x=Math.PI/2;ring.position.y=.05;g.add(ring);
+  const gem=new T.Mesh(new T.OctahedronGeometry(.045,0),mat(color,{emissive:color,emissiveIntensity:1.4}));
+  gem.position.set(0,.06,.15);g.add(gem);
+  return g;
+}
+function makeChestCrystal(color){
+  const T=THREE;
+  const m=new T.Mesh(new T.OctahedronGeometry(.09,0),new T.MeshStandardMaterial({color:color,roughness:.3,metalness:.2,emissive:color,emissiveIntensity:1.2}));
+  m.position.set(0,.12,.2);
+  return m;
+}
+// Os 6 slots no modelo premium, sem trocar o GLB — armadura/luvas/botas
+// por tint da mesh da parte, elmo por tint do chapéu/elmo (ou overlay no
+// assassino), acessório por cristal no peito + anel do palco na cor da
+// raridade. Idempotente: reaplicar com o mesmo gear re-clona do original
+// e recria os overlays; desequipar restaura o material original e tira
+// os overlays. O 2D não muda (já mostra os 6 slots por cor).
+function applyEquippedTint(list){
+  try{
+    if(!C3D.group||!C3D.premium||typeof THREE==='undefined')return false;
+    const gv=list||((typeof ST!=='undefined'&&ST&&ST.calc&&ST.calc.gearVisual)||[]);
+    const bySlot={};
+    for(const g of (gv||[]))if(g&&g.slot&&g.item)bySlot[g.slot]=g.item;
+    clearTintParts();
+    const P=PREMIUM_PARTS[premiumPartPrefix(C3D.group)]||null;
+    if(P){
+      const tint=(names,rar)=>{for(const n of (names||[])){const m=findPartMesh(C3D.group,n);if(m)tintPartMesh(m,rar)}};
+      const clear=(names)=>{for(const n of (names||[])){const m=findPartMesh(C3D.group,n);if(m)clearPartMesh(m)}};
+      if(bySlot.armadura)tint([P.body],bySlot.armadura.rar);else clear([P.body]);
+      if(bySlot.luvas)tint(P.arms,bySlot.luvas.rar);else clear(P.arms);
+      if(bySlot.botas)tint(P.legs,bySlot.botas.rar);else clear(P.legs);
+      if(P.headgear){
+        const m=findPartMesh(C3D.group,P.headgear);
+        if(m){ if(bySlot.elmo)tintPartMesh(m,bySlot.elmo.rar);else clearPartMesh(m); }
+      }else if(bySlot.elmo){
+        const head=findBoneByRole(C3D.group,'head');
+        if(head){const c=makeCirclet(gearRarColor(bySlot.elmo.rar));head.add(c);C3D.tintParts.push(c)}
+      }
+    }
+    if(bySlot.acessorio){
+      const chest=findBoneByRole(C3D.group,'spine');
+      if(chest){const c=makeChestCrystal(gearRarColor(bySlot.acessorio.rar));chest.add(c);C3D.tintParts.push(c)}
+    }
+    // Anel do palco: cor da raridade do acessório, ou da classe sem ele.
+    if(C3D.fxRing&&C3D.fxRing.material){
+      const col=bySlot.acessorio?gearRarColor(bySlot.acessorio.rar):stageClassColor();
+      try{C3D.fxRing.material.color.set(col);if(C3D.fxRing.material.emissive)C3D.fxRing.material.emissive.set(col)}catch(e){}
+    }
+    return true;
+  }catch(e){return false}
+}
+// Armas KayKit vendadas (characters/gear/) para UM modelo (palco ou
+// lutador da arena): baixa e interpreta cada peça uma vez só (cache do
+// buffer por arquivo em PREMIUM_GEAR_BUFS) e substitui as procedurais,
+// no mesmo handslot e com a mesma escala. Uma peça por mão (espada na
+// direita + escudo na esquerda, por exemplo); se o GLB de uma peça
+// falhar, só aquela peça fica procedural. `isCurrent()` diz se o modelo
+// ainda é o vigente — se o palco mudar no meio do download, o `gen`
+// descarta o resultado (mesma regra do loadPremium/loadRPM). `parts` é
+// o array que guarda as peças presas (substituído no lugar). Devolve o
+// número de peças KayKit presas (0 = nada mudou).
+let PREMIUM_GEAR_BUFS={};
+async function loadPremiumGearFor(model,pieces,gen,isCurrent,parts){
+  try{
+    if(!model||!pieces||!pieces.length||typeof THREE==='undefined')return 0;
+    if(isCurrent&&!isCurrent())return 0;
     const mod=await import('three/addons/loaders/GLTFLoader.js');
     const loader=new mod.GLTFLoader();
     const loaded=[];
@@ -758,22 +1006,332 @@ async function loadPremiumGear(model,gen){
         loaded.push({piece,scene:gltf.scene});
       }catch(e){}
     }
-    if(gen!==undefined&&gen!==C3D.rpmGen)return;
-    if(!C3D.premium||C3D.group!==model)return;
-    if(!loaded.length)return;
-    for(const p of (C3D.gearParts||[])){try{if(p&&p.parent){p.parent.remove(p);disposeGroup(p)}}catch(e){}}
-    C3D.gearParts=[];
+    if(gen!==undefined&&gen!==C3D.rpmGen)return 0;
+    if(isCurrent&&!isCurrent())return 0;
+    if(!loaded.length)return 0;
+    for(const p of (parts||[])){try{if(p&&p.parent){p.parent.remove(p);disposeGroup(p)}}catch(e){}}
+    if(parts)parts.length=0;
     let attached=0;
     for(const {piece,scene} of loaded){
       for(const role of gearRoles(piece)){
         const bone=findBoneByRole(model,role);
         if(!bone)continue;
         const d=scene.clone(true);
+        if(piece.rar!==undefined&&piece.rar!==null)tintGearClone(d,piece.rar);
         d.scale.setScalar(piece.scale||1);
-        bone.add(d);C3D.gearParts.push(d);attached++;
+        bone.add(d);if(parts)parts.push(d);attached++;
       }
     }
-    if(!attached)attachPremiumGear();
+    return attached;
+  }catch(e){return 0}
+}
+async function loadPremiumGear(model,gen){
+  const n=await loadPremiumGearFor(model,premiumGearPieces(),gen,()=>C3D.premium&&C3D.group===model,C3D.gearParts);
+  if(!n&&C3D.premium&&C3D.group===model)attachPremiumGear();
+}
+// ---------- Batalhas 3D na Arena (Frente 1) ----------
+// Só visual, cliente: dois modelos premium na mesma cena (o jogador e o
+// adversário), virados um para o outro, repetindo os golpes da batalha.
+// A lógica NÃO muda: a cena é um REPLAY dos turnos já ocorridos (o manual
+// é assíncrono — turnos podem distar horas, expira em 24h). O único golpe
+// "ao vivo" é o que o jogador acabou de dar. HP e log continuam em HTML;
+// a cena nunca fica vazia: se um GLB falhar, o cartão 2D abaixo continua.
+// B3D sobrevive ao render() (que recria o HTML a cada ação) e guarda
+// quantos golpes já foram exibidos, por batalha.
+const BATTLE3D_X=0.9; // lutadores a ±0,9 no eixo X
+const BATTLE3D_CAM_Z=5.4; // câmera afastada (palco do Perfil: 3,7)
+let B3D={id:'',played:0,timer:0,loading:false,failed:false,hpMe:0,hpFoe:0,hitAlt:0,deathAlt:0};
+// Vista normalizada da batalha para o 3D: batalha manual ativa (BATTLE, a
+// visão do servidor, ou ST.arena.battle, o estado) ou relatório da última
+// automática. Devolve null sem batalha para o palco.
+function battleViewFor3D(){
+  try{
+    const S=ST,uid=(S&&S._uid)||'';
+    const B=S&&S.arena&&S.arena.battle;
+    if(B&&B.status==='active'){
+      const meA=B.aUid===uid;
+      const bv=(BATTLE&&BATTLE.id===B.id)?BATTLE:null;
+      return {id:B.id,kind:'manual',meA,
+        myCls:meA?B.aCls:B.bCls,foeCls:meA?B.bCls:B.aCls,
+        myName:meA?B.aName:B.bName,foeName:meA?B.bName:B.aName,
+        myMaxHp:meA?B.aMaxHp:B.bMaxHp,foeMaxHp:meA?B.bMaxHp:B.aMaxHp,
+        events:(bv&&bv.events)||B.events||[],log:(bv&&bv.log)||B.log||[]};
+    }
+    const L=S&&S.arena&&S.arena.lastBattle;
+    if(L&&L.mode==='auto'){
+      return {id:L.id,kind:'auto',meA:true,
+        myCls:L.attCls||'',foeCls:L.defCls||'',
+        myName:S.name,foeName:L.name,
+        myMaxHp:L.attMaxHp||0,foeMaxHp:L.defMaxHp||0,
+        events:L.events||[],log:L.log||[]};
+    }
+  }catch(e){}
+  return null;
+}
+// Clip de ataque da classe, a partir dos clips REAIS carregados (nunca
+// adivinhar: sem o clip, cai para o Idle).
+function pickAttackClip(clips){
+  const names=(clips||[]).map(c=>c&&c.name||'');
+  const has=re=>names.find(n=>re.test(n));
+  return has(/Chop/i)||has(/Slice/i)||has(/Stab/i)||has(/Spellcast_Shoot/i)||has(/Spellcast_Long/i)||has(/Spellcasting/i)||has(/Attack/i)||has(/Spellcast/i)||'Idle';
+}
+function battleClipFor(fighter,kind){
+  if(!fighter||!fighter.clips)return null;
+  const names=fighter.clips.map(c=>c&&c.name||'');
+  const has=re=>names.find(n=>re.test(n));
+  if(kind==='attack')return pickAttackClip(fighter.clips);
+  if(kind==='block')return has(/^Block$/i)||has(/Block/i)||has(/Dodge/i)||null;
+  if(kind==='dodge')return has(/Dodge/i)||null;
+  if(kind==='hit'){const a=has(/Hit_A/i),b=has(/Hit_B/i);if(a&&b){B3D.hitAlt=(B3D.hitAlt||0)+1;return B3D.hitAlt%2?a:b}return a||b||has(/Hit/i)||null}
+  if(kind==='death'){const a=has(/Death_A/i),b=has(/Death_B/i);if(a&&b){B3D.deathAlt=(B3D.deathAlt||0)+1;return B3D.deathAlt%2?a:b}return a||b||has(/Death/i)||null}
+  return has(/^Idle$/i)||'Idle';
+}
+// Toca um clip UMA VEZ num lutador e volta para o Idle (crossfade quando
+// houver, senão troca seca). Valida o nome contra os clips carregados:
+// clip inexistente, mixer ausente ou reduced-motion → retorna false e
+// nada quebra. `stay` (morte) deixa o lutador caído, sem voltar ao Idle.
+function playBattleClip(side,clipName,stay){
+  try{
+    if(!clipName||reducedMotion())return false;
+    const F=C3D.battle&&C3D.battle[side];
+    if(!F||!F.mixer||!F.clips)return false;
+    const clip=F.clips.find(c=>c&&c.name===clipName);
+    if(!clip)return false;
+    const act=F.mixer.clipAction(clip);
+    if(!act||!act.play)return false;
+    if(act.setLoop&&typeof THREE!=='undefined'&&THREE.LoopOnce!==undefined)act.setLoop(THREE.LoopOnce,1);
+    if('clampWhenFinished' in act)act.clampWhenFinished=true;
+    if(act.reset)act.reset();
+    act.play();
+    if(F.idleTimer){clearTimeout(F.idleTimer);F.idleTimer=0}
+    if(stay)return true;
+    const idleName=battleClipFor(F,'idle');
+    const idleClip=idleName?F.clips.find(c=>c&&c.name===idleName):null;
+    const dur=Math.min(Math.max((clip.duration||0.9),0.3),2.5)*1000;
+    F.idleTimer=setTimeout(()=>{
+      F.idleTimer=0;
+      try{
+        if(!C3D.battle||C3D.battle[side]!==F||!F.mixer)return;
+        if(!idleClip||idleClip===clip)return;
+        const ia=F.mixer.clipAction(idleClip);
+        if(!ia||!ia.play)return;
+        if(ia.reset)ia.reset();
+        ia.play();
+        if(act.crossFadeTo)act.crossFadeTo(ia,0.25);
+        else if(act.stop)act.stop();
+      }catch(e){}
+    },dur);
+    return true;
+  }catch(e){return false}
+}
+// Posição no duelo: 'me' à esquerda virado para a direita, 'foe' à
+// direita virado para a esquerda. Os modelos KayKit olham para +Z
+// (o palco do Perfil os vê de frente com rotation.y=0 e a câmera em +Z).
+function placeBattleFighter(model,side){
+  if(!model)return model;
+  model.position.x=side==='me'?-BATTLE3D_X:BATTLE3D_X;
+  model.rotation.y=side==='me'?Math.PI/2:-Math.PI/2;
+  return model;
+}
+// Carrega o modelo premium de UMA classe para a arena (o adversário usa
+// o modelo da classe + defaultGear dele — não há gearVisual dele).
+// Devolve {model, mixer, clips, cls, gearParts} ou null se o GLB falhar
+// (o cartão 2D continua — a cena nunca fica vazia).
+async function loadBattleFighter(cls,side,gen){
+  try{
+    const url=premiumUrlFor(cls);
+    if(!url)return null;
+    const r=await loadPremiumModel(url,gen);
+    if(!r)return null;
+    const model=placeBattleFighter(r.model,side);
+    let mixer=null;
+    try{
+      const clips=r.clips||[];
+      if(clips.length&&typeof THREE.AnimationMixer==='function'){
+        mixer=new THREE.AnimationMixer(model);
+        const idle=clips.find(c=>/idle/i.test(c.name||''))||clips[0];
+        if(idle){const act=mixer.clipAction(idle);if(act&&act.play)act.play()}
+      }
+    }catch(e){mixer=null}
+    const f={model,mixer,clips:r.clips||[],cls,gearParts:[],idleTimer:0};
+    // Arma: o jogador usa a arma equipada (gearVisual) ou o padrão da
+    // classe; o adversário só tem o padrão da classe.
+    const gv=(side==='me'&&typeof ST!=='undefined'&&ST&&ST.calc&&ST.calc.gearVisual)||[];
+    const pieces=premiumGearPieces(gv,cls);
+    f.gearParts=attachPremiumGearFor(model,pieces);
+    if(C3D.scene)C3D.scene.add(model);
+    loadPremiumGearFor(model,pieces,gen,()=>C3D.mode==='battle'&&C3D.battle&&C3D.battle[side]===f,f.gearParts);
+    return f;
+  }catch(e){return null}
+}
+function clearBattleFighters(){
+  try{if(B3D.timer){clearTimeout(B3D.timer);B3D.timer=0}}catch(e){}
+  try{
+    const b=C3D.battle;
+    if(b){
+      for(const s of ['me','foe']){
+        const f=b[s];
+        if(!f)continue;
+        try{if(f.idleTimer)clearTimeout(f.idleTimer)}catch(e){}
+        try{if(f.mixer){if(f.mixer.stopAllAction)f.mixer.stopAllAction();if(f.mixer.uncacheRoot&&f.model)f.mixer.uncacheRoot(f.model)}}catch(e){}
+        try{if(f.model){if(C3D.scene)C3D.scene.remove(f.model);disposeGroup(f.model)}}catch(e){}
+      }
+    }
+  }catch(e){}
+  C3D.battle=null;
+}
+// Enquadramento: Perfil (1 lutador, z 3,7) ou batalha (2 lutadores, z 5,4).
+function applyStageCamera(){
+  try{
+    if(!C3D.camera)return;
+    if(C3D.mode==='battle'){C3D.camera.position.set(0,1.7,BATTLE3D_CAM_Z);C3D.camera.lookAt(0,1.1,0)}
+    else{C3D.camera.position.set(0,1.35,3.7);C3D.camera.lookAt(0,1.05,0)}
+  }catch(e){}
+}
+function showBattleMsg(m){try{const fb=document.getElementById('battleMsg');if(fb){fb.style.display='';fb.innerHTML='<b>'+esc(m)+'</b>'}const ld=document.getElementById('battleLoad');if(ld)ld.style.display='none'}catch(e){}}
+function hideBattleLoad(){try{const fb=document.getElementById('battleMsg');if(fb)fb.style.display='none';const ld=document.getElementById('battleLoad');if(ld)ld.style.display='none'}catch(e){}}
+// Monta (ou remonta) a cena da batalha: cenário + anel do palco, os dois
+// lutadores, câmera afastada e o replay dos golpes. Reaproveita os
+// lutadores se a batalha for a mesma (o render() recria o HTML e só
+// reanexa o canvas). Sem modelo de um lado, o outro continua e o cartão
+// 2D abaixo cobre o lado que faltou — nunca a cena vazia.
+async function refreshBattle3D(){
+  try{
+    if(!C3D.renderer||!C3D.scene)return;
+    const bv=battleViewFor3D();
+    if(!bv||(!bv.myCls&&!bv.foeCls))return;
+    C3D.mode='battle';
+    applyStageCamera();
+    if(C3D.battle&&C3D.battle.id===bv.id&&C3D.battle.me&&C3D.battle.foe){hideBattleLoad();replayBattleEvents();return}
+    clearBattleFighters();
+    if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group);C3D.group=null}
+    disposeMixer();C3D.premium=false;C3D.premiumUrl='';
+    // Anel/portal/cenário do palco, na cor da classe do jogador (a
+    // arma em exposição some no modo batalha — os dois já empunham).
+    if(ST)CRE.level=ST.level||1;
+    updateStageFX();
+    const gen=++C3D.rpmGen;
+    B3D.loading=true;
+    const me=await loadBattleFighter(bv.myCls,'me',gen);
+    if(gen!==C3D.rpmGen)return;
+    const foe=await loadBattleFighter(bv.foeCls,'foe',gen);
+    if(gen!==C3D.rpmGen)return;
+    B3D.loading=false;
+    C3D.battle={id:bv.id,me,foe};
+    if(!me&&!foe){B3D.failed=true;showBattleMsg('Não consegui carregar os lutadores em 3D — usando o visual clássico abaixo.');return}
+    if(!me||!foe){B3D.failed=true;showBattleMsg('Um dos lutadores não carregou em 3D — o outro continua no palco; o visual clássico está abaixo.')}
+    else{B3D.failed=false;hideBattleLoad()}
+    B3D.id=bv.id;B3D.played=0;B3D.hitAlt=0;B3D.deathAlt=0;
+    B3D.hpMe=bv.myMaxHp;B3D.hpFoe=bv.foeMaxHp;
+    replayBattleEvents();
+  }catch(e){}
+}
+function maybeInitBattle3D(){
+  try{
+    const holder=document.getElementById('battle3d');
+    if(!holder)return;
+    if(typeof THREE==='undefined'){loadThree();return}
+    if(!C3D.renderer){init3D(holder,'battle')}
+    else{
+      // O render() recria o HTML: reanexa o mesmo canvas (sem recriar
+      // renderer, cena ou câmera) e remonta a batalha se mudou.
+      if(C3D.renderer.domElement&&C3D.renderer.domElement.parentNode!==holder){holder.appendChild(C3D.renderer.domElement);C3D.holder=holder;hideBattleLoad()}
+      resize3D();
+      if(C3D.mode!=='battle'||!C3D.battle)refreshBattle3D();
+      else{const bv=battleViewFor3D();if(!bv||bv.id!==C3D.battle.id)refreshBattle3D();else replayBattleEvents()}
+    }
+  }catch(e){}
+}
+function maybeInitAny3D(){ try{ if(document.getElementById('stage3d')){maybeInit3D();return} if(document.getElementById('battle3d'))maybeInitBattle3D(); }catch(e){} }
+// Eventos do replay: os estruturados do servidor quando existirem; sem
+// eles (batalha criada antes da Frente 1), o parse do log textual — o
+// mesmo formato que o vArena já lê para o −N HP. Linhas que não são
+// golpe (início, W.O., desconexão) são ignoradas.
+function parseBattleLog(log,myName,foeName){
+  const evs=[];
+  for(const l of (log||[])){
+    let m=/^Turno (\d+): (.+?)(?: usou (.+?)| atacou) e causou (\d+) de dano/.exec(l);
+    let kind='manual';
+    if(!m){m=/^Rodada (\d+) — (.+?)(?: usou (.+?)| atacou): (\d+) de dano/.exec(l);kind='auto'}
+    if(!m)continue;
+    const name=m[2];
+    if(!name||(name!==myName&&name!==foeName))continue;
+    const healM=kind==='manual'?/recuperou (\d+) de vida/.exec(l):/\+(\d+) de vida/.exec(l);
+    evs.push({round:+m[1],side:name===myName?'me':'foe',skillId:'',skillName:m[3]||'',dmg:+m[4],heal:healM?+healM[1]:0,crit:/CRÍTICO/.test(l)});
+  }
+  return evs;
+}
+function battleEventsFor(bv){
+  if(!bv)return [];
+  if(bv.events&&bv.events.length){
+    return bv.events.map(e=>{
+      let side='';
+      if(e.actor==='me'||e.actor==='foe')side=e.actor;
+      else if(e.actor==='a')side=bv.meA?'me':'foe';
+      else if(e.actor==='b')side=bv.meA?'foe':'me';
+      else if(e.actor==='att')side='me';
+      else if(e.actor==='def')side='foe';
+      return {round:e.round||0,side,skillId:e.skillId||'',skillName:e.skillName||'',dmg:+e.dmg||0,heal:+e.heal||0,crit:!!e.crit};
+    }).filter(e=>e.side==='me'||e.side==='foe');
+  }
+  return parseBattleLog(bv.log||[],bv.myName,bv.foeName);
+}
+// Um golpe do replay: quem ataca faz o ataque da classe (ou Block/Dodge
+// na defesa), quem recebe faz Hit — ou Death se o HP simulado zerar.
+// O HP é simulado a partir do HP máximo (o replay reencena do início).
+function playBattleEvent(ev,bv){
+  try{
+    const atkSide=ev.side,defSide=ev.side==='me'?'foe':'me';
+    const atk=C3D.battle&&C3D.battle[atkSide],def=C3D.battle&&C3D.battle[defSide];
+    if(!atk&&!def)return;
+    const skillUse=ev.skillId&&META.skills&&META.skills[ev.skillId]?META.skills[ev.skillId].use:'';
+    if(skillUse==='defesa'){
+      const b=battleClipFor(atk,'block')||battleClipFor(atk,'dodge');
+      if(b)playBattleClip(atkSide,b);
+    }else{
+      const a=battleClipFor(atk,'attack');
+      if(a)playBattleClip(atkSide,a);
+    }
+    // HP simulado: dano no alvo, cura no atacante.
+    if(ev.side==='me'){B3D.hpFoe=Math.max(0,(B3D.hpFoe||0)-ev.dmg);B3D.hpMe=Math.min(bv.myMaxHp,(B3D.hpMe||0)+(ev.heal||0))}
+    else{B3D.hpMe=Math.max(0,(B3D.hpMe||0)-ev.dmg);B3D.hpFoe=Math.min(bv.foeMaxHp,(B3D.hpFoe||0)+(ev.heal||0))}
+    const targetHp=ev.side==='me'?B3D.hpFoe:B3D.hpMe;
+    if(ev.dmg>0&&def){
+      const clip=targetHp<=0?battleClipFor(def,'death'):battleClipFor(def,'hit');
+      if(clip){const s=defSide,c=clip,stay=targetHp<=0;setTimeout(()=>{try{playBattleClip(s,c,stay)}catch(e){}},280)}
+    }
+  }catch(e){}
+}
+// Toca os golpes ainda não exibidos, um por vez (~1,1 s entre eles), na
+// ordem do registro. Persiste por batalha (B3D.played): o render() roda
+// a cada ação e só os golpes novos entram. Com a aba oculta ou
+// reduced-motion, avança sem animar (o HP em HTML já está certo).
+function replayBattleEvents(){
+  try{
+    if(C3D.mode!=='battle'||!C3D.battle)return;
+    const bv=battleViewFor3D();
+    if(!bv||bv.id!==C3D.battle.id)return;
+    const evs=battleEventsFor(bv);
+    if(B3D.id!==bv.id){B3D.id=bv.id;B3D.played=0;B3D.hpMe=bv.myMaxHp;B3D.hpFoe=bv.foeMaxHp}
+    if(B3D.played>=evs.length)return;
+    if(B3D.timer)return; // já há um golpe agendado
+    const step=()=>{
+      B3D.timer=0;
+      try{
+        if(C3D.mode!=='battle'||!C3D.battle)return;
+        const bv2=battleViewFor3D();
+        if(!bv2||bv2.id!==B3D.id)return;
+        if(typeof document!=='undefined'&&document.hidden){B3D.timer=setTimeout(step,1000);return}
+        const evs2=battleEventsFor(bv2);
+        if(B3D.played>=evs2.length)return;
+        if(reducedMotion()){B3D.played=evs2.length;return}
+        const ev=evs2[B3D.played];
+        playBattleEvent(ev,bv2);
+        B3D.played++;
+        if(B3D.played<evs2.length)B3D.timer=setTimeout(step,1100);
+      }catch(e){}
+    };
+    B3D.timer=setTimeout(step,400);
   }catch(e){}
 }
 // Escala da aura/portal por nível — mesmos marcos da evolução visual
@@ -845,7 +1403,7 @@ async function loadRPM(url,gen){
     disposeMixer();
     if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group)}
     C3D.group=model;C3D.rpm=true;C3D.rpmUrl=url;C3D.rpmFailed=false;C3D.rpmFailReason='';
-    C3D.premium=false;C3D.premiumUrl='';C3D.gearParts=[];
+    C3D.premium=false;C3D.premiumUrl='';C3D.gearParts=[];C3D.gearSig='';C3D.tintParts=[];
     C3D.scene.add(model);
     // Frente 2: o modelo realista projeta sombra no chão de pedra.
     try{model.traverse(o=>{if(o&&o.isMesh)o.castShadow=true})}catch(e){}
@@ -862,7 +1420,7 @@ async function loadRPM(url,gen){
 function updateStageFX(){
   try{
     if(!C3D.scene)return;
-    if(C3D.fx){C3D.scene.remove(C3D.fx);disposeGroup(C3D.fx);C3D.fx=null;C3D.parts=null;C3D.fxEmblem=null}
+    if(C3D.fx){C3D.scene.remove(C3D.fx);disposeGroup(C3D.fx);C3D.fx=null;C3D.parts=null;C3D.fxEmblem=null;C3D.fxRing=null}
     clearScenery();
     const T=THREE;
     const clsId=CRE.clsIntent||'',cls=clsId?META.classes[clsId]:null;
@@ -876,7 +1434,7 @@ function updateStageFX(){
     // anel, o portal e o emblema seguem a cor da classe.
     const ev=evoScale(CRE.level||1);
     const ring=M(new T.TorusGeometry(.75*ev,.03,8,48),mat(cc,{emissive:cc,emissiveIntensity:Math.min(1.2*ev,1.8)}),0,.02,0);
-    ring.rotation.x=-Math.PI/2;fx.add(ring);
+    ring.rotation.x=-Math.PI/2;fx.add(ring);C3D.fxRing=ring;
     const portal=M(new T.TorusGeometry(.95*ev,.05,8,48),mat(cc,{emissive:cc,emissiveIntensity:Math.min(.8*ev,1.4),transparent:true,opacity:.7}),0,.02,0);
     portal.rotation.x=-Math.PI/2;fx.add(portal);
     // Emblema de rank/título em volta do personagem (cartão de jogador):
@@ -890,7 +1448,8 @@ function updateStageFX(){
     // varia por modelo RPM; fingir que está empunhada seria mentira visual)
     // Modelo premium: todas as classes já empunham a arma de verdade
     // (attachPremiumGear) — a exposição ao lado some para não duplicar.
-    if(cls&&!C3D.premium){
+    // Na batalha também some: os dois lutadores já empunham as deles.
+    if(cls&&!C3D.premium&&C3D.mode!=='battle'){
       const wc=cls.color,w=new T.Group();
       if(clsId==='guerreiro'||clsId==='paladino'){
         w.add(M(new T.BoxGeometry(.09,.85,.02),mat('#dfe6ee',{metalness:.9,roughness:.2}),0,1.05,0));
@@ -1140,6 +1699,7 @@ function rebuildScenery(){clearScenery();try{if(!C3D.scene)return;const s=buildS
 // rpmLoading que descartava a troca feita durante um carregamento.
 async function refreshStage(){
   try{
+    C3D.mode='profile';applyStageCamera();
     if(!C3D.renderer||!C3D.scene)return;
     // Criação sem classe e sem avatar: só cenário + círculo de runas, sem
     // personagem — nunca o manequim RPM de exemplo (decisão 2026-12-06).
@@ -1150,6 +1710,7 @@ async function refreshStage(){
       C3D.rpmGen++;
       if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group);C3D.group=null}
       C3D.premium=false;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];
+      C3D.gearSig='';C3D.tintParts=[];
       updateStageFX();showStageModel();return;
     }
     // Piloto premium primeiro (só Assassino, sem o GLB não há tentativa):
@@ -1159,7 +1720,14 @@ async function refreshStage(){
     {
       const pUrl=premiumUrl();
       if(pUrl){
-        if(C3D.premium&&C3D.premiumUrl===pUrl&&C3D.group){updateStageFX();return}
+        // Modelo já carregado: sem reload — só FX + gear/tint ao vivo
+        // quando o equipamento mudou (equipar não recarrega o modelo).
+        if(C3D.premium&&C3D.premiumUrl===pUrl&&C3D.group){
+          updateStageFX();
+          applyEquippedTint();
+          if(gearSig()!==C3D.gearSig)applyEquippedGear();
+          return;
+        }
         const gen=++C3D.rpmGen;
         const okP=await loadPremium(pUrl,gen);
         if(gen!==C3D.rpmGen)return;
@@ -1214,7 +1782,7 @@ function loadThree(){
     const s=document.createElement('script');
     if(!s||typeof s.addEventListener!=='function'){set3DFailed('init');return}
     C3D.loading=true;s.src=url;s.async=true;
-    s.addEventListener('load',()=>{C3D.loading=false;maybeInit3D()});
+    s.addEventListener('load',()=>{C3D.loading=false;maybeInitAny3D()});
     s.addEventListener('error',()=>{C3D.loading=false;C3D.cdnIdx=(C3D.cdnIdx||0)+1;if(C3D.cdnIdx<THREE_CDNS.length){loadThree()}else{set3DFailed('cdn')}});
     const h=document.head||(document.getElementsByTagName&&document.getElementsByTagName('head')[0]);
     if(!h){set3DFailed('init');return}
@@ -1264,7 +1832,7 @@ function buildCharacter3D(){
   const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
   const M=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x||0,y||0,z||0);return o};
   if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group)}
-  disposeMixer();C3D.premium=false;C3D.premiumUrl='';C3D.gearParts=[];
+  disposeMixer();C3D.premium=false;C3D.premiumUrl='';C3D.gearParts=[];C3D.gearSig='';C3D.tintParts=[];
   clearScenery();
   const g=new T.Group(),slots={};
   const bodyMat=mat(skin);
@@ -1355,8 +1923,11 @@ function buildCharacter3D(){
   rebuildScenery();
   applyClassBackdrop();
 }
-function updateCharacter3D(){refreshStage()}
-function clearStageFX(){try{if(C3D.fx&&C3D.scene){C3D.scene.remove(C3D.fx);disposeGroup(C3D.fx)}C3D.fx=null;C3D.fxEmblem=null;clearScenery()}catch(e){}}
+// Atualização ao vivo do personagem (gancho reaproveitado — antes só
+// chamava refreshStage e não tinha chamador): re-anexa o gear e o tint
+// sem recarregar o modelo; sem modelo premium, cai para o refresh.
+function updateCharacter3D(){ if(!applyEquippedGear())refreshStage(); }
+function clearStageFX(){try{if(C3D.fx&&C3D.scene){C3D.scene.remove(C3D.fx);disposeGroup(C3D.fx)}C3D.fx=null;C3D.fxEmblem=null;C3D.fxRing=null;clearScenery()}catch(e){}}
 function animate3D(){
   if(!C3D.renderer)return;
   const loop=t=>{
@@ -1367,9 +1938,14 @@ function animate3D(){
     // Piloto premium: o mixer avança a animação (Idle em loop). Com
     // guarda — sem mixer, sem THREE.AnimationMixer, nada acontece. O
     // delta vem do relógio do loop; com reduced-motion a animação pausa.
-    if(C3D.mixer&&C3D.mixer.update&&!reduce){try{C3D.mixer.update(Math.min(((t||0)-(C3D._lastT||t||0))/1000,.1))}catch(e){}}
+    // Na batalha, os DOIS mixers avançam (um por lutador) e NÃO há
+    // balanço nem giro automático do palco — os lutadores ficam parados
+    // no duelo, só os golpes animam.
+    if(C3D.mode==='battle'){
+      if(C3D.battle&&!reduce){for(const s of ['me','foe']){const f=C3D.battle[s];if(f&&f.mixer&&f.mixer.update){try{f.mixer.update(Math.min(((t||0)-(C3D._lastT||t||0))/1000,.1))}catch(e){}}}}
+    }else if(C3D.mixer&&C3D.mixer.update&&!reduce){try{C3D.mixer.update(Math.min(((t||0)-(C3D._lastT||t||0))/1000,.1))}catch(e){}}
     C3D._lastT=t||0;
-    if(C3D.group&&FX&&!reduce){
+    if(C3D.mode!=='battle'&&C3D.group&&FX&&!reduce){
       C3D.group.position.y=(C3D.baseY||0)+Math.sin(time*1.6)*.02;
       const bs=C3D.baseScale||1,s=bs*(1+Math.sin(time*1.6)*.008);C3D.group.scale.set(bs,s,bs);
       if(!C3D.dragging)C3D.group.rotation.y+=.0035;
@@ -1391,12 +1967,15 @@ function stop3D(){
   try{clearScenery()}catch(e){}
   C3D.raf=0;C3D.failed=false;C3D.failReason='';C3D.loading=false;C3D.cdnIdx=0;
   disposeMixer();
+  try{clearBattleFighters()}catch(e){}
+  C3D.mode='profile';
+  B3D.id='';B3D.played=0;B3D.failed=false;B3D.hpMe=0;B3D.hpFoe=0;B3D.hitAlt=0;B3D.deathAlt=0;
   if(C3D.renderer){try{C3D.renderer.dispose()}catch(e){}C3D.renderer=null}
   if(C3D.group){disposeGroup(C3D.group);C3D.group=null}
-  C3D.fx=null;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';C3D.rpmLoading=false;C3D.fxEmblem=null;C3D.stageLight=null;C3D.rimLight=null;C3D.runeRing=null;C3D.runeLight=null;C3D.premium=false;C3D.premiumUrl='';C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.premiumFailReason='';C3D.premiumClips=[];C3D.gearParts=[];
+  C3D.fx=null;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';C3D.rpmLoading=false;C3D.fxEmblem=null;C3D.fxRing=null;C3D.stageLight=null;C3D.rimLight=null;C3D.runeRing=null;C3D.runeLight=null;C3D.premium=false;C3D.premiumUrl='';C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.premiumFailReason='';C3D.premiumClips=[];C3D.gearParts=[];C3D.gearSig='';C3D.tintParts=[];
   C3D.scene=null;C3D.camera=null;C3D.holder=null;
 }
-function init3D(holder){
+function init3D(holder,mode){
   try{
     const cv=document.createElement('canvas');
     if(!cv||typeof cv.getContext!=='function'){set3DFailed('webgl');return}
@@ -1443,7 +2022,8 @@ function init3D(holder){
     holder.appendChild(cv);
     const fb=document.getElementById('stageMsg');if(fb)fb.style.display='none';
     const ld=document.getElementById('stageLoad');if(ld)ld.style.display='none';
-    refreshStage();resize3D();
+    if(mode==='battle'){C3D.mode='battle';refreshBattle3D()}else{refreshStage()}
+    resize3D();
     cv.style.touchAction='none';cv.style.width='100%';cv.style.height='100%';cv.style.display='block';
     cv.addEventListener('pointerdown',e=>{C3D.dragging=true;C3D.px=e.clientX;C3D.py=e.clientY;if(cv.setPointerCapture)try{cv.setPointerCapture(e.pointerId)}catch(_){}});
     cv.addEventListener('pointermove',e=>{if(!C3D.dragging||!C3D.group)return;const dx=e.clientX-C3D.px,dy=e.clientY-C3D.py;C3D.px=e.clientX;C3D.py=e.clientY;C3D.group.rotation.y+=dx*.008;C3D.group.rotation.x=Math.max(-.2,Math.min(.3,(C3D.group.rotation.x||0)+dy*.004))});
@@ -1513,7 +2093,7 @@ function findTitle(id){return ((ST&&ST.titleList)||[]).find(t=>t.id===id)}
 function titleChip(t){const c=titleColor(t);return `<span class="chip" style="color:${c};border-color:${c}">${esc((t||{n:''}).n)}</span>`}
 function head(){const S=ST,c=S.calc;return `<div class="w hud"><div class="hd">${badge(c.rank.i,60)}<div style="flex:1"><b>${esc(S.name)}</b><div class="dm">${S.title?titleChip(findTitle(S.title))+' ':''}${c.path.map(p=>p.n).join(' › ')}</div></div><div style="text-align:right"><div>Nv <b>${S.level}</b></div><div class="dm">Rank <b style="color:var(--c)">${c.rank.k}</b> · ${esc(c.rank.n)}</div><div class="gd">${ic('coins')} ${S.gold} ouro</div></div></div>
   <div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>Brasília <b id="clk">--:--:--</b> · encerra em <b id="rem" class="gd">--:--:--</b></span></div></div>
-  <div class="tabs" role="tablist">${[['pf','Perfil',ic('perfil')],['hb','Habilidades',ic('habilidades')],['eq','Equipamentos',ic('equipamentos')],['ar','Arena',ic('arena')],['rk','Ranking',ic('ranking')],['mi','Missões',ic('missoes')],['du','Dungeon',ic('dungeon')],['wd','Mundo',ic('mundo')],['gu','Guilda',ic('guilda')],['ch','Chat',ic('scroll')],['so','Sombras',ic('sombras')],['lo','Loja',ic('loja')],['ct','Conta',ic('conta')],...(ST.isAdmin?[['adm','ADM',ic('adm')]]:[])].map(([k,n,ic])=>{const dot=(k==='ar'&&S.arena&&S.arena.battle&&S.arena.battle.status==='active'&&S.arena.battle.turnUid===(ST._uid||''))||(k==='mi'&&S.calc&&S.calc.season&&S.calc.season.tiers.some((t,i)=>S.calc.season.quests>=t.quests&&!S.calc.season.claimed.includes(i)));return `<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}"><span class="ti">${ic}</span>${n}${dot?'<span class="dot" title="Novidade"></span>':''}</button>`}).join('')}</div>`}
+  <div class="tabs" role="tablist">${[['pf','Perfil',ic('perfil')],['hb','Habilidades',ic('habilidades')],['eq','Equipamentos',ic('equipamentos')],['ar','Arena',ic('arena')],['rk','Ranking',ic('ranking')],['mi','Missões',ic('missoes')],['du','Dungeon',ic('dungeon')],['wd','Mundo',ic('mundo')],['hi','História',ic('scroll')],['gu','Guilda',ic('guilda')],['ch','Chat',ic('scroll')],['so','Sombras',ic('sombras')],['lo','Loja',ic('loja')],['ct','Conta',ic('conta')],...(ST.isAdmin?[['adm','ADM',ic('adm')]]:[])].map(([k,n,ic])=>{const dot=(k==='ar'&&S.arena&&S.arena.battle&&S.arena.battle.status==='active'&&S.arena.battle.turnUid===(ST._uid||''))||(k==='mi'&&S.calc&&S.calc.season&&S.calc.season.tiers.some((t,i)=>S.calc.season.quests>=t.quests&&!S.calc.season.claimed.includes(i)))||(k==='hi'&&S.calc&&S.calc.story&&S.calc.story.some(ch=>!ch.done&&ch.prog.ok));return `<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}"><span class="ti">${ic}</span>${n}${dot?'<span class="dot" title="Novidade"></span>':''}</button>`}).join('')}</div>`}
 
 function vProf(){const S=ST,c=S.calc,nx=c.rank.next;
   const classBanner=!S.cls[0]?(c.canChooseClass?`<div class="w"><h3>Sua classe está liberada!</h3><div class="dm">Você chegou ao nível 5. Escolha sua classe:</div><div class="cc">${Object.keys(META.classes).map(k=>`<button data-a="chooseClass" data-k="${k}"><b>${META.classes[k].n}</b><div class="dm">${META.classes[k].d}</div></button>`).join('')}</div></div>`
@@ -1641,6 +2221,9 @@ function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestS
       return `<button class="atkb" data-a="arenaTurn" data-skill="${skillId}" ${dis?'disabled':''}><span class="aic">${icon}</span><b>${esc(label)}</b>${nv?` · nv ${nv}`:''}<br><span class="dm">${cost?cost+' energia':'Sem custo'}</span><span class="why">${why}</span></button>`};
     return `<div class="w">${sech('⚔','Batalha na arena','Turno '+B.round+' · a batalha expira em 24h sem jogar')}
     <div class="turn ${myTurn?'me':'foe'}">${myTurn?'⚔ SUA VEZ — escolha 1 ataque!':'Vez do adversário — aguarde o turno dele.'}</div>
+    <div class="stage battlestage" style="--pc:${myCol};--cc:${myCol}"><h3>Batalha em 3D</h3><div class="stage3d" id="battle3d"><div class="stage-load" id="battleLoad">Carregando a batalha em 3D…</div><div class="stage-msg" id="battleMsg" style="display:none"></div></div>
+    <div class="bhp"><div class="bhp-side"><b>${esc(myName)}</b><div class="hpbar"><i style="width:${myPct}%;background:${hpColor(myPct)}"></i></div><div class="hpnum">HP <b>${myHp}/${myMax}</b></div></div><div class="bhp-vs">VS</div><div class="bhp-side"><b>${esc(foeName)}</b><div class="hpbar"><i style="width:${foePct}%;background:${hpColor(foePct)}"></i></div><div class="hpnum">HP <b>${foeHp}/${foeMax}</b></div></div></div>
+    <div class="dm">Os lutadores repetem os golpes do registro abaixo. Se o 3D não carregar, o visual clássico continua logo abaixo.</div></div>
     <div class="fighters">
       <div class="fighter ccard me" ${cstyle(myCls)}><div class="avt2d">${avatar(S,56)}</div><b>${esc(myName)}</b><div class="dm">${esc((META.classes[myCls]||{}).n||'')} · Nv ${S.level}</div><div class="hpbar"><i style="width:${myPct}%;background:${hpColor(myPct)}"></i></div><div class="hpnum">HP <b>${myHp}/${myMax}</b></div>${dmgVal&&!dmgToFoe?`<div class="dmgnum">−${dmgVal} HP</div>`:''}</div>
       <div class="vs">VS</div>
@@ -1671,6 +2254,9 @@ function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestS
     <div class="vs">VS</div>
     <div class="fighter foe"><b>${esc(last.name)}</b><div class="dm">Adversário</div><div class="hpbar"><i style="width:${last.defMaxHp?Math.round(last.defHp/last.defMaxHp*100):0}%;background:${hpColor(last.defMaxHp?last.defHp/last.defMaxHp*100:0)}"></i></div><div class="hpnum">HP <b>${last.defHp}/${last.defMaxHp}</b></div><div class="dm">Poder ${last.defPower}</div></div>
   </div>
+  ${last.attCls&&last.defCls?`<div class="stage battlestage" style="--pc:${(META.classes[last.attCls]||{}).color||S.calc.color};--cc:${(META.classes[last.attCls]||{}).color||S.calc.color}"><h3>Batalha em 3D</h3><div class="stage3d" id="battle3d"><div class="stage-load" id="battleLoad">Carregando a batalha em 3D…</div><div class="stage-msg" id="battleMsg" style="display:none"></div></div>
+  <div class="bhp"><div class="bhp-side"><b>${esc(S.name)}</b><div class="hpbar"><i style="width:${last.attMaxHp?Math.round(last.attHp/last.attMaxHp*100):0}%;background:${hpColor(last.attMaxHp?last.attHp/last.attMaxHp*100:0)}"></i></div><div class="hpnum">HP <b>${last.attHp}/${last.attMaxHp}</b></div></div><div class="bhp-vs">VS</div><div class="bhp-side"><b>${esc(last.name)}</b><div class="hpbar"><i style="width:${last.defMaxHp?Math.round(last.defHp/last.defMaxHp*100):0}%;background:${hpColor(last.defMaxHp?last.defHp/last.defMaxHp*100:0)}"></i></div><div class="hpnum">HP <b>${last.defHp}/${last.defMaxHp}</b></div></div></div>
+  <div class="dm">O replay dos golpes da batalha automática.</div></div>`:''}
   <div class="repgrid">
     <div class="repstat"><b>${last.attDmg}</b><span>dano causado</span></div>
     <div class="repstat"><b>${last.defDmg}</b><span>dano recebido</span></div>
@@ -1702,6 +2288,9 @@ function vWorld(){const S=ST,c=S.calc,ev=c.event;
   <div class="w">${sech('✦','Conquistas secretas','O nome só aparece depois de desbloquear')}
   ${c.secrets.map(s=>`<div class="it"><span><b>${esc(s.n)}</b><div class="dm">${esc(s.d)}</div></span>${s.got?'<span class="ok">Desbloqueada</span>':'<span class="dm">???</span>'}</div>`).join('')}
   <div class="dm" style="margin-top:8px">Prestígio: <b>${c.prestige.points} ponto(s)</b> (a partir do nível ${c.prestige.startLevel}). ${esc(c.prestige.note)}</div></div>`}
+function vStory(){const S=ST,c=S.calc;
+  const card=ch=>{const reg=(c.regions||[]).find(r=>r.id===ch.reg)||{};const locked=S.level<(reg.req||1);const p=ch.prog;const miss=[];if(p.wins<ch.wins)miss.push((ch.wins-p.wins)+' vitória(s) na região');if(p.bossWins<ch.bossWins)miss.push((ch.bossWins-p.bossWins)+' chefe(s) da região');if(p.clears<ch.clears)miss.push((ch.clears-p.clears)+' chefe(s) de dungeon');return `<div class="it"><span><b>${esc(ch.n)}</b> <span class="chip">${esc(reg.n||'')}</span><div class="dm">${esc(ch.d)}</div><div class="dm">Vitórias na região: ${p.wins}/${ch.wins} · chefes da região: ${p.bossWins}/${ch.bossWins} · chefes de dungeon: ${p.clears}/${ch.clears}</div><div class="dm">Recompensa: +${ch.xp} XP, +${ch.gold} ouro, título exclusivo${ch.equipRar!=null?' + equipamento épico':''}${ch.done?' · concluído':''}</div>${locked?`<div class="dm">Região bloqueada até o nível ${reg.req}.</div>`:miss.length?`<div class="dm">Falta(m): ${miss.join(', ')}.</div>`:''}</span><button class="pr" data-a="storyClaim" data-id="${ch.id}" ${!ch.done&&p.ok&&!locked?'':'disabled'}>${ch.done?'Concluído':'Resgatar'}</button></div>`};
+  return `<div class="w">${sech('▤','História','Capítulos da sua jornada — vença nas regiões e derrote chefes para avançar · 1 resgate por capítulo')}${(c.story||[]).map(card).join('')||'<div class="dm">Nenhum capítulo disponível.</div>'}</div>`}
 async function loadGuild(){try{GUILD=await api('/api/guilds')}catch(e){GUILD={items:[]}}render()}
 // ---------- chat global e da guilda ----------
 async function loadChat(ch){CHAT_T=Date.now();try{CHAT=await api('/api/chat?channel='+encodeURIComponent(ch))}catch(e){CHAT={channel:ch,items:[]}}render()}
@@ -1722,19 +2311,28 @@ function vGuild(){const S=ST;
   const mine=GUILD.items.find(g=>g.id===S.guildId);
   const minePos=mine?GUILD.items.findIndex(g=>g.id===mine.id)+1:null;
   const memRows=mine?mine.members.map(m=>`<div class="it"><span><b>${esc(m.name)}</b>${m.cls?` <span class="chip">${esc((META.classes[m.cls]||{}).n||m.cls)}</span>`:''}${m.uid===mine.leaderUid?' <span class="chip">Líder</span>':''}${m.uid===ST._uid?' <span class="chip">Você</span>':''}<div class="dm">Nv ${m.level}</div></span></div>`).join(''):'';
+  // Frente 5: guerra de guildas — placar da semana, posição e resultado anterior.
+  const warCard=mine?(()=>{const w=mine,wl=w.warLast;
+    const rw=(GUILD.warCfg&&GUILD.warCfg.rewardTop)||[{gold:300,xp:300},{gold:200,xp:200},{gold:100,xp:100}];
+    const cur=w.warPending?`<div class="dm">A semana terminou — o resultado está sendo apurado (acontece na próxima missão de um membro de qualquer guilda).</div>`
+      :`<div class="dm">Placar: <b>${w.warScore||0} pts</b> (média por membro ativo)${w.warPos?` · <b>#${w.warPos}</b> no momento`:' · sem pontos ainda'} · ${w.warActive||0} membro(s) ativo(s)</div><div class="dm">1 missão = 1 pt · vitória na arena = 3 pts · dia de ataque ao chefe = 2 pts. Top 3 da semana ganha ${rw.map(r=>r.gold).join('/')} ouro e XP — só quem fez 5+ missões na semana.</div>`;
+    const last=wl&&wl.ranking?`<div class="dm">Semana passada (${esc(wl.key||'')})${wl.pos?`: sua guilda ficou em <b>#${wl.pos}</b> com ${wl.score} pts`:' — sua guilda não pontuou'} · Top 3: ${wl.ranking.slice(0,3).map(r=>esc(r.name)+' '+r.score).join(' · ')||'—'}</div>`:'';
+    return `<div class="w">${sech('⚔','Guerra de guildas','Média por membro ativo — vale a semana toda')}${cur}${last}</div>`})():'';
   return `<div class="w">${sech('⚑','Guilda',mine?mine.name+' · '+mine.count+'/'+mine.maxMembers+' membros':'Crie ou entre em uma guilda')}${mine?`<div class="dm">Missão semanal: ${mine.weeklyQuests}/${mine.weeklyNeed} missões · reinicia em ${S.calc.wkLeft} dia(s)${mine.weeklyRewarded?' · recompensa já entregue':''}</div><div class="bar"><i style="width:${Math.min(100,Math.round(mine.weeklyQuests/mine.weeklyNeed*100))}%"></i></div><div class="dm">Meta batida: todos ganham 100 ouro e 100 XP · ${minePos}ª no ranking de guildas</div>${memRows}<div class="add"><button data-a="guildLeave">Sair da guilda</button></div>`
   :`<div class="dm">Criar uma guilda custa 500 ouro. Limite: 20 membros. Missão semanal da guilda: todos os membros juntos concluem missões e, ao bater a meta, todos ganham 100 ouro e 100 XP.</div><div class="add"><input id="gn" type="text" maxlength="24" placeholder="Nome da guilda" aria-label="Nome da guilda"><button class="pr" data-a="guildCreate">Criar (500 ouro)</button></div>`}</div>
+  ${warCard}
   ${mine?`<div class="w">${sech('▤','Chat da guilda','Só os membros veem estas mensagens')}${chatListHtml(GCHAT&&GCHAT.items)}${chatSendHtml('guild:'+mine.id,'gchatIn')}</div>`:''}
   <div class="w">${sech('★','Ranking de guildas','Por missões concluídas esta semana')}${GUILD.items.length?(()=>{const gs=GUILD.items.map((g,i)=>({...g,pos:i+1}));const card=g=>`<div class="dm">${g.count} membros<br>${g.score} missões · meta ${g.weeklyQuests}/${g.weeklyNeed}</div>`;const row=g=>`<div class="it rkrow${g.id===S.guildId?' me':''}"><span><b>#${g.pos}</b> ${esc(g.name)}${g.id===S.guildId?' <span class="chip">Sua guilda</span>':''} <span class="chip">Líder: ${esc(g.leaderName)}</span><div class="dm">${g.count} membros · ${g.score} missões esta semana · missão semanal ${g.weeklyQuests}/${g.weeklyNeed}</div></span>${g.id!==S.guildId?`<button data-a="guildJoin" data-id="${g.id}">Entrar</button>`:''}</div>`;return podium(gs,card)+gs.slice(3).map(row).join('')})():'<div class="dm">Nenhuma guilda ainda. Crie a primeira!</div>'}</div>
   <div class="w">${sech('✦','Por que ter uma guilda','Vantagens de jogar junto')}
   <div class="it"><span><b>Missão semanal em grupo</b><div class="dm">Todos os membros juntos concluem missões; ao bater a meta (10 + 5 por membro), todos ganham 100 ouro e 100 XP.</div></span></div>
   <div class="it"><span><b>Ranking de guildas</b><div class="dm">Sua guilda compete com as outras por missões concluídas esta semana.</div></span></div>
+  <div class="it"><span><b>Guerra de guildas</b><div class="dm">Missões, vitórias na arena e ataques ao chefe somam pontos; a média dos membros ativos define o placar da semana. O Top 3 ganha ouro e XP.</div></span></div>
   <div class="it"><span><b>Chefe semanal em grupo</b><div class="dm">O dano de todos os jogadores soma contra o chefe da semana — quanto mais gente, mais rápido ele cai.</div></span></div>
   <div class="it"><span><b>Chat da guilda</b><div class="dm">Quem está numa guilda ganha um chat só dos membros, logo acima.</div></span></div></div>`}
 function vAdmin(){if(!ST.isAdmin) return `<div class="w bd">Acesso negado.</div>`;
   return `<div class="w"><h3>Painel ADM</h3><div class="dm">Só o dono do app vê este painel. Toda ação é registrada no ledger como "admin".</div>
   ${!ADM?'<div class="dm">Carregando jogadores...</div>':ADM.items.map(pl=>`<div class="it"><span><b>${esc(pl.name)}</b> <span class="chip">${esc(pl.clsName||pl.cls)}</span><div class="dm">Nv ${pl.level} · ${pl.gold} ouro · ${pl.xp} XP</div></span><span><button data-a="admGrant" data-uid="${pl.uid}">Dar ouro/XP</button> <button data-a="admMax" data-uid="${pl.uid}">Maxar</button> <button data-a="admReset" data-uid="${pl.uid}">Resetar arena</button> <button data-a="admLedger" data-uid="${pl.uid}">Ver logs</button></span></div>`).join('')}
-  </div><div class="w"><h3>Dar ouro / XP / item / nível</h3><div class="dm">Use os botões acima para dar 500 ouro e 500 XP ao jogador. O botão Maxar deixa o jogador no Nv 50, Rank S, com 1.000.000 de ouro e todos os 35 títulos — pede confirmação em dois toques. Para outros valores, use o ledger do jogador.</div></div>`}
+  </div><div class="w"><h3>Dar ouro / XP / item / nível</h3><div class="dm">Use os botões acima para dar 500 ouro e 500 XP ao jogador. O botão Maxar deixa o jogador no Nv 50, Rank S, com 1.000.000 de ouro e todos os 39 títulos — pede confirmação em dois toques. Para outros valores, use o ledger do jogador.</div></div>`}
 function vMis(){const S=ST,c=S.calc,d=S.quests.filter(q=>q.done).length;
   return `<div class="w">${sech('▤','Missões de hoje',d+'/'+S.quests.length+' concluídas · penalidade −'+c.pen+' XP · metas só mudam à meia-noite'+(S.boost?' · <b class="gd">XP em dobro ativo</b>':''))}${S.quests.map(qrow).join('')}
   <div class="add"><input id="qn" type="text" maxlength="60" placeholder="Nova missão (ex.: jogar bola, limpar a casa)" aria-label="Nome"><button class="pr" data-a="aiadd">Adicionar com IA</button></div>
@@ -1772,10 +2370,14 @@ function vAcc(){const D=ST._diary;
 function render(){document.body.dataset.fx=FX?1:0;const a=$('app');
   if(!TOK||!ST){a.innerHTML=TOK?'<div class="w dm">Carregando...</div>':'<div class="cols">'+vAuth()+'</div>';return}
   if(!ST.created){document.documentElement.style.setProperty('--c',(CRE.clsIntent&&META.classes[CRE.clsIntent]?META.classes[CRE.clsIntent].color:'#a855f7'));a.innerHTML='<div class="cols">'+vCreate()+'</div>';maybeInit3D();return}
-  if(!(TAB==='pf'&&PROF3D))stop3D();
+  // Frente 1: o renderer fica vivo também na Arena quando há batalha
+  // para o palco 3D (manual ativa ou relatório da última automática).
+  const b3d=battleViewFor3D();
+  if(!(TAB==='pf'&&PROF3D)&&!(TAB==='ar'&&b3d))stop3D();
   document.documentElement.style.setProperty('--c',ST.calc.color);
-  a.innerHTML=head()+'<div class="cols">'+({pf:vProf,hb:vSkills,eq:vEquip,ar:vArena,rk:vRank,mi:vMis,du:vDun,wd:vWorld,gu:vGuild,ch:vChat,so:vSh,lo:vShop,ct:vAcc,adm:vAdmin}[TAB]||vProf)()+'</div><div class="sysfoot"><b>O SISTEMA</b> · Você foi escolhido · Desperte, evolua e conquiste seu lugar</div>';tick()
+  a.innerHTML=head()+'<div class="cols">'+({pf:vProf,hb:vSkills,eq:vEquip,ar:vArena,rk:vRank,mi:vMis,du:vDun,wd:vWorld,hi:vStory,gu:vGuild,ch:vChat,so:vSh,lo:vShop,ct:vAcc,adm:vAdmin}[TAB]||vProf)()+'</div><div class="sysfoot"><b>O SISTEMA</b> · Você foi escolhido · Desperte, evolua e conquiste seu lugar</div>';tick()
   if(TAB==='pf'&&PROF3D)maybeInit3D()
+  if(TAB==='ar'&&b3d)maybeInitBattle3D()
   if(TAB==='rk'&&!RANK)loadRank()
   if(TAB==='ar'&&!ARENA)loadArena()
   if(TAB==='gu'&&!GUILD)loadGuild()
@@ -1835,7 +2437,7 @@ async function flush(id){if(!GP.length)return;const pts=GP.splice(0);GT=Date.now
 async function qsend(id){const ans=[0,1,2].map(i=>{const c=document.querySelector('input[name=qa'+i+']:checked');return c?+c.value:-1});if(ans.includes(-1)){toast('Responda as 3 perguntas.',1);return}
   await doAct('quizAnswer',{id,ans});if(ST.quizOk[id])await doAct('done',{id})}
 async function dl(){try{const r=await fetch('/api/export',{headers:{Authorization:'Bearer '+TOK}}),u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download='meus-dados.json';a.click();URL.revokeObjectURL(u)}catch(e){toast('Falha ao baixar.',1)}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='admMax'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cw'||a==='cnext'||a==='ccls'||a==='cclsClear'||a==='c3drot'||a==='c3dretry'||a==='c3drpmretry'||a==='cawake'||a==='rpmSave'||a==='rpmExample'||a==='rpmClear'||a==='prof3d'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='arenaReconnect'||a==='arenaDisconnect'||a==='dangerGo'||a==='dangerBack'||a==='regionFight'||a==='eventJoin'||a==='eventClaim'||a==='legendaryClaim'||a==='awakenClaim'||a==='addSpec'||a==='shopBuy'||a==='shopReroll'||a==='chatSend'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='admMax'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cw'||a==='cnext'||a==='ccls'||a==='cclsClear'||a==='c3drot'||a==='c3dretry'||a==='c3drpmretry'||a==='cawake'||a==='rpmSave'||a==='rpmExample'||a==='rpmClear'||a==='prof3d'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='arenaReconnect'||a==='arenaDisconnect'||a==='dangerGo'||a==='dangerBack'||a==='regionFight'||a==='eventJoin'||a==='eventClaim'||a==='legendaryClaim'||a==='storyClaim'||a==='awakenClaim'||a==='addSpec'||a==='shopBuy'||a==='shopReroll'||a==='chatSend'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
   // Feedback imediato: o card clicado marca como selecionado NA HORA,
   // antes do re-render — o clique nunca parece perdido.
   if(['ccls','cw','cnext'].includes(a)){try{b.setAttribute('aria-pressed','true')}catch(_){}}
@@ -1867,6 +2469,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   else if(a==='eventJoin')doAct('eventJoin',{})
   else if(a==='eventClaim')doAct('eventClaim',{})
   else if(a==='legendaryClaim')doAct('legendaryClaim',{id:d.id})
+  else if(a==='storyClaim')doAct('storyClaim',{id:d.id})
   else if(a==='awakenClaim')doAct('awakenClaim',{})
   else if(a==='addSpec')doAct('add',{name:b.dataset.n,xp:+b.dataset.x,cat:b.dataset.c,v:'manual'})
   else if(a==='shopBuy')doAct('shopBuy',{id:d.id})
@@ -1944,7 +2547,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   else if(a==='shup')doAct('shUp',{i:d.i})
   else if(a==='buy')doAct('buy',{k:d.k})
   else if(a==='use')doAct('use',{k:'scroll'})
-  else if(a==='equip')doAct('equip',{slot:d.s,id:d.id})
+  else if(a==='equip'){await doAct('equip',{slot:d.s,id:d.id});applyEquippedGear()}
   else if(a==='ledger'){try{LEDG=(await api('/api/ledger?n=50')).items}catch(x){toast(x.message,1)}render()}
   else if(a==='export')dl()
   else if(a==='photodel'){try{await api('/api/photo',null,'DELETE');await doAct('avatar',{mode:'manual',skin:ST.avatar.skin,hair:ST.avatar.hair});PHOTO=null;render()}catch(x){toast(x.message,1)}}
