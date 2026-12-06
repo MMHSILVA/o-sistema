@@ -35,6 +35,56 @@ test('guilda: criar custa 500 ouro, entrar, limite de 20 membros, expulsar só o
   assert.equal(E.guildWeeklyNeed(2), 15);
   assert.equal(E.guildWeeklyNeed(1), 10);
 });
+
+// ---------- guerra de guildas (motor) ----------
+test('guerra de guildas: placar é a média por membro ativo, desempate por missões e nome', () => {
+  const gs = [
+    { id: 'g1', name: 'Lobos', members: ['a', 'b'], war: { key: '2026-11-30', byUid: { a: { q: 6, a: 2, b: 1 }, b: { q: 4, a: 5, b: 0 } } } },
+    { id: 'g2', name: 'Falcões', members: ['c'], war: { key: '2026-11-30', byUid: { c: { q: 10, a: 0, b: 2 } } } },
+    { id: 'g3', name: 'Ursos', members: ['d'], war: { key: '2026-11-30', byUid: { d: { q: 0, a: 9, b: 7 } } } }
+  ];
+  const r = E.guildWarRanking(gs);
+  assert.deepEqual(r.map(x => x.id), ['g1', 'g2']); // Ursos fora: ninguém com ≥1 missão
+  assert.equal(r[0].score, 16.5); // (6+6+2) + (4+15+0) = 33 / 2 ativos
+  assert.equal(r[1].score, 14); // 10 + 0 + 4
+  assert.equal(r[0].quests, 10); assert.equal(r[0].active, 2);
+  // empate na média: mais missões vence; empate total: nome
+  const tie = [
+    { id: 'gA', name: 'Beta', members: ['x'], war: { key: '2026-11-30', byUid: { x: { q: 4, a: 2, b: 0 } } } },
+    { id: 'gB', name: 'Alfa', members: ['y'], war: { key: '2026-11-30', byUid: { y: { q: 10, a: 0, b: 0 } } } }
+  ];
+  assert.deepEqual(E.guildWarRanking(tie).map(x => x.id), ['gB', 'gA']); // 10 pts cada; 10 missões > 4
+  const tie2 = [
+    { id: 'gA', name: 'Beta', members: ['x'], war: { key: '2026-11-30', byUid: { x: { q: 10, a: 0, b: 0 } } } },
+    { id: 'gB', name: 'Alfa', members: ['y'], war: { key: '2026-11-30', byUid: { y: { q: 10, a: 0, b: 0 } } } }
+  ];
+  assert.deepEqual(E.guildWarRanking(tie2).map(x => x.id), ['gB', 'gA']); // empate: Alfa antes
+});
+test('guerra de guildas: acerto congela a semana, premia Top 3 só para ativos e não paga 2x', () => {
+  const mkS = (name) => { const S = mk(); S.name = name; S.gold = 0; S.xp = 0; return S; };
+  const SA = mkS('Ana'), SB = mkS('Beto'), SC = mkS('Cleo');
+  const gs = [
+    { id: 'g1', name: 'Lobos', members: ['u-a', 'u-b'], war: { key: '2026-11-30', byUid: { 'u-a': { q: 6, a: 2, b: 1 }, 'u-b': { q: 4, a: 5, b: 0 } } } },
+    { id: 'g2', name: 'Falcões', members: ['u-c'], war: { key: '2026-11-30', byUid: { 'u-c': { q: 10, a: 0, b: 2 } } } }
+  ];
+  const states = { 'u-a': SA, 'u-b': SB, 'u-c': SC };
+  const res = E.settleGuildWar(gs, '2026-12-07', false);
+  assert.equal(res.oldWeek, '2026-11-30');
+  assert.deepEqual(res.ranking.map(r => r.id), ['g1', 'g2']);
+  assert.deepEqual(res.awards.map(a => a.uid), ['u-a', 'u-c']); // u-b fez 4 < 5 missões
+  assert.deepEqual(res.awards.map(a => [a.pos, a.gold, a.xp]), [[1, 300, 300], [2, 200, 200]]);
+  for (const aw of res.awards) E.run(states[aw.uid], { a: 'guildWarReward', gold: aw.gold, xp: aw.xp, pos: aw.pos, server: true }, T0, rngMid);
+  assert.equal(SA.gold, 300); assert.equal(SA.level, 3); assert.equal(SA.xp, 20); // 300 XP: 120 + 160
+  assert.equal(SB.gold, 0); assert.equal(SC.gold, 200);
+  // segunda chamada (marcador settled) não premia de novo
+  const res2 = E.settleGuildWar(gs, '2026-12-07', true);
+  assert.equal(res2.awards.length, 0);
+  assert.deepEqual(res2.ranking.map(r => r.id), ['g1', 'g2']); // o ranking ainda é calculado
+  // sem guerra na semana anterior: nada a acertar
+  assert.deepEqual(E.settleGuildWar(gs, '2026-11-30', false), { ranking: [], awards: [], oldWeek: null });
+  // ação interna: navegador não pode se premiar
+  fails(() => E.run(SA, { a: 'guildWarReward', gold: 300, xp: 300, pos: 1 }, T0));
+});
 test('chefe semanal: dano somado, 1 ataque por dia, divisão de recompensa com piso', () => {
   const S = mk();
   const boss = { week: '2026-12-07', hp: 100, maxHp: 100, damage: {}, attacked: {}, defeated: false };
@@ -152,6 +202,56 @@ test('servidor: guilda criada, membros entram, missão semanal recompensa todos'
   assert.ok(after.gold >= 100, 'recompensa da guilda chegou');
   const gs2 = await call('GET', '/api/guilds', null, tA);
   assert.equal(gs2.j.items[0].weeklyRewarded, true);
+});
+test('servidor: guerra de guildas soma missões, arena e chefe e aparece em /api/guilds', async () => {
+  // O admin já pode existir (outro teste do arquivo o registrou): tenta
+  // login primeiro, registra só se ainda não existir. O próprio Dono entra
+  // como segundo membro — assim o teste usa só 2 chamadas de auth (o
+  // limite é 15/10min por IP e o arquivo já estava em 13).
+  let admin = (await call('POST', '/api/auth/login', { email: 'marcelohm214@gmail.com', pass: 'senha-forte-1' })).j.token;
+  if (!admin) admin = await user('marcelohm214@gmail.com', 'Dono', 'guerreiro');
+  const tA = await user('wA@teste.com', 'Lia', 'guerreiro');
+  const players = (await call('GET', '/api/admin/players', null, admin)).j.items;
+  const lia = players.find(p => p.name === 'Lia');
+  assert.ok(lia && lia.uid);
+  assert.equal((await call('POST', '/api/admin/grant', { uid: lia.uid, gold: 1000 }, admin)).s, 200);
+  let r = await call('POST', '/api/act', { a: 'guildCreate', name: 'Falcões' }, tA);
+  assert.equal(r.s, 200);
+  const gid = r.j.state.guildId;
+  assert.equal((await call('POST', '/api/act', { a: 'guildJoin', id: gid }, admin)).s, 200);
+  // 8 missões da Lia + 6 do Dono (14 no total, abaixo da meta semanal de
+  // 15: sem o 100/100). A Lia faz 8 para o placar passar o da guilda do
+  // teste anterior mesmo se perder a luta na arena.
+  for (const [t, n] of [[tA, 8], [admin, 6]]) {
+    const st = (await call('GET', '/api/state', null, t)).j.state;
+    for (const q of st.quests.slice(0, n)) {
+      assert.equal((await call('POST', '/api/act', { a: 'done', id: q.id, how: 'declared' }, t)).s, 200);
+    }
+  }
+  // Lia no nível 30 luta na arena (vitória quase certa contra bot:rocha) e
+  // os dois atacam o chefe uma vez cada.
+  assert.equal((await call('POST', '/api/admin/grant', { uid: lia.uid, level: 30 }, admin)).s, 200);
+  const fight = await call('POST', '/api/act', { a: 'arenaFight', vs: 'bot:rocha' }, tA);
+  assert.equal(fight.s, 200);
+  const won = fight.j.state.arena.lastBattle.win;
+  assert.equal(fight.j.state.arena.weekly.wins, won ? 1 : 0);
+  assert.equal((await call('POST', '/api/act', { a: 'bossHit' }, tA)).s, 200);
+  assert.equal((await call('POST', '/api/act', { a: 'bossHit' }, admin)).s, 200);
+  // placar esperado: média por membro ativo = (q + 3a + 2b) de cada um / 2
+  const stA = (await call('GET', '/api/state', null, tA)).j.state;
+  const stB = (await call('GET', '/api/state', null, admin)).j.state;
+  assert.equal(stA.wk.c.any, 8); assert.equal(stB.wk.c.any, 6);
+  const exp = Math.round((((stA.wk.c.any + 3 * stA.arena.weekly.wins + 2) + (stB.wk.c.any + 3 * stB.arena.weekly.wins + 2)) / 2) * 100) / 100;
+  const gs = await call('GET', '/api/guilds', null, tA);
+  assert.equal(gs.s, 200);
+  const mine = gs.j.items.find(g => g.id === gid);
+  assert.ok(mine);
+  assert.equal(mine.warScore, exp);
+  assert.equal(mine.warPos, 1);
+  assert.equal(mine.warActive, 2);
+  assert.equal(mine.warPending, false);
+  assert.equal(mine.warLast, null); // nada acertado ainda
+  assert.ok(gs.j.warCfg && gs.j.warCfg.minQuests === 5 && gs.j.warCfg.rewardTop[0].gold === 300);
 });
 test('servidor: chefe semanal — dano somado, 1 ataque por dia, ranking de dano', async () => {
   const tA = await user('bA@teste.com', 'Ana2', 'guerreiro');

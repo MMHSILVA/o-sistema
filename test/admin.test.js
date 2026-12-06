@@ -7,7 +7,7 @@ const ADMIN_EMAIL = 'marcelohm214@gmail.com';
 
 // Botão "Maxar jogador" no painel ADM (2026-12-06): um clique por jogador
 // deixa o personagem no Nv 50, Rank S, com 1.000.000 de ouro e todos os
-// 35 títulos, com confirmação em dois toques. O Rank S exige Nv 50 + 20
+// 39 títulos, com confirmação em dois toques. O Rank S exige Nv 50 + 20
 // chefes derrotados (rankOf), então o Maxar também concede 20 chefes.
 // O endpoint /api/admin/grant já existia; o painel só tinha
 // "Dar ouro/XP" (500 + 500 fixos).
@@ -106,7 +106,7 @@ test('adm: grant de chefes ajusta S.clears sem reduzir valor maior, e Nv 50 + 20
 });
 
 // ---------- 2. cliente: botão Maxar, dois toques e a sequência exata ----------
-test('adm: o botão Maxar pede dois toques e concede ouro → 35 títulos → 20 chefes → nível 50, só para o jogador clicado', async (t) => {
+test('adm: o botão Maxar pede dois toques e concede ouro → 39 títulos → 20 chefes → nível 50, só para o jogador clicado', async (t) => {
   const { base, call } = await boot(t);
   const adminTok = await mkChar(call, ADMIN_EMAIL, 'Dono', 'mago');
   const alvoTok = await mkChar(call, 'alvo@teste.com', 'Alvo', 'assassino');
@@ -150,16 +150,16 @@ test('adm: o botão Maxar pede dois toques e concede ouro → 35 títulos → 20
   assert.equal(out.isAdmin, true, 'a sessão do admin carrega com isAdmin');
   assert.match(out.panel, /data-a="admMax"/, 'o painel ADM tem o botão Maxar');
   assert.match(out.panel, new RegExp('data-uid="' + alvo.uid + '"'), 'o botão Maxar carrega o uid do jogador');
-  assert.match(out.panel, /Maxar.*Nv 50, Rank S.*35 títulos/, 'o painel explica que o Maxar deixa o jogador no Nv 50, Rank S, com 35 títulos');
+  assert.match(out.panel, /Maxar.*Nv 50, Rank S.*39 títulos/, 'o painel explica que o Maxar deixa o jogador no Nv 50, Rank S, com 39 títulos');
   assert.equal(out.afterFirst.calls, 0, 'o primeiro toque NÃO executa nenhum grant');
   assert.equal(out.afterFirst.text, 'Toque de novo para maxar', 'o primeiro toque arma a confirmação');
-  assert.equal(out.afterSecond.calls, 38, 'o segundo toque executa 38 chamadas (ouro + 35 títulos + 20 chefes + nível)');
+  assert.equal(out.afterSecond.calls, 42, 'o segundo toque executa 42 chamadas (ouro + 39 títulos + 20 chefes + nível)');
 
   const expected = [{ uid: alvo.uid, gold: 1000000 }]
     .concat(D.TITLES.map(x => ({ uid: alvo.uid, title: x.id })))
     .concat([{ uid: alvo.uid, clears: 20 }, { uid: alvo.uid, level: 50 }]);
-  assert.deepEqual(grantCalls, expected, 'a ordem é ouro → 35 títulos na ordem dos dados → 20 chefes → nível 50 por último');
-  assert.match(out.afterSecond.toast, /Jogador maxado: Nv 50, Rank S, 35 títulos, 1\.000\.000 de ouro/, 'o toast final confirma o resultado');
+  assert.deepEqual(grantCalls, expected, 'a ordem é ouro → 39 títulos na ordem dos dados → 20 chefes → nível 50 por último');
+  assert.match(out.afterSecond.toast, /Jogador maxado: Nv 50, Rank S, 39 títulos, 1\.000\.000 de ouro/, 'o toast final confirma o resultado');
 
   const st = await call('GET', '/api/state', null, alvoTok);
   assert.equal(st.state.level, 50, 'o alvo ficou no Nv 50');
@@ -167,7 +167,7 @@ test('adm: o botão Maxar pede dois toques e concede ouro → 35 títulos → 20
   // Rank S exige Nv 50 + 20 chefes derrotados (RK); o Maxar agora concede
   // os 20 chefes antes do nível, então o alvo termina Rank S.
   assert.equal(st.state.calc.rank.k, 'S', 'Nv 50 + 20 chefes é Rank S');
-  assert.equal(st.state.titleList.filter(x => x.got).length, 35, 'o alvo tem os 35 títulos desbloqueados');
+  assert.equal(st.state.titleList.filter(x => x.got).length, 39, 'o alvo tem os 39 títulos desbloqueados');
 
   // nada no Viper/admin além do esperado: o admin não foi maxado junto
   const stAdm = await call('GET', '/api/state', null, adminTok);

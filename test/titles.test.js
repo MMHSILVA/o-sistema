@@ -11,7 +11,7 @@ const TIER_NAMES = ['Comum', 'Incomum', 'Raro', 'Épico', 'Lendário', 'Mítico'
 
 // ---------- 1. dados ----------
 test('títulos: todos têm tier (0–5) e cor da paleta de raridade; mesmo tier, mesma cor', () => {
-  assert.equal(D.TITLES.length, 35, 'são 35 títulos');
+  assert.equal(D.TITLES.length, 39, 'são 39 títulos');
   const ids = new Set();
   const byTier = {};
   for (const t of D.TITLES) {
@@ -41,7 +41,7 @@ test('títulos: /api/state expõe tier e cor de cada título no titleList', asyn
   const r = await call('POST', '/api/auth/register', { email: 'tit1@teste.com', pass: 'senha-forte-1' });
   await call('POST', '/api/act', { a: 'create', name: 'Tia', avatar: {} }, r.token);
   const st = await call('GET', '/api/state', null, r.token);
-  assert.equal(st.state.titleList.length, 35);
+  assert.equal(st.state.titleList.length, 39);
   for (const tl of st.state.titleList) {
     const src = D.TITLES.find(x => x.id === tl.id);
     assert.ok(src, 'titleList só tem títulos conhecidos: ' + tl.id);
