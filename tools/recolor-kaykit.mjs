@@ -132,11 +132,37 @@ export function decodePNG(buf) {
 }
 
 export function encodePNG({ width: w, height: h, data: rgba }) {
+  // Um filtro por linha, escolhido pelo menor somatório de bytes com
+  // sinal (heurística clássica do libpng). Sem isto (filtro 0 em todas
+  // as linhas) o PNG saía com o dobro do tamanho do original (ex.:
+  // 32 KB em vez de 16 KB) e o GLB crescia a cada passada.
   const stride = w * 4;
   const raw = Buffer.alloc(h * (stride + 1));
+  const prev = Buffer.alloc(stride);
   for (let y = 0; y < h; y++) {
-    raw[y * (stride + 1)] = 0; // filtro 0 (nenhum) por linha
-    rgba.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
+    const row = rgba.subarray(y * stride, (y + 1) * stride);
+    let bestFilter = 0, bestScore = Infinity, bestRow = null;
+    for (let f = 0; f <= 4; f++) {
+      const cur = Buffer.alloc(stride);
+      let score = 0;
+      for (let i = 0; i < stride; i++) {
+        // Preditores usam os bytes ORIGINAIS (row/prev), não os filtrados.
+        const a = i >= 4 ? row[i - 4] : 0;
+        const b = prev[i], c = i >= 4 ? prev[i - 4] : 0;
+        const v = row[i];
+        const fv = f === 0 ? v
+          : f === 1 ? (v - a) & 0xff
+          : f === 2 ? (v - b) & 0xff
+          : f === 3 ? (v - ((a + b) >> 1)) & 0xff
+          : (v - paeth(a, b, c)) & 0xff;
+        cur[i] = fv;
+        score += fv < 128 ? fv : 256 - fv;
+      }
+      if (score < bestScore) { bestScore = score; bestFilter = f; bestRow = cur; }
+    }
+    raw[y * (stride + 1)] = bestFilter;
+    bestRow.copy(raw, y * (stride + 1) + 1);
+    prev.set(row);
   }
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4);
@@ -182,6 +208,24 @@ function hslToRgb(h, s, l) {
 // -> roxo profundo; pele/rosto é PRESERVADA (só levemente aprofundada) e
 // preto continua preto. Nada vira branco: o pixel mais claro do atlas
 // recolorido é um lavanda claro (L 0.72), nunca #fff.
+//
+// "steel": aço escuro azulado, para as ARMAS (gear/*.glb). As armas
+// vendadas carregam o atlas original do pack (lâmina cinza-clara,
+// luminância ~132) e estouravam para branco sob a luz forte do palco.
+// Aqui o cinza vira aço azulado escuro (L ~0.6) e tudo escurece ~30%,
+// sem pintar a lâmina de cor berrante: a arma continua metal.
+//
+// "vivid" (modo --from-purple): opera sobre a textura JÁ recolorida
+// para escuro+roxo (a que está vendada hoje). A primeira passada
+// escureceu demais (luminância ~80, saturação ~0.2-0.37) e o modelo
+// ficou preto/cinza no palco — "só preto e branco", como o Marcelo
+// viu no jogo em 2026-12-06. Aqui cada classe ganha a SUA cor (a cor
+// oficial da classe no jogo), mais clara e mais saturada, e o metal
+// vira aço tingido com a cor da classe. A pele continua preservada.
+// Uma paleta por classe: assassino roxo (#a855f7), guerreiro vermelho
+// (#e5484d), mago azul (#3b82f6), paladino dourado (#e6b422), guardião
+// verde (#2fbf71). Uso:
+//   node tools/recolor-kaykit.mjs rogue_hooded.glb out.glb --palette assassino --from-purple
 const PALETTES = {
   'dark-purple': {
     green: { hue: 272, satMul: 0.55, satMin: 0.25, satMax: 0.5, lMul: 0.5 },
@@ -192,7 +236,65 @@ const PALETTES = {
     nearWhite: { hue: 270, sat: 0.15, l: 0.72 },
     fallback: { hue: 270, satMul: 0.4, lMul: 0.6 },
   },
+  'steel': {
+    green: { hue: 222, satMul: 0.5, satMin: 0.25, satMax: 0.4, lMul: 0.7 },
+    skin: { lMul: 0.7 },
+    leather: { hue: 25, sat: 0.45, lMul: 0.7 },
+    gray: { hue: 222, sat: 0.28, lMul: 0.7 },
+    bright: { hue: 222, sat: 0.35, lMul: 0.65 },
+    nearWhite: { hue: 222, sat: 0.25, l: 0.6 },
+    fallback: { hue: 222, satMul: 0.5, lMul: 0.7 },
+  },
 };
+
+const VIVID_BASE = { clothSatMul: 1.8, clothSatMin: 0.5, clothSatMax: 0.85, clothLMul: 1.45, metalSat: 0.32, metalLMul: 1.3 };
+const VIVID_PALETTES = {
+  assassino: { ...VIVID_BASE, hue: 271 },
+  guerreiro: { ...VIVID_BASE, hue: 357 },
+  mago: { ...VIVID_BASE, hue: 217 },
+  paladino: { ...VIVID_BASE, hue: 45 },
+  guardiao: { ...VIVID_BASE, hue: 152 },
+};
+
+// Recolor "vívido" sobre a textura escuro+roxo já vendada. A pele é
+// detectada pelo mesmo critério da primeira passada (matiz quente,
+// L 0.42-0.92) e preservada; o roxo da roupa vira a cor da classe,
+// mais saturada e mais clara; o metal cinza vira aço tingido.
+export function recolorPixelVivid(r, g, b, pal) {
+  const [h, s, l] = rgbToHsl(r, g, b);
+  if (l < 0.07) return [r, g, b]; // preto continua preto
+  if (h >= 8 && h <= 50 && l >= 0.42 && l <= 0.92 && (s <= 0.85 || (s <= 0.9 && l >= 0.65))) {
+    return hslToRgb(h, s, Math.min(0.92, l * 1.05)); // pele: preserva, só clareia um pouco
+  }
+  if (l > 0.62 && s < 0.3) { // realces claros (lavanda) -> acento claro da classe, nunca branco
+    return hslToRgb(pal.hue, 0.4, 0.78);
+  }
+  if (s < 0.15) { // metal/cinza -> aço tingido com a cor da classe
+    return hslToRgb(pal.hue, pal.metalSat, Math.min(0.8, l * pal.metalLMul));
+  }
+  if (h >= 230 && h <= 300) { // roupa roxa (primeira passada) -> cor da classe
+    return hslToRgb(pal.hue, Math.min(pal.clothSatMax, Math.max(pal.clothSatMin, s * pal.clothSatMul)), Math.min(0.78, l * pal.clothLMul));
+  }
+  return hslToRgb(pal.hue, Math.min(0.75, Math.max(0.35, s * 1.5)), Math.min(0.75, l * 1.3)); // resto -> cor da classe
+}
+
+export function recolorImageVivid(img, paletteName) {
+  const pal = VIVID_PALETTES[paletteName];
+  if (!pal) throw new Error(`paleta vívida desconhecida: ${paletteName} (disponível: ${Object.keys(VIVID_PALETTES).join(', ')})`);
+  const { width: w, height: h, data } = img;
+  const out = Buffer.from(data);
+  let sumBefore = [0, 0, 0], sumAfter = [0, 0, 0];
+  for (let i = 0; i < w * h; i++) {
+    const o = i * 4;
+    sumBefore[0] += data[o]; sumBefore[1] += data[o + 1]; sumBefore[2] += data[o + 2];
+    const [r, g, b] = recolorPixelVivid(data[o], data[o + 1], data[o + 2], pal);
+    out[o] = r; out[o + 1] = g; out[o + 2] = b;
+    sumAfter[0] += r; sumAfter[1] += g; sumAfter[2] += b;
+  }
+  const n = w * h;
+  const mean = (s) => s.map((v) => Math.round(v / n));
+  return { image: { width: w, height: h, data: out }, meanBefore: mean(sumBefore), meanAfter: mean(sumAfter) };
+}
 
 export function recolorPixel(r, g, b, pal) {
   const [h, s, l] = rgbToHsl(r, g, b);
@@ -250,7 +352,7 @@ export function recolorImage(img, paletteName = 'dark-purple') {
 // só o bufferView da imagem muda (byteOffset/byteLength). Todo o resto do
 // GLB fica idêntico — geometria, skin, animações e demais bufferViews não
 // se movem, então nenhum accessor/offset precisa ser recalculado.
-export function recolorGLB(buf, paletteName = 'dark-purple') {
+export function recolorGLB(buf, paletteName = 'dark-purple', opts = {}) {
   if (buf.readUInt32LE(0) !== 0x46546c67) throw new Error('não é GLB (magic inválido)');
   const version = buf.readUInt32LE(4);
   if (version !== 2) throw new Error(`versão GLB ${version} não suportada (só 2)`);
@@ -279,8 +381,27 @@ export function recolorGLB(buf, paletteName = 'dark-purple') {
     const pngBytes = bin.subarray(start, start + bv.byteLength);
     if (pngBytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') { report.push({ index: i, name: img.name, skipped: 'bufferView não é PNG' }); continue; }
     const decoded = decodePNG(pngBytes);
-    const { image, meanBefore, meanAfter } = recolorImage(decoded, paletteName);
+    // opts.fromPurple: a textura de entrada já é escuro+roxo (vendada) —
+    // usa as paletas vívidas por classe; senão, a paleta normal.
+    const { image, meanBefore, meanAfter } = opts.fromPurple
+      ? recolorImageVivid(decoded, paletteName)
+      : recolorImage(decoded, paletteName);
     const newPng = encodePNG(image);
+    // O PNG novo quase sempre cabe no espaço do antigo (mesma imagem,
+    // mesmo tamanho): escreve POR CIMA, sem crescer o arquivo. Sem isto
+    // cada passada deixava o PNG velho como lixo no fim do BIN (+~30 KB
+    // por passada) e o GLB encostava no teto de 750 KB dos testes.
+    if (newPng.length <= bv.byteLength) {
+      newPng.copy(newBin, start);
+      newBin.fill(0, start + newPng.length, start + bv.byteLength);
+      bv.byteLength = newPng.length;
+      report.push({
+        index: i, name: img.name, width: decoded.width, height: decoded.height,
+        bytesBefore: pngBytes.length, bytesAfter: newPng.length,
+        meanBefore, meanAfter,
+      });
+      continue;
+    }
     // Anexa no fim do BIN, alinhado a 4 bytes.
     const pad = (4 - (newBin.length % 4)) % 4;
     const newOffset = newBin.length + pad;
@@ -316,6 +437,8 @@ function usage() {
   console.log([
     'Uso:',
     '  node tools/recolor-kaykit.mjs <entrada.glb> <saida.glb> [--palette dark-purple] [--dry-run]',
+    '  node tools/recolor-kaykit.mjs <entrada.glb> <saida.glb> --palette assassino --from-purple  # cor vívida por classe, sobre a textura já escuro+roxo',
+    '  node tools/recolor-kaykit.mjs <entrada.glb> <saida.glb> --palette steel  # aço escuro, para as armas (gear)',
     '  node tools/recolor-kaykit.mjs --list <entrada.glb>',
     '  node tools/recolor-kaykit.mjs --png <entrada.png> <saida.png> [--palette dark-purple]',
   ].join('\n'));
@@ -353,8 +476,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const pi = args.indexOf('--palette');
       const pal = pi >= 0 ? (args[pi + 1] || 'dark-purple') : 'dark-purple';
       const dry = args.includes('--dry-run');
+      const fromPurple = args.includes('--from-purple');
       const buf = readFileSync(inp);
-      const { glb, report } = recolorGLB(buf, pal);
+      const { glb, report } = recolorGLB(buf, pal, { fromPurple });
       for (const r of report) {
         if (r.skipped) console.log(`imagem ${r.index} (${r.name}): ignorada — ${r.skipped}`);
         else console.log(`imagem ${r.index} (${r.name}): ${r.width}x${r.height} PNG ${r.bytesBefore} -> ${r.bytesAfter} bytes | cor média rgb(${r.meanBefore.join(', ')}) -> rgb(${r.meanAfter.join(', ')})`);
