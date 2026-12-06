@@ -27,12 +27,14 @@ celular.
 | guerreiro | Barbarian | `barbarian.glb` | 721.909 bytes | 10 (Idle, 2H_Melee_Attack_Chop/Slice/Stab, Dodge_Left/Right, Hit_A/B, Death_A/B) |
 | mago | Mage | `mage.glb` | 725.609 bytes | 10 (Idle, Spellcast_Long/Shoot, Spellcasting, Dodge_Left/Right, Hit_A/B, Death_A/B) |
 | paladino | Knight | `knight.glb` | 692.786 bytes | 9 (Idle, 1H_Melee_Attack_Chop, Block, Dodge_Left/Right, Hit_A/B, Death_A/B) |
-| guardião | Knight (compartilhado) | `knight.glb` | — | 9 (iguais ao paladino) |
+| guardião | Knight (textura verde) | `guardian.glb` | 692.786 bytes | 9 (iguais ao paladino) |
 
-O pack só tem 5 personagens — não existe um 6º para o guardião. O
-guardião usa o mesmo Knight do paladino e se diferencia pela arma
-(espada + escudo quadrado "muralha") e pela cor da classe. As evoluções
-(EVO) usam o modelo da sua classe-base (campo `p`).
+O pack só tem 5 personagens — não existe um 6º modelo para o guardião.
+O guardião usa a mesma geometria do Knight do paladino, mas num
+arquivo próprio (`guardian.glb`) com a textura verde da classe — antes
+compartilhava o arquivo do paladino e as duas classes ficavam
+idênticas. As evoluções (EVO) usam o modelo da sua classe-base
+(campo `p`).
 
 ## Armas vendadas em `gear/` (config em `PREMIUM_CFG.gear` e `defaultGear`)
 
@@ -94,11 +96,48 @@ Correção em duas camadas:
   GLTFLoader higieniza os nomes ao interpretar (tira o `.`) — no palco
   eles se chamam `handslotl`, `handl`, `upperarml` etc. O
   `PREMIUM_BONES` já lista as duas grafias.
-- **Acessórios de raça por modelo** (`PREMIUM_HEADGEAR`): o capuz do
-  assassino é alto (halo acima da ponta, chifres nas laterais); o
-  elmo do cavaleiro cobre a cabeça; o chapéu do mago esconde
-  parcialmente orelhas/chifres (limitação honesta do modelo) e o halo
-  vai acima da ponta do chapéu.
+- **Acessórios de raça por modelo** (`PREMIUM_HEADGEAR`): medidos nos
+  GLBs reais — capuz do assassino x ±0,55 / topo 2,25; elmo do
+  cavaleiro x ±0,54 / topo 2,31; chapéu do mago x ±0,54 / topo 2,20;
+  cobertura do bárbaro x ±0,54 / topo 2,19; osso da cabeça em y 1,241
+  em todos. **Os acessórios ficam FORA do capuz/elmo/chapéu** (x além
+  da borda, inclinados para fora; halo acima da ponta) — antes ficavam
+  enterrados dentro e a raça não aparecia no jogo. **Broche luminoso
+  no peito** com a cor da raça (osso `chest`, y 1,05; z por modelo:
+  0,36 assassino, 0,52 bárbaro, 0,34 mago, 0,36 cavaleiro/guardião —
+  a frente do peito é z 0,342 / 0,488 / 0,306 / 0,329).
+
+## Cor por classe e raça visível (2026-12-06)
+
+Depois que o Marcelo viu no jogo que **a raça não mudava nada** e o
+modelo era **só preto e branco**, o recolor foi refeito por cima do
+escuro+roxo (`tools/recolor-kaykit.mjs --from-purple`, paletas
+`VIVID_PALETTES` por classe) e o efeito de raça no código foi
+reescrito (`PREMIUM_RACE` + `applyRaceToPremium` em
+`public/index.html`). Causas medidas: (1) o tint fraco do `RACE_FX`
+era uma multiplicação sobre um atlas já escuro (Δlum ~10 entre raças
+— invisível no celular); (2) os acessórios ficavam enterrados no
+capuz/elmo/chapéu (ver acima); (3) as meshes do GLB têm nomes
+genéricos — o tint por nome só casava o corpo.
+
+- **Cor por classe (textura assada):** assassino roxo (média RGB
+  119,72,117; sat 0,54; lum 85), guerreiro vermelho (135,79,77; sat
+  0,37; lum 91), mago azul (87,93,117; sat 0,50; lum 93), paladino
+  dourado (141,119,70; sat 0,41; lum 120), guardião verde (87,132,100;
+  sat 0,41; lum 120). Pixels cinza caíram de 14–43% para 1–3%; pixels
+  coloridos 97–99%. As armas em `gear/` foram recoloridas com a
+  paleta `steel` (aço azul-escuro, lum 78–85 — antes as lâminas
+  cinza-claras clipavam para branco sob a luz forte do palco).
+- **Raça visível (código):** tint FORTE por raça (`PREMIUM_RACE` —
+  elfo (0,55, 1, 0,6), demônio (1, 0,38, 0,32), celestial (1, 0,82,
+  0,42), sombra (0,5, 0,35, 1); humano neutro) + emissivo na cor da
+  raça (0,32–0,45; o Elfo usa 0,45 porque o tint verde neutraliza o
+  atlas roxo do assassino — sem o emissivo forte, Elfo+Assassino
+  ficava cinza) + acessórios fora do chapéu + broche no peito.
+  Fallback: se nenhum nome de mesh casar, TODOS os materiais ganham
+  o tint forte + emissivo, em vez de não mudar nada.
+- A trava anti-branco continua: sem mapa, a cor cai para roxo escuro
+  `#241631` (`loadPremium`).
 
 ## Limpeza dos clips (feita)
 
@@ -111,7 +150,9 @@ ou do `defaultGear` da classe — primeiro o GLB KayKit vendado, com
 fallback para a arma procedural.
 
 Orçamento: **cada modelo < 750 KB** (conferido em
-`test/premium.test.js`). Total vendado em `characters/`: ~3,0 MB.
+`test/premium.test.js`). Total vendado em `characters/`: **3.803.775
+bytes (~3,6 MB)** — 5 modelos (3.532.395) + 9 armas em `gear/`
+(271.380).
 
 ## Pendente
 
