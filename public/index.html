@@ -13,7 +13,7 @@ main{max-width:600px;margin:0 auto;padding:14px}
 .w{background:var(--p);border:1px solid var(--ln);border-top:2px solid var(--c);border-radius:12px;padding:14px;margin:0 0 14px}
 h2,h3{margin:0 0 8px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
 .dm{color:var(--dm);font-size:13px}.gd{color:var(--gd)}.ok{color:var(--ok)}.bd{color:var(--bad)}
-.r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.r{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 button,select{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--c)}button:disabled{opacity:.4;cursor:default}
 button.pr{background:var(--c);border-color:var(--c);color:#000;font-weight:600}
@@ -29,7 +29,7 @@ input[type=text],input[type=email],input[type=password],input[type=number]{font:
 .dn .nm{color:var(--dm)}.x{min-height:0;padding:0 9px;color:var(--dm)}
 .chip{font-size:11px;border:1px solid var(--ln);border-radius:20px;padding:0 7px;color:var(--c)}
 .pn{padding:2px 0 12px 40px}.pn label{display:block;padding:5px 0}.pn input[type=radio]{margin-right:8px}
-.it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln)}.it:last-child{border:0}
+.it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln)}.it:last-child{border:0}.it>span{min-width:0}
 .cc{display:grid;gap:8px;margin-top:8px}.cc button{text-align:left}
 .cls{border-left:4px solid var(--k,var(--c))}.cls[aria-pressed=true]{background:color-mix(in srgb,var(--k) 22%,var(--p2));border-color:var(--k)}
 .hd{display:flex;align-items:center;gap:12px}.av{flex:none;text-align:center}
@@ -56,14 +56,14 @@ button.google:hover{border-color:#fff}
 .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--ac,#3aa0ff);animation:spark 3s ease infinite}
 @keyframes spark{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-120px);opacity:0}}
 .awkTxt{font-size:26px;font-weight:700;color:var(--ac,#3aa0ff);text-shadow:0 0 18px var(--ac,#3aa0ff);animation:fi 1s ease .8s both}
-.eq{border-left:4px solid var(--c)}.eq.lk{opacity:.55}
+.eq{box-shadow:inset 4px 0 0 var(--c)}.eq.lk{opacity:.55}
 #ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000c;z-index:9;text-align:center;font-size:26px;font-weight:700;padding:20px;color:var(--c);text-shadow:0 0 18px var(--c)}
 #ov.on{display:flex;animation:fi .4s}@keyframes fi{from{opacity:0;transform:scale(.9)}}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0));transform:translateX(-50%) translateY(30px);background:var(--p);border:1px solid var(--c);border-radius:10px;padding:11px 16px;opacity:0;transition:.3s;pointer-events:none;text-align:center;max-width:90%;z-index:10}
 #toast.on{opacity:1;transform:translateX(-50%)}#toast.b{border-color:var(--bad)}
 a{color:var(--c)}small{color:var(--dm)}
 /* ---------- organização visual: seções, pódio, batalha, habilidades ---------- */
-.sech{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.sech{display:flex;align-items:center;gap:10px;margin:0 0 10px}.sech>div{min-width:0}
 .sech .sic{width:40px;height:40px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:color-mix(in srgb,var(--c) 22%,var(--p2));border:1px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 25%,transparent)}
 .sech h3{margin:0}
 .sech .dm{margin-top:1px}
@@ -148,7 +148,7 @@ body[data-fx="0"] .pt,body[data-fx="0"] .ring{animation:none}
 @keyframes breathe{50%{transform:translateY(-3px)}}
 .ring2{animation:spin 22s linear infinite reverse;transform-origin:60px 80px}
 body[data-fx="0"] .av-breathe,body[data-fx="0"] .ring2{animation:none}
-.fighter .avt2d{margin:0 auto 4px}.fighter .avt2d svg{display:block}
+.fighter .avt2d{margin:0 auto 4px}.fighter .avt2d svg{display:block}.fighter.foe .avt2d svg{transform:scaleX(-1)}
 body[data-fx="0"] .dmgnum,body[data-fx="0"] .heroic{animation:none}
 body[data-fx="0"] .hpbar>i{transition:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -292,6 +292,15 @@ details.rpmbox{border:1px dashed var(--ln);border-radius:10px;padding:6px 10px;m
 details.rpmbox summary{cursor:pointer;color:var(--dm);font-size:13px;padding:6px 0}
 details.rpmbox[open] summary{color:var(--tx)}
 /* Rodape do Sistema: fecha a pagina sem deixar vazio preto. */
+/* Escudo do rank no cabeçalho: maior e com brilho, para não sumir no HUD. */
+.hud .bdg{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 55%,transparent))}
+/* Botão de preço da Loja da Sorte: o preço nunca quebra em duas linhas. */
+.shopbtn{white-space:nowrap;flex:none}
+/* Chat: lista com rolagem e linhas simples. */
+.chatlist{max-height:300px;overflow-y:auto;display:flex;flex-direction:column}
+.chatline{padding:7px 0;border-bottom:1px solid var(--ln);overflow-wrap:anywhere}
+.chatline:last-child{border:0}
+.chatline .ct{color:var(--dm);font-size:11px;margin-left:6px}
 .sysfoot{margin:18px 0 8px;padding:14px;text-align:center;color:var(--dm);font-size:12px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--ln);border-radius:10px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 10%,transparent),transparent)}
 .sysfoot b{color:var(--c)}
 /* Celular: navegacao inferior fixa, conteudo com respiro e toast acima dela. */
@@ -337,7 +346,7 @@ const SK=['#f2c6a0','#e0a878','#c98b5a','#a96a3c','#7b4a28','#4b2c18'],HR=['#1a1
 const FRAME={f_obsidiana:'#4b5563',f_chamas:'#ff6a2b',f_celestial:'#8fd3ff',f_abissal:'#7c3aed',f_eterna:'#ffd36b'},AUC={a_brisa:'#9be7ff',a_faiscas:'#ffe066',a_nevoa:'#b8b8d0',a_tempestade:'#6ea8ff',a_monarca:'#a855f7'};
 const VN={timer:'Cronômetro',gps:'GPS',foto:'Foto',quiz:'Quiz',manual:'Sem prova (50%)'},CAT={fisico:'Físico',mente:'Mente',trabalho:'Trabalho',outro:'Outro'};
 const ATTR=[['FOR','Força','+1% XP de missões físicas'],['INT','Inteligência','+1% XP de estudo e leitura'],['AGI','Agilidade','+1% de ouro'],['RES','Resistência','−1 XP na penalidade diária'],['VIT','Vitalidade','+2% de dano no chefe da dungeon'],['DIS','Disciplina','+1% XP de trabalho e outras']];
-let TOK=localStorage.getItem('st')||'',ST=null,META=null,TAB='mi',OPEN=0,MODE='login',RESET='',PHOTO=null,FX=localStorage.getItem('fx')!=='0',SUG=[],GW=null,GP=[],GT=0,BUSY=false,LEDG=null,RANK=null,RANK_LD=false,ARENA=null,ARENA_LD=false,ARK=null,SEL_GEAR=null,DELARM=0,MAXARM=0,MAXUID='';
+let TOK=localStorage.getItem('st')||'',ST=null,META=null,TAB='mi',OPEN=0,MODE='login',RESET='',PHOTO=null,FX=localStorage.getItem('fx')!=='0',SUG=[],GW=null,GP=[],GT=0,BUSY=false,LEDG=null,RANK=null,RANK_LD=false,ARENA=null,ARENA_LD=false,ARK=null,SEL_GEAR=null,DELARM=0,MAXARM=0,MAXUID='',CHAT=null,GCHAT=null,CHAT_T=0,GCHAT_T=0;
 let CRE={step:1,clsIntent:'',mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura',consent:false,file:null,name:'',rpmUrl:'',rpmOff:false,level:1,rankLabel:'',titleLabel:''};
 // Criação limpa (correção 2026-12-06): CRE é estado de sessão — o
 // handler 'prof3d' copia o personagem EXISTENTE para cá (para o palco do
@@ -350,7 +359,7 @@ let PROF3D=false; // Perfil: palco 3D realista aberto ou não (CRE é sincroniza
 let AIADD=null;
 
 async function api(p,b,m){const r=await fetch(p,{method:m||(b?'POST':'GET'),headers:{'Content-Type':'application/json',...(TOK?{Authorization:'Bearer '+TOK}:{})},body:b?JSON.stringify(b):undefined});
-  const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401&&TOK){setTok('');ST=null;resetCRE();render()}throw new Error(j.error||'Erro '+r.status)}return j}
+  const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401&&TOK){setTok('');ST=null;CHAT=null;GCHAT=null;resetCRE();render()}throw new Error(j.error||'Erro '+r.status)}return j}
 function setTok(t){TOK=t;t?localStorage.setItem('st',t):localStorage.removeItem('st')}
 let tt;function toast(m,bad){const t=$('toast');t.textContent=m;t.className='on'+(bad?' b':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',3200)}
 function ovl(m){if(!FX)return;const o=$('ov');o.textContent=m;o.className='on';setTimeout(()=>o.className='',2200)}
@@ -397,7 +406,7 @@ async function img2jpg(f,max,sq,stamp,maxLen){
   }
   throw new Error('Essa foto ficou muito grande mesmo comprimida. Tire outra foto com menos qualidade.');
 }
-const badge=(i,sz=56)=>{const m=RM[i];return `<svg class="bdg${i===5?' lg':''}" width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="Rank ${META.rk[i].k}"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[0]}"/></linearGradient></defs><path d="M32 3l24 8v18c0 16-10 27-24 32C18 56 8 45 8 29V11z" fill="url(#g${i})" stroke="${m[1]}" stroke-width="2"/>${i>=3?`<path d="M32 9l18 6v14c0 12-7 21-18 26" fill="none" stroke="#fff6" stroke-width="1"/>`:''}<text x="32" y="40" text-anchor="middle" font-size="26" font-weight="700" fill="#000a">${META.rk[i].k}</text></svg>`};
+const badge=(i,sz=56)=>{const m=RM[i];return `<svg class="bdg${i===5?' lg':''}" width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="Rank ${META.rk[i].k}"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[0]}"/></linearGradient></defs><path d="M32 3l24 8v18c0 16-10 27-24 32C18 56 8 45 8 29V11z" fill="url(#g${i})" stroke="${m[1]}" stroke-width="2"/>${i>=3?`<path d="M32 9l18 6v14c0 12-7 21-18 26" fill="none" stroke="#fff6" stroke-width="1"/>`:''}<text x="32" y="40" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" stroke="#000" stroke-width="1.5" paint-order="stroke">${META.rk[i].k}</text></svg>`};
 // VISUAL SÓ POR CLASSE (decisão 2026-12-06; raça removida do jogo
 // inteiro): o visual do personagem é definido só pela classe. A cor do
 // corpo 2D vem de S.calc.color (a cor da classe); o palco 3D usa
@@ -1502,9 +1511,9 @@ function vStepInfo(step){
 function titleColor(t){return (t&&t.color)||RC[(t&&t.tier)||0]||RC[0]}
 function findTitle(id){return ((ST&&ST.titleList)||[]).find(t=>t.id===id)}
 function titleChip(t){const c=titleColor(t);return `<span class="chip" style="color:${c};border-color:${c}">${esc((t||{n:''}).n)}</span>`}
-function head(){const S=ST,c=S.calc;return `<div class="w hud"><div class="hd">${badge(c.rank.i,48)}<div style="flex:1"><b>${esc(S.name)}</b><div class="dm">${S.title?titleChip(findTitle(S.title))+' ':''}${c.path.map(p=>p.n).join(' › ')}</div></div><div style="text-align:right"><div>Nv <b>${S.level}</b></div><div class="gd">${ic('coins')} ${S.gold} ouro</div></div></div>
+function head(){const S=ST,c=S.calc;return `<div class="w hud"><div class="hd">${badge(c.rank.i,60)}<div style="flex:1"><b>${esc(S.name)}</b><div class="dm">${S.title?titleChip(findTitle(S.title))+' ':''}${c.path.map(p=>p.n).join(' › ')}</div></div><div style="text-align:right"><div>Nv <b>${S.level}</b></div><div class="dm">Rank <b style="color:var(--c)">${c.rank.k}</b> · ${esc(c.rank.n)}</div><div class="gd">${ic('coins')} ${S.gold} ouro</div></div></div>
   <div class="bar"><i style="width:${S.xp/c.need*100}%"></i></div><div class="r dm"><span>${S.xp} / ${c.need} XP</span><span>Brasília <b id="clk">--:--:--</b> · encerra em <b id="rem" class="gd">--:--:--</b></span></div></div>
-  <div class="tabs" role="tablist">${[['pf','Perfil',ic('perfil')],['hb','Habilidades',ic('habilidades')],['eq','Equipamentos',ic('equipamentos')],['ar','Arena',ic('arena')],['rk','Ranking',ic('ranking')],['mi','Missões',ic('missoes')],['du','Dungeon',ic('dungeon')],['wd','Mundo',ic('mundo')],['gu','Guilda',ic('guilda')],['so','Sombras',ic('sombras')],['lo','Loja',ic('loja')],['ct','Conta',ic('conta')],...(ST.isAdmin?[['adm','ADM',ic('adm')]]:[])].map(([k,n,ic])=>{const dot=(k==='ar'&&S.arena&&S.arena.battle&&S.arena.battle.status==='active'&&S.arena.battle.turnUid===(ST._uid||''))||(k==='mi'&&S.calc&&S.calc.season&&S.calc.season.tiers.some((t,i)=>S.calc.season.quests>=t.quests&&!S.calc.season.claimed.includes(i)));return `<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}"><span class="ti">${ic}</span>${n}${dot?'<span class="dot" title="Novidade"></span>':''}</button>`}).join('')}</div>`}
+  <div class="tabs" role="tablist">${[['pf','Perfil',ic('perfil')],['hb','Habilidades',ic('habilidades')],['eq','Equipamentos',ic('equipamentos')],['ar','Arena',ic('arena')],['rk','Ranking',ic('ranking')],['mi','Missões',ic('missoes')],['du','Dungeon',ic('dungeon')],['wd','Mundo',ic('mundo')],['gu','Guilda',ic('guilda')],['ch','Chat',ic('scroll')],['so','Sombras',ic('sombras')],['lo','Loja',ic('loja')],['ct','Conta',ic('conta')],...(ST.isAdmin?[['adm','ADM',ic('adm')]]:[])].map(([k,n,ic])=>{const dot=(k==='ar'&&S.arena&&S.arena.battle&&S.arena.battle.status==='active'&&S.arena.battle.turnUid===(ST._uid||''))||(k==='mi'&&S.calc&&S.calc.season&&S.calc.season.tiers.some((t,i)=>S.calc.season.quests>=t.quests&&!S.calc.season.claimed.includes(i)));return `<button role="tab" data-a="tab" data-k="${k}" aria-selected="${TAB===k}"><span class="ti">${ic}</span>${n}${dot?'<span class="dot" title="Novidade"></span>':''}</button>`}).join('')}</div>`}
 
 function vProf(){const S=ST,c=S.calc,nx=c.rank.next;
   const classBanner=!S.cls[0]?(c.canChooseClass?`<div class="w"><h3>Sua classe está liberada!</h3><div class="dm">Você chegou ao nível 5. Escolha sua classe:</div><div class="cc">${Object.keys(META.classes).map(k=>`<button data-a="chooseClass" data-k="${k}"><b>${META.classes[k].n}</b><div class="dm">${META.classes[k].d}</div></button>`).join('')}</div></div>`
@@ -1679,7 +1688,7 @@ function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestS
   <div class="w">${sech('★','Ranking da arena','Sua posição: '+(ARK&&ARK.myPos?ARK.myPos:'—'))}${ARK&&ARK.items.length?podium(ARK.items,arkCard,r=>cstyle(r.cls))+ARK.items.slice(3).map(arkRow).join(''):'<div class="dm">Ninguém pontuou ainda.</div>'}</div>
   <div class="w">${sech('▤','Histórico da arena','Suas últimas batalhas')}${(A.history||[]).length?A.history.map(h=>`<div class="it"><span>${h.win?'Vitória':'Derrota'} contra ${esc(h.name)}${h.offline?' · offline':''}${h.wo?' · W.O.':''}${h.mode==='auto'?' · automático ('+esc((META.strategies[h.strategy]||{n:h.strategy||''}).n)+')':h.mode==='manual'?' · manual':''}<div class="dm">${new Date(h.ts).toLocaleString('pt-BR')}</div></span><span class="${h.gold<0?'bd':'ok'}">${h.gold>=0?'+':''}${h.gold} ouro · ${h.points>=0?'+':''}${h.points} pts</span></div>`).join(''):'<div class="dm">Nenhuma batalha ainda.</div>'}</div>`}
 function vWorld(){const S=ST,c=S.calc,ev=c.event;
-  const regCard=r=>{const locked=S.level<r.req;return `<div class="it" style="border-left:4px solid ${r.color}"><span><b style="color:${r.color}">${esc(r.n)}</b> <span class="chip">Nv ${r.req}+</span><div class="dm">${esc(r.d)}</div><div class="dm">Inimigos: ${r.enemies.map(esc).join(', ')} · Chefe: ${esc(r.boss)}</div><div class="dm">Vitórias: ${r.wins} · chefes: ${r.bossWins} · hoje: ${r.triesToday}/3</div></span><button class="pr" data-a="regionFight" data-id="${r.id}" ${locked||S.skills.energy<10||r.triesToday>=3?'disabled':''}>${locked?'Nv '+r.req:'Explorar (10 energia)'}</button></div>`};
+  const regCard=r=>{const locked=S.level<r.req;return `<div class="it" style="box-shadow:inset 4px 0 0 ${r.color}"><span><b style="color:${r.color}">${esc(r.n)}</b> <span class="chip">Nv ${r.req}+</span><div class="dm">${esc(r.d)}</div><div class="dm">Inimigos: ${r.enemies.map(esc).join(', ')} · Chefe: ${esc(r.boss)}</div><div class="dm">Vitórias: ${r.wins} · chefes: ${r.bossWins} · hoje: ${r.triesToday}/3</div></span><button class="pr" data-a="regionFight" data-id="${r.id}" ${locked||S.skills.energy<10||r.triesToday>=3?'disabled':''}>${locked?'Nv '+r.req:'Explorar (10 energia)'}</button></div>`};
   return `<div class="w">${sech('✧','Evento global — '+ev.n,ev.d)}
   <div class="dm">Dura esta semana · recompensa: +${ev.xp} XP, +${ev.gold} ouro · precisa de ${ev.need} missões na semana · só 1 resgate por semana.</div>
   <div class="dm" style="margin-top:6px">Sua participação: ${ev.missions}/${ev.need} missões ${ev.claimed?'(resgatado)':''}</div>
@@ -1694,15 +1703,34 @@ function vWorld(){const S=ST,c=S.calc,ev=c.event;
   ${c.secrets.map(s=>`<div class="it"><span><b>${esc(s.n)}</b><div class="dm">${esc(s.d)}</div></span>${s.got?'<span class="ok">Desbloqueada</span>':'<span class="dm">???</span>'}</div>`).join('')}
   <div class="dm" style="margin-top:8px">Prestígio: <b>${c.prestige.points} ponto(s)</b> (a partir do nível ${c.prestige.startLevel}). ${esc(c.prestige.note)}</div></div>`}
 async function loadGuild(){try{GUILD=await api('/api/guilds')}catch(e){GUILD={items:[]}}render()}
+// ---------- chat global e da guilda ----------
+async function loadChat(ch){CHAT_T=Date.now();try{CHAT=await api('/api/chat?channel='+encodeURIComponent(ch))}catch(e){CHAT={channel:ch,items:[]}}render()}
+async function loadGChat(){if(!ST.guildId)return;GCHAT_T=Date.now();try{GCHAT=await api('/api/chat?channel='+encodeURIComponent('guild:'+ST.guildId))}catch(e){GCHAT={ch:'guild:'+ST.guildId,items:[]}}render()}
+function chatListHtml(items){
+  if(!items) return `<div class="dm">Carregando mensagens...</div>`;
+  if(!items.length) return `<div class="dm">Nenhuma mensagem ainda. Seja o primeiro a falar!</div>`;
+  return `<div class="chatlist">${items.map(m=>`<div class="chatline"><b>${esc(m.name)}</b><span class="ct">${new Date(m.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span><div>${esc(m.text)}</div></div>`).join('')}</div>`;
+}
+function chatSendHtml(ch,inputId){return `<div class="add"><input id="${inputId}" type="text" maxlength="200" placeholder="Escreva uma mensagem..." aria-label="Mensagem"><button class="pr" data-a="chatSend" data-ch="${ch}" data-in="${inputId}">Enviar</button></div>`}
+function vChat(){const S=ST;
+  return `<div class="w">${sech('▤','Chat global','Converse com todos os jogadores')}${chatListHtml(CHAT&&CHAT.items)}${chatSendHtml('global','chatIn')}<div class="dm">Ficam salvas as últimas 100 mensagens · máximo de 200 caracteres por mensagem · 1 mensagem a cada 3 segundos.</div></div>`}
 async function loadBoss(){try{BOSS=await api('/api/boss')}catch(e){BOSS=null}render()}
 async function loadTrades(){try{TRADES=await api('/api/trades')}catch(e){TRADES={items:[]}}render()}
 async function loadAdm(){try{ADM=await api('/api/admin/players')}catch(e){ADM={items:[]}}render()}
 function vGuild(){const S=ST;
   if(!GUILD) return `<div class="w dm">Carregando guildas...</div>`;
   const mine=GUILD.items.find(g=>g.id===S.guildId);
-  return `<div class="w">${sech('⚑','Guilda',mine?mine.name+' · '+mine.count+'/'+mine.maxMembers+' membros':'Crie ou entre em uma guilda')}${mine?`<div class="dm">Missão semanal: ${mine.weeklyQuests}/${mine.weeklyNeed} missões ${mine.weeklyRewarded?'(recompensa já entregue)':''}<br>Membros: ${mine.members.map(m=>esc(m.name)+' (Nv '+m.level+')').join(', ')}</div><div class="add"><button data-a="guildLeave">Sair da guilda</button></div>`
+  const minePos=mine?GUILD.items.findIndex(g=>g.id===mine.id)+1:null;
+  const memRows=mine?mine.members.map(m=>`<div class="it"><span><b>${esc(m.name)}</b>${m.cls?` <span class="chip">${esc((META.classes[m.cls]||{}).n||m.cls)}</span>`:''}${m.uid===mine.leaderUid?' <span class="chip">Líder</span>':''}${m.uid===ST._uid?' <span class="chip">Você</span>':''}<div class="dm">Nv ${m.level}</div></span></div>`).join(''):'';
+  return `<div class="w">${sech('⚑','Guilda',mine?mine.name+' · '+mine.count+'/'+mine.maxMembers+' membros':'Crie ou entre em uma guilda')}${mine?`<div class="dm">Missão semanal: ${mine.weeklyQuests}/${mine.weeklyNeed} missões · reinicia em ${S.calc.wkLeft} dia(s)${mine.weeklyRewarded?' · recompensa já entregue':''}</div><div class="bar"><i style="width:${Math.min(100,Math.round(mine.weeklyQuests/mine.weeklyNeed*100))}%"></i></div><div class="dm">Meta batida: todos ganham 100 ouro e 100 XP · ${minePos}ª no ranking de guildas</div>${memRows}<div class="add"><button data-a="guildLeave">Sair da guilda</button></div>`
   :`<div class="dm">Criar uma guilda custa 500 ouro. Limite: 20 membros. Missão semanal da guilda: todos os membros juntos concluem missões e, ao bater a meta, todos ganham 100 ouro e 100 XP.</div><div class="add"><input id="gn" type="text" maxlength="24" placeholder="Nome da guilda" aria-label="Nome da guilda"><button class="pr" data-a="guildCreate">Criar (500 ouro)</button></div>`}</div>
-  <div class="w">${sech('★','Ranking de guildas','Por missões concluídas esta semana')}${GUILD.items.length?(()=>{const gs=GUILD.items.map((g,i)=>({...g,pos:i+1}));const card=g=>`<div class="dm">${g.count} membros<br>${g.score} missões · meta ${g.weeklyQuests}/${g.weeklyNeed}</div>`;const row=g=>`<div class="it rkrow${g.id===S.guildId?' me':''}"><span><b>#${g.pos}</b> ${esc(g.name)}${g.id===S.guildId?' <span class="chip">Sua guilda</span>':''} <span class="chip">Líder: ${esc(g.leaderName)}</span><div class="dm">${g.count} membros · ${g.score} missões esta semana · missão semanal ${g.weeklyQuests}/${g.weeklyNeed}</div></span>${g.id!==S.guildId?`<button data-a="guildJoin" data-id="${g.id}">Entrar</button>`:''}</div>`;return podium(gs,card)+gs.slice(3).map(row).join('')})():'<div class="dm">Nenhuma guilda ainda. Crie a primeira!</div>'}</div>`}
+  ${mine?`<div class="w">${sech('▤','Chat da guilda','Só os membros veem estas mensagens')}${chatListHtml(GCHAT&&GCHAT.items)}${chatSendHtml('guild:'+mine.id,'gchatIn')}</div>`:''}
+  <div class="w">${sech('★','Ranking de guildas','Por missões concluídas esta semana')}${GUILD.items.length?(()=>{const gs=GUILD.items.map((g,i)=>({...g,pos:i+1}));const card=g=>`<div class="dm">${g.count} membros<br>${g.score} missões · meta ${g.weeklyQuests}/${g.weeklyNeed}</div>`;const row=g=>`<div class="it rkrow${g.id===S.guildId?' me':''}"><span><b>#${g.pos}</b> ${esc(g.name)}${g.id===S.guildId?' <span class="chip">Sua guilda</span>':''} <span class="chip">Líder: ${esc(g.leaderName)}</span><div class="dm">${g.count} membros · ${g.score} missões esta semana · missão semanal ${g.weeklyQuests}/${g.weeklyNeed}</div></span>${g.id!==S.guildId?`<button data-a="guildJoin" data-id="${g.id}">Entrar</button>`:''}</div>`;return podium(gs,card)+gs.slice(3).map(row).join('')})():'<div class="dm">Nenhuma guilda ainda. Crie a primeira!</div>'}</div>
+  <div class="w">${sech('✦','Por que ter uma guilda','Vantagens de jogar junto')}
+  <div class="it"><span><b>Missão semanal em grupo</b><div class="dm">Todos os membros juntos concluem missões; ao bater a meta (10 + 5 por membro), todos ganham 100 ouro e 100 XP.</div></span></div>
+  <div class="it"><span><b>Ranking de guildas</b><div class="dm">Sua guilda compete com as outras por missões concluídas esta semana.</div></span></div>
+  <div class="it"><span><b>Chefe semanal em grupo</b><div class="dm">O dano de todos os jogadores soma contra o chefe da semana — quanto mais gente, mais rápido ele cai.</div></span></div>
+  <div class="it"><span><b>Chat da guilda</b><div class="dm">Quem está numa guilda ganha um chat só dos membros, logo acima.</div></span></div></div>`}
 function vAdmin(){if(!ST.isAdmin) return `<div class="w bd">Acesso negado.</div>`;
   return `<div class="w"><h3>Painel ADM</h3><div class="dm">Só o dono do app vê este painel. Toda ação é registrada no ledger como "admin".</div>
   ${!ADM?'<div class="dm">Carregando jogadores...</div>':ADM.items.map(pl=>`<div class="it"><span><b>${esc(pl.name)}</b> <span class="chip">${esc(pl.clsName||pl.cls)}</span><div class="dm">Nv ${pl.level} · ${pl.gold} ouro · ${pl.xp} XP</div></span><span><button data-a="admGrant" data-uid="${pl.uid}">Dar ouro/XP</button> <button data-a="admMax" data-uid="${pl.uid}">Maxar</button> <button data-a="admReset" data-uid="${pl.uid}">Resetar arena</button> <button data-a="admLedger" data-uid="${pl.uid}">Ver logs</button></span></div>`).join('')}
@@ -1727,7 +1755,7 @@ function vShop(){const S=ST,g={cons:'Consumíveis',frame:'Molduras (só visual)'
   const shop=S.calc.shop, rarName=['Comum','Incomum','Raro','Épico','Lendário'];
   const gearSec=`<div class="w">${sech('★','Loja da Sorte','Reroll a cada 12h · próximo em '+hms(shop.nextRerollIn/1000)+' · rerolls manuais: '+shop.rerolls+'/'+shop.maxRerolls+' (50 ouro cada)')}
   ${shop.items.map(o=>{const leg=o.legendary, dis=leg&&!o.available;
-    return `<div class="it eq" style="${leg?'border-left:4px solid #ffd36b':''}"><span><b style="color:${RC[o.rar]}">${o.n}</b> <span class="chip" style="color:${RC[o.rar]}">${rarName[o.rar]}</span>${leg?' <span class="chip" style="color:#ffd36b">LENDÁRIO · chance de 0,5%</span>':''}<div class="dm">${o.d} · +${o.b.dmg||0}% dano${o.b.xp?` · +${o.b.xp}% XP`:''}${o.b.gold?` · +${o.b.gold}% ouro`:''}${o.b.pen?` · −${o.b.pen} penalidade`:''}${leg&&!o.available?' · <b class="bd">Indisponível — chance de 0,5%, tente no próximo reroll</b>':''}</div></span><button data-a="shopBuy" data-id="${o.id}" ${S.gold>=o.price&&!dis?'':'disabled'}>${o.price} ouro</button></div>`}).join('')}
+    return `<div class="it eq" style="${leg?'box-shadow:inset 4px 0 0 #ffd36b':''}"><span><b style="color:${RC[o.rar]}">${o.n}</b> <span class="chip" style="color:${RC[o.rar]}">${rarName[o.rar]}</span>${leg?' <span class="chip" style="color:#ffd36b">LENDÁRIO · chance de 0,5%</span>':''}<div class="dm">${o.d} · +${o.b.dmg||0}% dano${o.b.xp?` · +${o.b.xp}% XP`:''}${o.b.gold?` · +${o.b.gold}% ouro`:''}${o.b.pen?` · −${o.b.pen} penalidade`:''}${leg&&!o.available?' · <b class="bd">Indisponível — chance de 0,5%, tente no próximo reroll</b>':''}</div></span><button class="pr shopbtn" data-a="shopBuy" data-id="${o.id}" ${S.gold>=o.price&&!dis?'':'disabled'}>${o.price} ouro</button></div>`}).join('')}
   <div class="add"><button data-a="shopReroll" ${S.gold>=50&&shop.rerolls<shop.maxRerolls?'':'disabled'}>Sortear de novo (50 ouro)</button></div></div>
   <div class="w"><h3>Seus equipamentos</h3><div class="dm">Equipamentos caem de missões: missão nv 1-4 dá Comum, 5-9 Incomum, 10-19 Raro, 20+ Épico/Lendário. Equipe quando quiser — veja os 6 espaços na aba Equipamentos.</div>${S.calc.gearList.length?S.calc.gearList.map(o=>{const eqd=(S.equip.gear||{})[o.slot]===o.id;return `<div class="it"><span><b style="color:${RC[o.rar]}">${o.n}</b> <span class="chip" style="color:${RC[o.rar]}">${rarName[o.rar]}</span><div class="dm">${o.d}</div></span><button data-a="equip" data-s="${o.slot}" data-id="${eqd?'':o.id}">${eqd?'Em uso':'Equipar'}</button></div>`}).join(''):'<div class="dm">Você ainda não tem equipamentos. Conclua missões para dropar.</div>'}</div>`;
   const it=([k,i])=>{const own=S.own.includes(k);return `<div class="it"><span><b style="color:${RC[i.r]}">${i.n}</b> <span class="chip" style="color:${RC[i.r]}">${META.rar[i.r]}</span><div class="dm">${i.d}</div></span>${own?`<button data-a="equip" data-s="${i.type}" data-id="${S.equip[i.type]===k?'':k}">${S.equip[i.type]===k?'Em uso':'Equipar'}</button>`:`<button data-a="buy" data-k="${k}" ${S.gold>=i.p?'':'disabled'}>${i.p}</button>`}</div>`};
@@ -1746,11 +1774,13 @@ function render(){document.body.dataset.fx=FX?1:0;const a=$('app');
   if(!ST.created){document.documentElement.style.setProperty('--c',(CRE.clsIntent&&META.classes[CRE.clsIntent]?META.classes[CRE.clsIntent].color:'#a855f7'));a.innerHTML='<div class="cols">'+vCreate()+'</div>';maybeInit3D();return}
   if(!(TAB==='pf'&&PROF3D))stop3D();
   document.documentElement.style.setProperty('--c',ST.calc.color);
-  a.innerHTML=head()+'<div class="cols">'+({pf:vProf,hb:vSkills,eq:vEquip,ar:vArena,rk:vRank,mi:vMis,du:vDun,wd:vWorld,gu:vGuild,so:vSh,lo:vShop,ct:vAcc,adm:vAdmin}[TAB]||vProf)()+'</div><div class="sysfoot"><b>O SISTEMA</b> · Você foi escolhido · Desperte, evolua e conquiste seu lugar</div>';tick()
+  a.innerHTML=head()+'<div class="cols">'+({pf:vProf,hb:vSkills,eq:vEquip,ar:vArena,rk:vRank,mi:vMis,du:vDun,wd:vWorld,gu:vGuild,ch:vChat,so:vSh,lo:vShop,ct:vAcc,adm:vAdmin}[TAB]||vProf)()+'</div><div class="sysfoot"><b>O SISTEMA</b> · Você foi escolhido · Desperte, evolua e conquiste seu lugar</div>';tick()
   if(TAB==='pf'&&PROF3D)maybeInit3D()
   if(TAB==='rk'&&!RANK)loadRank()
   if(TAB==='ar'&&!ARENA)loadArena()
   if(TAB==='gu'&&!GUILD)loadGuild()
+  if(TAB==='ch'&&!CHAT)loadChat('global')
+  if(TAB==='gu'&&ST.guildId&&(!GCHAT||GCHAT.ch!=='guild:'+ST.guildId))loadGChat()
   if(TAB==='du'&&!BOSS)loadBoss()
   if(TAB==='lo'&&!TRADES)loadTrades()
   if(TAB==='adm'&&!ADM)loadAdm()}
@@ -1805,7 +1835,7 @@ async function flush(id){if(!GP.length)return;const pts=GP.splice(0);GT=Date.now
 async function qsend(id){const ans=[0,1,2].map(i=>{const c=document.querySelector('input[name=qa'+i+']:checked');return c?+c.value:-1});if(ans.includes(-1)){toast('Responda as 3 perguntas.',1);return}
   await doAct('quizAnswer',{id,ans});if(ST.quizOk[id])await doAct('done',{id})}
 async function dl(){try{const r=await fetch('/api/export',{headers:{Authorization:'Bearer '+TOK}}),u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download='meus-dados.json';a.click();URL.revokeObjectURL(u)}catch(e){toast('Falha ao baixar.',1)}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='admMax'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cw'||a==='cnext'||a==='ccls'||a==='cclsClear'||a==='c3drot'||a==='c3dretry'||a==='c3drpmretry'||a==='cawake'||a==='rpmSave'||a==='rpmExample'||a==='rpmClear'||a==='prof3d'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='arenaReconnect'||a==='arenaDisconnect'||a==='dangerGo'||a==='dangerBack'||a==='regionFight'||a==='eventJoin'||a==='eventClaim'||a==='legendaryClaim'||a==='awakenClaim'||a==='addSpec'||a==='shopBuy'||a==='shopReroll'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='admMax'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cw'||a==='cnext'||a==='ccls'||a==='cclsClear'||a==='c3drot'||a==='c3dretry'||a==='c3drpmretry'||a==='cawake'||a==='rpmSave'||a==='rpmExample'||a==='rpmClear'||a==='prof3d'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='arenaReconnect'||a==='arenaDisconnect'||a==='dangerGo'||a==='dangerBack'||a==='regionFight'||a==='eventJoin'||a==='eventClaim'||a==='legendaryClaim'||a==='awakenClaim'||a==='addSpec'||a==='shopBuy'||a==='shopReroll'||a==='chatSend'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
   // Feedback imediato: o card clicado marca como selecionado NA HORA,
   // antes do re-render — o clique nunca parece perdido.
   if(['ccls','cw','cnext'].includes(a)){try{b.setAttribute('aria-pressed','true')}catch(_){}}
@@ -1840,6 +1870,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   else if(a==='awakenClaim')doAct('awakenClaim',{})
   else if(a==='addSpec')doAct('add',{name:b.dataset.n,xp:+b.dataset.x,cat:b.dataset.c,v:'manual'})
   else if(a==='shopBuy')doAct('shopBuy',{id:d.id})
+  else if(a==='chatSend'){const inp=$(d.in),t=(inp&&inp.value||'').trim();if(!t){toast('Escreva uma mensagem.',1);return}try{await api('/api/chat',{channel:d.ch,text:t});if(inp)inp.value='';if(d.ch==='global')await loadChat('global');else await loadGChat()}catch(e){toast(e.message,1)}}
   else if(a==='guildCreate'){const nm=(($('gn')||{}).value||'').trim();if(nm.length<2){toast('Escolha um nome para a guilda.',1);return}GUILD=null;await doAct('guildCreate',{name:nm});await loadGuild()}
   else if(a==='guildJoin'){GUILD=null;await doAct('guildJoin',{id:d.id});await loadGuild()}
   else if(a==='guildLeave'){if(confirm('Sair da guilda?')){GUILD=null;await doAct('guildLeave',{});await loadGuild()}}
@@ -1917,8 +1948,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   else if(a==='ledger'){try{LEDG=(await api('/api/ledger?n=50')).items}catch(x){toast(x.message,1)}render()}
   else if(a==='export')dl()
   else if(a==='photodel'){try{await api('/api/photo',null,'DELETE');await doAct('avatar',{mode:'manual',skin:ST.avatar.skin,hair:ST.avatar.hair});PHOTO=null;render()}catch(x){toast(x.message,1)}}
-  else if(a==='out'){setTok('');ST=null;PHOTO=null;resetCRE();render()}
-  else if(a==='outall'){try{await api('/api/auth/logout-all',{})}catch(x){}setTok('');ST=null;resetCRE();render()}
+  else if(a==='out'){setTok('');ST=null;CHAT=null;GCHAT=null;PHOTO=null;resetCRE();render()}
+  else if(a==='outall'){try{await api('/api/auth/logout-all',{})}catch(x){}setTok('');ST=null;CHAT=null;GCHAT=null;resetCRE();render()}
   else if(a==='del'){const now=Date.now();if(!DELARM||now-DELARM>5000){DELARM=now;try{b.textContent='Toque de novo para confirmar a exclusão';b.style.borderColor='var(--bad)';b.style.color='var(--bad)'}catch(_){}setTimeout(()=>{try{if(!document.body.contains||document.body.contains(b))b.textContent='Excluir minha conta e dados'}catch(_){}},5000);toast('Toque de novo para confirmar a exclusão.',1)}else{DELARM=0;try{await api('/api/account',null,'DELETE');setTok('');ST=null;PHOTO=null;resetCRE();toast('Conta excluída.');render()}catch(x){toast(x.message,1)}}}
 });
 document.addEventListener('change',async e=>{const t=e.target;
@@ -1929,6 +1960,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ap'||
 function tick(){if(!ST||!ST.created)return;const sec=(ST.now.sec+(Date.now()-ST.at)/1000)%86400,c=$('clk');
   if(c){c.textContent=p2(sec/3600|0)+':'+p2(sec%3600/60|0)+':'+p2(sec%60|0);const r=$('rem');r.textContent=hms(86400-sec);r.className=86400-sec<3600?'bd':'gd'}
   if(ST.now.sec+(Date.now()-ST.at)/1000>=86400+2){ST.at=Date.now();ST.now.sec=0;load().then(render)}
+  // Chat: poll leve (15s) só enquanto a aba estiver aberta.
+  if(TAB==='ch'&&Date.now()-CHAT_T>15000)loadChat('global');
+  if(TAB==='gu'&&ST.guildId&&Date.now()-GCHAT_T>15000)loadGChat();
   document.querySelectorAll('.pn[data-tm]').forEach(p=>{const el=+p.dataset.el+(p.dataset.run==='1'?(Date.now()-ST.at)/1000:0),rq=+p.dataset.rq;p.querySelector('.tmv').textContent=hms(el);p.querySelector('.tmb').style.width=Math.min(100,el/rq*100)+'%';p.querySelector('.tmd').disabled=el<rq})}
 
 (async function boot(){
