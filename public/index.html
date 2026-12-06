@@ -575,15 +575,39 @@ const PREMIUM_SCALE=2.1/2.25; // Escala UNIFORME para todos os modelos
 // em todos os modelos, então a escala é a mesma — medida nos 4 GLBs
 // reais com o Three.js, 2026-12-06. O Box3 continua sendo usado só
 // para centralizar o modelo no palco, nunca para a escala.
+// PREMIUM_RACE: efeito da raça NO MODELO premium — precisa ser VISÍVEL
+// à primeira vista no celular. O tint do RACE_FX (multiplicação fraca
+// sobre um atlas já escuro) era quase invisível (Δlum ~10 entre raças)
+// e os acessórios ficavam ENTERRADOS no capuz/elmo/chapéu (medido nos
+// GLBs reais em 2026-12-06: o chifre do Demônio a x ±0,32 / y +0,52
+// ficava DENTRO do capuz do assassino, que vai até x ±0,55 / y 2,25;
+// no cavaleiro, até o halo ficava dentro do elmo). Por isso: tint
+// FORTE + emissivo na cor da raça (o modelo inteiro ganha um brilho
+// da raça, visível mesmo onde o atlas é escuro) + acessórios FORA do
+// chapéu/elmo/capuz + broche luminoso no peito (marcador garantido em
+// todas as raças, inclusive Sombra, que não tem acessório de cabeça).
+// Humano continua neutro (sem tint, sem emissivo, só o broche azul).
+const PREMIUM_RACE={
+  humano:{tint:null,emissive:null,emissiveIntensity:0,acc:null},
+  elfo:{tint:{r:.55,g:1,b:.6},emissive:'#2fbf71',emissiveIntensity:.45,acc:'ears'},
+  demonio:{tint:{r:1,g:.38,b:.32},emissive:'#e5484d',emissiveIntensity:.32,acc:'horns'},
+  celestial:{tint:{r:1,g:.82,b:.42},emissive:'#e6b422',emissiveIntensity:.38,acc:'halo'},
+  sombra:{tint:{r:.5,g:.35,b:1},emissive:'#a855f7',emissiveIntensity:.38,acc:null}
+};
 // PREMIUM_HEADGEAR: offsets dos acessórios de raça por modelo (relativos
-// ao osso da cabeça, em unidades do modelo). O capuz do assassino é alto
-// (chifres/halo precisam sair dele); o elmo do cavaleiro cobre a cabeça;
-// o chapéu do mago é enorme (halo acima da ponta, chifres/orelhas na aba).
+// ao osso da cabeça, em unidades do modelo). Chifres e orelhas ficam
+// FORA do capuz/elmo/chapéu (x além da borda, inclinados para fora) —
+// antes ficavam enterrados dentro e a raça não aparecia. O halo fica
+// ACIMA da ponta do chapéu/elmo/capuz. Medido nos GLBs reais: capuz do
+// assassino x ±0,55 / topo 2,25; elmo do cavaleiro x ±0,54 / topo 2,31;
+// chapéu do mago x ±0,54 / topo 2,20; cobertura do bárbaro x ±0,54 /
+// topo 2,19; osso da cabeça em y 1,241 em todos os modelos.
 const PREMIUM_HEADGEAR={
-  'rogue_hooded.glb':{hornX:.32,hornY:.52,earX:.30,earY:.38,haloY:1.15,haloR:.26},
-  'barbarian.glb':{hornX:.28,hornY:.22,earX:.28,earY:.18,haloY:.31,haloR:.26},
-  'knight.glb':{hornX:.30,hornY:.30,earX:.30,earY:.24,haloY:.45,haloR:.26},
-  'mage.glb':{hornX:.55,hornY:.45,earX:.55,earY:.30,haloY:1.85,haloR:.30}
+  'rogue_hooded.glb':{hornX:.60,hornY:.30,earX:.60,earY:.22,haloY:1.15,haloR:.30,broochZ:.36},
+  'barbarian.glb':{hornX:.58,hornY:.30,earX:.58,earY:.22,haloY:1.30,haloR:.30,broochZ:.52},
+  'knight.glb':{hornX:.58,hornY:.35,earX:.58,earY:.28,haloY:1.35,haloR:.30,broochZ:.36},
+  'mage.glb':{hornX:.62,hornY:.25,earX:.62,earY:.18,haloY:1.85,haloR:.30,broochZ:.34},
+  'guardian.glb':{hornX:.58,hornY:.35,earX:.58,earY:.28,haloY:1.35,haloR:.30,broochZ:.36}
 };
 const PREMIUM_IDLE='Idle';
 const PREMIUM_BONES={head:['head','Head','mixamorig:Head'],handL:['handslotl','handl','handslot.l','hand.l','LeftHand','mixamorig:LeftHand','Hand_L','hand.L'],handR:['handslotr','handr','handslot.r','hand.r','RightHand','mixamorig:RightHand','Hand_R','hand.R'],shoulderL:['upperarml','upperarm.l','LeftShoulder','mixamorig:LeftShoulder','Shoulder_L'],shoulderR:['upperarmr','upperarm.r','RightShoulder','mixamorig:RightShoulder','Shoulder_R'],spine:['chest','Spine2','Spine','Chest','mixamorig:Spine','mixamorig:Spine2']};
@@ -1191,26 +1215,31 @@ function applyRaceToRPM(){
     attach('Spine2',chest);
   }catch(e){}
 }
-// Traços raciais NO MODELO PREMIUM (KayKit Rogue_Hooded): o KayKit usa UM
-// atlas de textura — não há materiais Wolf3D_Skin/Outfit/Eye. O tint é
-// por nome de mesh/material (pele/cabeça/rosto, roupa/armadura/capuz,
-// olhos) e é best-effort: se nada casar com os nomes, o efeito de raça
-// fica só nas partículas, na luz e no cenário (que já valem). Materiais
-// já processados não são tintados duas vezes (o atlas é compartilhado
-// por várias meshes). A armadura procedural (ombreiras + peitoral) NÃO
-// vai para o premium — o modelo já vem vestido; só os acessórios de
-// cabeça (orelhas/chifres/halo) continuam, presos pelo findBoneByRole.
-// Os olhos NÃO têm mesh própria (são pintados na textura do atlas),
-// então o brilho dos olhos não acende no modelo real — o efeito de
-// raça no premium é, na prática, roupa + acessório + partículas, luz
-// e cenário. O capuz cobre o rosto, então o tint de pele quase não
-// aparece.
+// Traços raciais NO MODELO PREMIUM (KayKit): o KayKit usa UM atlas de
+// textura — não há materiais Wolf3D_Skin/Outfit/Eye. O tint é por nome
+// de mesh/material (pele/cabeça/rosto, roupa/armadura/capuz, olhos) e é
+// best-effort: se nada casar com os nomes, o fallback tinta TODOS os
+// materiais com o tint forte + emissivo da raça (em vez de não mudar
+// nada, como acontecia antes). O tint FRACO do RACE_FX foi abandonado
+// aqui: multiplicar um atlas já escuro por (0.88,1,0.82) era invisível
+// (Δlum ~10 entre raças, medido em 2026-12-06) — o PREMIUM_RACE usa
+// tint forte + emissivo na cor da raça, e os acessórios ficam FORA do
+// capuz/elmo/chapéu (antes ficavam enterrados dentro e a raça não
+// aparecia). Materiais já processados não são tintados duas vezes (o
+// atlas é compartilhado por várias meshes). A armadura procedural
+// (ombreiras + peitoral) NÃO vai para o premium — o modelo já vem
+// vestido; só os acessórios de cabeça (orelhas/chifres/halo) continuam,
+// presos pelo findBoneByRole, mais o broche luminoso no peito com a
+// cor da raça (marcador garantido em todas as raças). Os olhos NÃO têm
+// mesh própria (são pintados na textura do atlas), então o brilho dos
+// olhos não acende no modelo real.
 function applyRaceToPremium(){
   try{
     if(!C3D.group||typeof THREE==='undefined')return;
     const T=THREE,raceId=CRE.race||'humano',rf=RACE_FX[raceId]||RACE_FX.humano;
     const race=META.races[raceId]||META.races.humano, model=C3D.group;
-    const done=new Set();
+    const pr=PREMIUM_RACE[raceId]||PREMIUM_RACE.humano;
+    const done=new Set(); let tinted=0;
     model.traverse(o=>{
       if(!o.material)return;
       const ms=Array.isArray(o.material)?o.material:[o.material];
@@ -1221,20 +1250,41 @@ function applyRaceToPremium(){
         const isSkin=/skin|head|face/.test(hay);
         const isOutfit=/outfit|cloth|armor|armour|cape|robe|tunic|hood|body|torso/.test(hay);
         if(!isSkin&&!isOutfit&&!isEye)continue;
-        done.add(m);
+        done.add(m); tinted++;
         if(!m.userData)m.userData={};
         if(m.color&&m.color.clone&&!m.userData.origColor)m.userData.origColor=m.color.clone();
         if(m.userData.origColor&&m.color&&m.color.copy)m.color.copy(m.userData.origColor);
         if(m.emissive&&m.emissive.set){m.emissive.set('#000000');m.emissiveIntensity=0}
-        // Exclusivo: um material só ganha UM tint (o atlas é compartilhado
-        // e um nome como 'Rogue_Hooded_Head' casa pele e 'hood'/roupa ao
-        // mesmo tempo — dois tints multiplicados lavariam a cor).
+        // Tint FORTE da raça (PREMIUM_RACE), não o tint fraco do RACE_FX:
+        // o atlas já é escuro e multiplicar por (0.88,1,0.82) não muda
+        // nada visível. Exclusivo: um material só ganha UM tint (o atlas
+        // é compartilhado e um nome como 'Rogue_Hooded_Head' casa pele e
+        // 'hood'/roupa ao mesmo tempo — dois tints multiplicados lavariam
+        // a cor).
         if(isEye&&rf.eyeGlow&&m.emissive){m.emissive.set(rf.eyeGlow);m.emissiveIntensity=.9}
-        else if(isSkin&&rf.tint&&m.color&&m.color.multiply)m.color.multiply(new T.Color(rf.tint.r,rf.tint.g,rf.tint.b));
-        else if(isOutfit&&rf.outfitTint&&m.color&&m.color.multiply)m.color.multiply(new T.Color(rf.outfitTint.r,rf.outfitTint.g,rf.outfitTint.b));
-        if(isSkin&&raceId==='celestial'&&m.emissive){m.emissive.set('#e6b422');m.emissiveIntensity=.18}
+        else if(pr.tint&&m.color&&m.color.multiply)m.color.multiply(new T.Color(pr.tint.r,pr.tint.g,pr.tint.b));
+        // Brilho da raça sobre o material tintado: garante que a raça
+        // apareça mesmo onde o atlas é escuro demais para o tint.
+        if(pr.emissive&&m.emissive&&!isEye){m.emissive.set(pr.emissive);m.emissiveIntensity=pr.emissiveIntensity}
+        if(isSkin&&raceId==='celestial'&&m.emissive){m.emissive.set('#e6b422');m.emissiveIntensity=Math.max(.38,pr.emissiveIntensity||0)}
       }
     });
+    // Segurança: se nenhum nome casou (meshes genéricas do KayKit —
+    // Cube.199, PrototypePete_body.025), tinta TODOS os materiais com
+    // o tint forte + emissivo da raça, em vez de não mudar nada.
+    if(!tinted){
+      model.traverse(o=>{
+        if(!o.material)return;
+        const ms=Array.isArray(o.material)?o.material:[o.material];
+        for(const m of ms){
+          if(!m.userData)m.userData={};
+          if(m.color&&m.color.clone&&!m.userData.origColor)m.userData.origColor=m.color.clone();
+          if(m.userData.origColor&&m.color&&m.color.copy)m.color.copy(m.userData.origColor);
+          if(pr.tint&&m.color&&m.color.multiply)m.color.multiply(new T.Color(pr.tint.r,pr.tint.g,pr.tint.b));
+          if(pr.emissive&&m.emissive){m.emissive.set(pr.emissive);m.emissiveIntensity=pr.emissiveIntensity}
+        }
+      });
+    }
     for(const p of (C3D.raceParts||[])){try{if(p&&p.parent){p.parent.remove(p);disposeGroup(p)}}catch(e){}}
     C3D.raceParts=[];
     const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
@@ -1244,18 +1294,30 @@ function applyRaceToPremium(){
       const skinC=new T.Color('#bd8173');if(rf.tint)skinC.multiply(new T.Color(rf.tint.r,rf.tint.g,rf.tint.b));
       const skinHex='#'+skinC.getHexString();
       // Offsets por MODELO (PREMIUM_HEADGEAR, medidos nos GLBs reais):
-      // o capuz do assassino é alto (chifres/halo precisam sair dele);
-      // o bárbaro tem a cabeça nua (offsets do RPM); o elmo do
-      // cavaleiro cobre a cabeça (halo acima do elmo); o chapéu do mago
-      // é enorme (halo acima da ponta, chifres/orelhas na aba — no mago
-      // as orelhas/chifres ficam parcialmente escondidos pelo chapéu,
-      // limitação honesta do modelo). Offsets relativos ao osso da
-      // cabeça, em unidades do modelo. Posição exata ainda sem
-      // confirmação visual.
+      // chifres e orelhas ficam FORA do capuz/elmo/chapéu (x além da
+      // borda, inclinados para fora) — antes ficavam enterrados dentro
+      // e a raça não aparecia. O halo fica acima da ponta do chapéu/
+      // elmo/capuz. Posição exata ainda sem confirmação visual.
       const hg=PREMIUM_HEADGEAR[C3D.premiumFile]||PREMIUM_HEADGEAR['rogue_hooded.glb'];
-      if(rf.acc==='ears'){for(const s of [-1,1]){const e=M(new T.ConeGeometry(.035,.16,6),mat(skinHex),s*hg.earX,hg.earY,0);e.rotation.z=s*-1.25;headBone.add(e);C3D.raceParts.push(e)}}
-      else if(rf.acc==='horns'){for(const s of [-1,1]){const h=M(new T.ConeGeometry(.045,.22,6),mat('#3a0d0d',{emissive:'#e5484d',emissiveIntensity:.3}),s*hg.hornX,hg.hornY,0);h.rotation.z=s*.45;headBone.add(h);C3D.raceParts.push(h)}}
+      if(rf.acc==='ears'){for(const s of [-1,1]){const e=M(new T.ConeGeometry(.05,.22,6),mat(skinHex),s*hg.earX,hg.earY,0);e.rotation.z=s*-1.15;headBone.add(e);C3D.raceParts.push(e)}}
+      else if(rf.acc==='horns'){for(const s of [-1,1]){const h=M(new T.ConeGeometry(.05,.30,6),mat('#3a0d0d',{emissive:'#e5484d',emissiveIntensity:.6}),s*hg.hornX,hg.hornY,0);h.rotation.z=s*.9;headBone.add(h);C3D.raceParts.push(h)}}
       else if(rf.acc==='halo'){const halo=M(new T.TorusGeometry(hg.haloR,.02,8,32),mat('#e6b422',{emissive:'#e6b422',emissiveIntensity:1}),0,hg.haloY,.02);halo.rotation.x=Math.PI/2;headBone.add(halo);C3D.raceParts.push(halo)}
+    }
+    // Broche luminoso no peito com a cor da raça: marcador garantido em
+    // todas as raças (inclusive Sombra, sem acessório de cabeça) e em
+    // todos os modelos — fica na frente do peito, fora da armadura.
+    // O osso 'spine' do PREMIUM_BONES resolve para o osso 'chest'
+    // (y 0,973 em todos os modelos); o broche fica em y 1,05. A frente
+    // do peito (medida nos GLBs, |x|<0,2, y 0,93–1,17) é z 0,342 no
+    // assassino, 0,488 no bárbaro (bem mais largo), 0,306 no mago e
+    // 0,329 no cavaleiro — por isso o z do broche é por modelo
+    // (hg.broochZ): com raio 0,07, a metade de trás fica embutida no
+    // peito e a da frente brilha para fora.
+    const spineBone=findBoneByRole(model,'spine');
+    if(spineBone){
+      const hg2=PREMIUM_HEADGEAR[C3D.premiumFile]||PREMIUM_HEADGEAR['rogue_hooded.glb'];
+      const gem=M(new T.OctahedronGeometry(.07,0),mat(race.color,{emissive:race.color,emissiveIntensity:1}),0,.08,hg2.broochZ||.36);
+      spineBone.add(gem);C3D.raceParts.push(gem);
     }
   }catch(e){}
 }
@@ -1711,7 +1773,7 @@ function vProf(){const S=ST,c=S.calc,nx=c.rank.next,race=ST.race||null;
   </details>
   <div class="add">${(META.rpm&&META.rpm.examples||[]).map((e,i)=>`<button data-a="rpmExample" data-i="${i}">${esc(e.n)} (exemplo)</button>`).join('')}<button data-a="rpmClear">Remover avatar 3D</button><button data-a="prof3d">${PROF3D?'Fechar palco 3D':'Ver em 3D'}</button></div>
   <div class="dm" style="margin-top:6px">Como criar o seu: abra <b>readyplayer.me</b>, crie seu avatar e cole aqui a URL .glb dele. No modelo realista valem de verdade a aura e o portal (cor da raça/classe, maiores com o nível), a arma da classe ao lado, os efeitos da classe e o emblema de rank — <b>a armadura e os equipamentos continuam no modelo do Sistema</b>, porque as roupas do Ready Player Me são modernas. Precisa de internet; se o modelo não carregar, o Sistema mostra o modelo procedural.</div>
-  ${PROF3D?`<div class="w stage" style="--pc:${(ST.race||{}).color||'#3aa0ff'};--cc:${ST.calc.color}"><h3>Seu personagem em 3D</h3><div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando modelo 3D…</div><div class="stage-fallback" id="stageSvg">${avatar(ST,170)}</div></div><div class="stage-cap"><b>${esc(ST.name)}</b> · <span style="color:${(ST.race||{}).color||'#3aa0ff'}">${esc((ST.race||{}).n||'')}</span> · nível ${ST.level} · Rank ${esc(ST.calc.rank.k)}${ST.title?` · <span class="chip">${esc((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n}</span>`:''}${rpmStageUrl()?' · <span class="chip">3D realista</span>':''}</div><div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}${C3D.rpmFailed?`<button data-a="c3drpmretry">↻ Tentar o avatar novamente</button>`:''}</div><div class="dm">Arraste para girar · role para zoom${rpmStageUrl()?' · modelo 3D realista (Ready Player Me) — padrão no palco.':''}${C3D.failed?` · <b class="bd">Modo 2D premium</b> — ${failReasonMsg()}`:C3D.rpmFailed?` · <b class="bd">${rpmFailReasonMsg()}</b>`:' · se o 3D não carregar, aparece o Modo 2D premium.'}</div></div>`:''}</div>
+  ${PROF3D?`<div class="w stage" style="--pc:${(ST.race||{}).color||'#3aa0ff'};--cc:${ST.calc.color}"><h3>Seu personagem em 3D</h3><div class="stage3d" id="stage3d"><div class="stage-load" id="stageLoad">Carregando modelo 3D…</div><div class="stage-fallback" id="stageSvg">${avatar(ST,170)}</div></div><div class="stage-cap"><b>${esc(ST.name)}</b> · <span style="color:${(ST.race||{}).color||'#3aa0ff'}">${esc((ST.race||{}).n||'')}</span> · nível ${ST.level} · Rank ${esc(ST.calc.rank.k)}${ST.title?` · <span class="chip">${esc(((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n)}</span>`:''}${rpmStageUrl()?' · <span class="chip">3D realista</span>':''}</div><div class="add stage-ctl"><button data-a="c3drot">⟳ Girar personagem</button><button data-a="c3dlite">${CRE.lite?'Ver modelo 3D':'Modo leve (sem 3D)'}</button>${C3D.failed?`<button data-a="c3dretry">↻ Tentar o 3D novamente</button>`:''}${C3D.rpmFailed?`<button data-a="c3drpmretry">↻ Tentar o avatar novamente</button>`:''}</div><div class="dm">Arraste para girar · role para zoom${rpmStageUrl()?' · modelo 3D realista (Ready Player Me) — padrão no palco.':''}${C3D.failed?` · <b class="bd">Modo 2D premium</b> — ${failReasonMsg()}`:C3D.rpmFailed?` · <b class="bd">${rpmFailReasonMsg()}</b>`:' · se o 3D não carregar, aparece o Modo 2D premium.'}</div></div>`:''}</div>
   <div class="w">${sech('✦','Evolução visual','Seu visual evolui nos níveis 1, 10, 20, 30, 50, 75 e 100')}
   <div class="dm">Marco atual: <b style="color:${c.evo.frame}">${esc(c.evo.n)}</b> (nível ${c.evo.lv}) · próximo marco: <b>${(META.evoStages||[]).find(s=>s.lv>S.level)?(META.evoStages.find(s=>s.lv>S.level).n+' no nível '+META.evoStages.find(s=>s.lv>S.level).lv):'máximo'}</b></div>
   <div class="dm" style="margin-top:4px">Equipamentos visíveis no personagem: ${(c.gearVisual||[]).map(g=>g.item?`<span class="chip" style="color:${g.item.color}">${esc(g.label)}: ${esc(g.item.n)}</span>`:`<span class="chip">${esc(g.label)}: vazio</span>`).join(' ')}</div></div>
