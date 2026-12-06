@@ -224,3 +224,51 @@ test('servidor: diário mostra evolução por dia', async () => {
   assert.ok(Array.isArray(d.j.days));
   assert.equal(d.j.level, 1);
 });
+
+// ---------- inventário duplicado (2026-12-06): Adaga de Couro 2x "Em uso" ----------
+// Causa: o drop de missão empilhava o item sem checar se o jogador já o
+// tinha; para um Assassino de nível baixo, o pool de raridade 0 era só a
+// Adaga de Couro, então toda missão gerava outra cópia.
+test('inventário: completar missões nunca duplica equipamento; estado antigo com cópias é limpo na leitura', () => {
+  const S = mk('assassino');
+  for (const q of S.quests.slice()) E.run(S, { a: 'done', id: q.id, how: 'declared' }, T0, () => 0.1);
+  const eq = S.inv.equip;
+  assert.equal(new Set(eq).size, eq.length, 'sem itens repetidos: ' + eq.join(','));
+  assert.ok(eq.filter(x => x === 'adg_couro').length <= 1);
+  // Estado salvo antigo com cópias: a leitura deduplica sem apagar os
+  // itens legítimos diferentes.
+  S.inv.equip = ['adg_couro', 'adg_couro', 'elmo_couro', 'adg_couro'];
+  assert.deepEqual(E.gearList(S).map(g => g.id), ['adg_couro', 'elmo_couro']);
+  assert.deepEqual(S.inv.equip, ['adg_couro', 'elmo_couro']);
+});
+test('inventário: drop sorteado exclui o que já se tem; sem nada novo, não dropa', () => {
+  const S = mk('assassino');
+  S.inv.equip = ['adg_couro'];
+  const d = E.rollMissionEquip(S, 1, () => 0.1);
+  assert.ok(d && d !== 'adg_couro', d);
+  S.inv.equip = ['adg_couro', 'elmo_couro', 'luvas_couro', 'botas_couro', 'anel_couro'];
+  assert.equal(E.rollMissionEquip(S, 1, () => 0.1), null);
+});
+test('loja: comprar equipamento que já se tem é recusado sem cobrar ouro', () => {
+  const S = mk('guerreiro'); S.gold = 20000;
+  S.shop = { cycle: E.shopCycleKey(T0), items: [{ id: 'esp_monarca', price: 5000, legendary: true, available: true }], rerolls: 0, legendaryBought: false };
+  S.inv.equip = ['esp_monarca'];
+  fails(() => E.run(S, { a: 'shopBuy', id: 'esp_monarca' }, T0));
+  assert.equal(S.gold, 20000);
+});
+test('servidor: troca recusada quando o outro jogador já possui o equipamento ofertado', async () => {
+  // O admin já pode existir (outro teste do arquivo o registrou): tenta
+  // login primeiro, registra só se ainda não existir.
+  let admin = (await call('POST', '/api/auth/login', { email: 'marcelohm214@gmail.com', pass: 'senha-forte-1' })).j.token;
+  if (!admin) admin = await user('marcelohm214@gmail.com', 'Dono', 'guerreiro');
+  const tA = await user('tA9@teste.com', 'AnaT', 'guerreiro');
+  const tB = await user('tB9@teste.com', 'BetoT', 'guerreiro');
+  const players = (await call('GET', '/api/admin/players', null, admin)).j.items;
+  const ana = players.find(p => p.name === 'AnaT'), beto = players.find(p => p.name === 'BetoT');
+  assert.ok(ana && beto);
+  assert.equal((await call('POST', '/api/admin/grant', { uid: ana.uid, item: 'arm_couro' }, admin)).s, 200);
+  assert.equal((await call('POST', '/api/admin/grant', { uid: beto.uid, item: 'arm_couro' }, admin)).s, 200);
+  const r = await call('POST', '/api/trade', { a: 'offer', toName: 'BetoT', item: 'arm_couro' }, tA);
+  assert.equal(r.s, 400);
+  assert.ok(r.j.error.includes('já possui'), r.j.error);
+});
