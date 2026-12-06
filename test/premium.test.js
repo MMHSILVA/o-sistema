@@ -9,7 +9,7 @@ const { createServer } = require('../server');
 // testes cobrem: config no servidor (um modelo por classe-base,
 // defaultGear, gear por EQUIP id), rota /vendor/characters/, gearVisual
 // com `model`, os arquivos vendados de verdade (clips, ossos medidos,
-// tamanho, textura recolorida escuro+roxo), loader/mixer/attach/tint no
+// tamanho, textura vívida por classe), loader/mixer/attach/tint no
 // cliente (stub de THREE + modelo falso com ossos no estilo
 // KayKit/Rig_Medium), escala uniforme, trava anti-branco e a ordem de
 // fallback premium → RPM → procedural. A confirmação visual do palco
@@ -39,7 +39,7 @@ test('premium: config com um modelo por classe-base (KayKit, CC0)', () => {
   assert.equal(p.models.guerreiro.file, 'barbarian.glb');
   assert.equal(p.models.mago.file, 'mage.glb');
   assert.equal(p.models.paladino.file, 'knight.glb');
-  assert.equal(p.models.guardiao.file, 'knight.glb', 'guardião compartilha o Knight (não existe 6º personagem no pack)');
+  assert.equal(p.models.guardiao.file, 'guardian.glb', 'guardião tem arquivo próprio (mesma geometria do Knight, textura verde)');
   for (const [cls, m] of Object.entries(p.models)) {
     assert.ok(m.clips.includes('Idle'), cls + ': Idle está na lista de clips');
     assert.ok(m.clips.length >= 9 && m.clips.length <= 10, cls + ': 9-10 clips (' + m.clips.length + ')');
@@ -73,7 +73,7 @@ test('premium: /api/meta expõe os modelos por classe e o servidor serve /vendor
   assert.equal(meta.premium.models.guerreiro.file, 'barbarian.glb');
   assert.equal(meta.premium.models.mago.file, 'mage.glb');
   assert.equal(meta.premium.models.paladino.file, 'knight.glb');
-  assert.equal(meta.premium.models.guardiao.file, 'knight.glb');
+  assert.equal(meta.premium.models.guardiao.file, 'guardian.glb');
   assert.ok(meta.premium.models.assassino.clips.includes('Idle'));
   assert.equal(meta.premium.defaultGear.paladino[1].file, 'gear/shield_round.glb');
   // Cada GLB vendado é servido com 200 e model/gltf-binary.
@@ -130,7 +130,7 @@ test('premium: README de origem CC0 em vendor/characters/ e orçamento dos GLBs'
   const dir = path.join(__dirname, '..', 'public', 'vendor', 'characters');
   const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
   assert.match(readme, /CC0/, 'licença CC0 registrada');
-  for (const f of ['rogue_hooded.glb', 'barbarian.glb', 'mage.glb', 'knight.glb']) {
+  for (const f of ['rogue_hooded.glb', 'barbarian.glb', 'mage.glb', 'knight.glb', 'guardian.glb']) {
     assert.match(readme, new RegExp(f.replace('.', '\\.')), 'modelo ' + f + ' documentado');
     const glb = path.join(dir, f);
     assert.ok(fs.existsSync(glb), f + ' vendado');
@@ -167,8 +167,8 @@ test('premium: GLBs vendados têm os clips da config, os ossos medidos e textura
     assert.equal((json.images || []).length, 1, cls + ': uma imagem');
     assert.ok(json.images[0].bufferView !== undefined && json.images[0].uri === undefined, cls + ': textura embutida, sem URI externa');
   }
-  // guardião compartilha o arquivo do paladino (sem duplicar)
-  assert.equal(E.D.PREMIUM_CFG.models.guardiao.file, E.D.PREMIUM_CFG.models.paladino.file);
+  // guardião tem arquivo próprio (mesma geometria do paladino, textura verde)
+  assert.notEqual(E.D.PREMIUM_CFG.models.guardiao.file, E.D.PREMIUM_CFG.models.paladino.file);
   // armas: GLB válido, 1 mesh, textura embutida
   for (const f of ['gear/dagger.glb', 'gear/axe_1handed.glb', 'gear/axe_2handed.glb', 'gear/staff.glb', 'gear/wand.glb', 'gear/sword_1handed.glb', 'gear/sword_2handed.glb', 'gear/shield_round.glb', 'gear/shield_square.glb']) {
     const p = path.join(dir, f);
@@ -187,6 +187,74 @@ test('premium: GLBs vendados têm os clips da config, os ossos medidos e textura
   const hat = (mageJson.nodes || []).find(n => n.name === 'Mage_Hat');
   assert.ok(hat, 'nó Mage_Hat existe');
   assert.deepEqual(hat.scale, [0.6, 0.6, 0.6], 'chapéu do mago reduzido para caber no palco');
+});
+
+// ---------- 2c. Texturas vívidas por classe (recolor 2026-12-06) ----------
+// O recolor escuro+roxo deixou o jogo só preto e branco (sat 0,19–0,37,
+// 14–43% de pixels cinza). O recolor vívido por classe (assassino roxo,
+// guerreiro vermelho, mago azul, paladino dourado, guardião verde —
+// tools/recolor-kaykit.mjs --from-purple) assa a cor de cada classe na
+// textura; as armas ganham a paleta `steel` (aço escuro, sem clipar
+// para branco). Mede a textura REAL embutida no GLB (PNG decodificado
+// com o próprio decodePNG do script de recolor).
+const { decodePNG } = require('../tools/recolor-kaykit.mjs');
+function glbTextureStats(glbPath) {
+  const buf = fs.readFileSync(glbPath);
+  const jsonLen = buf.readUInt32LE(12);
+  const json = JSON.parse(buf.slice(20, 20 + jsonLen).toString('utf8'));
+  const bv = json.bufferViews[json.images[0].bufferView];
+  const binOff = 20 + jsonLen + 8;
+  const png = buf.slice(binOff + bv.byteOffset, binOff + bv.byteOffset + bv.byteLength);
+  const { data } = decodePNG(png);
+  let r = 0, g = 0, b = 0, sat = 0, lum = 0, grey = 0, n = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const R = data[i], G = data[i + 1], B = data[i + 2];
+    const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+    r += R; g += G; b += B;
+    sat += mx === 0 ? 0 : (mx - mn) / mx;
+    lum += 0.2126 * R + 0.7152 * G + 0.0722 * B;
+    if (mx - mn < 12) grey++;
+    n++;
+  }
+  return { mean: [r / n, g / n, b / n], sat: sat / n, lum: lum / n, grey: grey / n };
+}
+
+test('premium: texturas vívidas por classe — cor própria, saturada, sem branco/preto', () => {
+  const dir = path.join(__dirname, '..', 'public', 'vendor', 'characters');
+  const expect = {
+    rogue_hooded: { hue: 'roxo', sat: 0.45, lum: [60, 110] },
+    barbarian: { hue: 'vermelho', sat: 0.3, lum: [60, 115] },
+    mage: { hue: 'azul', sat: 0.4, lum: [60, 115] },
+    knight: { hue: 'dourado', sat: 0.35, lum: [90, 140] },
+    guardian: { hue: 'verde', sat: 0.35, lum: [90, 140] },
+  };
+  for (const [f, e] of Object.entries(expect)) {
+    const s = glbTextureStats(path.join(dir, f + '.glb'));
+    const [R, G, B] = s.mean;
+    assert.ok(s.sat > e.sat, f + ': saturação média ' + s.sat.toFixed(2) + ' > ' + e.sat + ' (antes 0,19–0,37)');
+    assert.ok(s.lum > e.lum[0] && s.lum < e.lum[1], f + ': luminância ' + s.lum.toFixed(1) + ' dentro de ' + e.lum.join('–'));
+    assert.ok(s.grey < 0.05, f + ': pixels cinza ' + (s.grey * 100).toFixed(1) + '% < 5% (antes 14–43%)');
+    if (e.hue === 'roxo') assert.ok(R > G && B > G && Math.abs(R - B) < 25, f + ': roxo (R≈B>G), média ' + s.mean.map(v => Math.round(v)).join(','));
+    if (e.hue === 'vermelho') assert.ok(R > G && R > B, f + ': vermelho dominante, média ' + s.mean.map(v => Math.round(v)).join(','));
+    if (e.hue === 'azul') assert.ok(B > R && B > G, f + ': azul dominante, média ' + s.mean.map(v => Math.round(v)).join(','));
+    if (e.hue === 'dourado') assert.ok(R > G && G > B, f + ': dourado (R>G>B), média ' + s.mean.map(v => Math.round(v)).join(','));
+    if (e.hue === 'verde') assert.ok(G > R && G > B, f + ': verde dominante, média ' + s.mean.map(v => Math.round(v)).join(','));
+  }
+  // armas: aço escuro (nunca branco)
+  for (const f of ['gear/dagger.glb', 'gear/axe_2handed.glb', 'gear/staff.glb', 'gear/sword_1handed.glb', 'gear/shield_round.glb']) {
+    const s = glbTextureStats(path.join(dir, f));
+    assert.ok(s.lum < 100, f + ': luminância ' + s.lum.toFixed(1) + ' < 100 (antes 118–133, clipava para branco)');
+    assert.ok(s.sat > 0.25, f + ': aço com saturação ' + s.sat.toFixed(2));
+  }
+});
+
+test('premium: legenda do palco mostra o título (sem "undefined")', () => {
+  // Bug visto no print do Perfil em 2026-12-06: o `.n` estava fora do
+  // esc(), aplicado na STRING devolvida — a legenda mostrava "undefined"
+  // ("...Rank E · undefined · 3D realista"). O `.n` tem que ser aplicado
+  // no objeto, ANTES do esc().
+  assert.match(html, /esc\(\(\(ST\.titleList\|\|\[\]\)\.find\(t=>t\.id===ST\.title\)\|\|\{n:''\}\)\.n\)/, 'o .n é aplicado no objeto, antes do esc()');
+  assert.doesNotMatch(html, /esc\(\(ST\.titleList\|\|\[\]\)\.find\(t=>t\.id===ST\.title\)\|\|\{n:''\}\)\.n/, 'o padrão bugado (esc() antes do .n) não existe mais');
 });
 
 // ---------- 3. cliente: stub de THREE + modelo premium falso ----------
@@ -339,7 +407,7 @@ test('premium: premiumUrl vale para as 5 classes (e nunca no modo leve)', async 
   const out = await ctx.run(bootPremiumCtx());
   assert.equal(out.meta, true, 'META carregou do /api/meta');
   assert.equal(out.premiumModels.assassino.file, 'rogue_hooded.glb');
-  assert.equal(out.premiumModels.guardiao.file, 'knight.glb');
+  assert.equal(out.premiumModels.guardiao.file, 'guardian.glb');
   const res = await ctx.runMore(`;(async()=>{
     const o={};
     CRE.lite=false;
@@ -357,7 +425,7 @@ test('premium: premiumUrl vale para as 5 classes (e nunca no modo leve)', async 
   assert.equal(res.guerreiro, '/vendor/characters/barbarian.glb');
   assert.equal(res.mago, '/vendor/characters/mage.glb');
   assert.equal(res.paladino, '/vendor/characters/knight.glb');
-  assert.equal(res.guardiao, '/vendor/characters/knight.glb', 'guardião usa o mesmo Knight');
+  assert.equal(res.guardiao, '/vendor/characters/guardian.glb', 'guardião usa o próprio arquivo verde');
   assert.equal(res.berserker, '/vendor/characters/barbarian.glb', 'evolução usa o modelo da classe-base');
   assert.equal(res.feiticeiro, '/vendor/characters/mage.glb', 'evolução do mago usa o Mage');
   assert.equal(res.templario, '/vendor/characters/knight.glb', 'evolução do paladino usa o Knight');
@@ -399,7 +467,7 @@ test('premium: findBoneByRole acha os ossos KayKit por nome exato e por normaliz
   assert.equal(res.nulo, null, 'modelo nulo devolve null');
 });
 
-test('premium: applyRaceToPremium tinta pele/roupa, acende os olhos e prende chifres (Demônio)', async (t) => {
+test('premium: applyRaceToPremium tinta FORTE, acende emissivo da raça e prende chifres + broche (Demônio)', async (t) => {
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const ctx = makeCtx(base, {});
@@ -408,25 +476,80 @@ test('premium: applyRaceToPremium tinta pele/roupa, acende os olhos e prende chi
     const o={};
     C3D.group=globalThis.__t.fakePremium(); C3D.premium=true;
     CRE.race='demonio';
-    const t=RACE_FX.demonio.tint, ot=RACE_FX.demonio.outfitTint;
+    const pr=PREMIUM_RACE.demonio;
     applyRaceToPremium();
     const skin=globalThis.__t.skinMat, out=globalThis.__t.outfitMat, eye=globalThis.__t.eyeMat;
     o.skin={r:skin.color.r,g:skin.color.g,b:skin.color.b};
     o.out={r:out.color.r,g:out.color.g,b:out.color.b};
+    o.skinEm={em:skin.emissive.getHexString(),int:skin.emissiveIntensity};
+    o.outEm={em:out.emissive.getHexString(),int:out.emissiveIntensity};
     o.eye={em:eye.emissive.getHexString(),int:eye.emissiveIntensity};
-    o.tint=t; o.outTint=ot; o.eyeGlow=RACE_FX.demonio.eyeGlow;
+    o.tint=pr.tint; o.emissive=pr.emissive; o.emInt=pr.emissiveIntensity; o.eyeGlow=RACE_FX.demonio.eyeGlow;
     const head=C3D.group.getObjectByName('mixamorig:Head');
-    o.horns=head.children.filter(c=>c.type==='Mesh'&&c.geometry&&c.geometry.type==='ConeGeometry').length;
+    const horns=head.children.filter(c=>c.type==='Mesh'&&c.geometry&&c.geometry.type==='ConeGeometry');
+    o.horns=horns.length;
+    o.hornX=horns.map(c=>c.position.x);
     o.raceParts=(C3D.raceParts||[]).length;
+    const brooch=(C3D.raceParts||[]).find(c=>c.geometry&&c.geometry.type==='OctahedronGeometry');
+    o.brooch=brooch?1:0;
+    o.broochEm=brooch?{em:brooch.material.emissive.getHexString(),int:brooch.material.emissiveIntensity}:null;
     return o;
   })()`);
   const close = (a, b) => Math.abs(a - b) < 0.01;
-  assert.ok(close(res.skin.r, res.tint.r) && close(res.skin.g, res.tint.g) && close(res.skin.b, res.tint.b), 'pele multiplicada pelo tint do Demônio');
-  assert.ok(close(res.out.r, res.outTint.r) && close(res.out.g, res.outTint.g) && close(res.out.b, res.outTint.b), 'roupa multiplicada pelo outfitTint do Demônio');
+  assert.ok(close(res.skin.r, res.tint.r) && close(res.skin.g, res.tint.g) && close(res.skin.b, res.tint.b), 'pele multiplicada pelo tint FORTE do Demônio (PREMIUM_RACE — o tint fraco do RACE_FX era invisível)');
+  assert.ok(close(res.out.r, res.tint.r) && close(res.out.g, res.tint.g) && close(res.out.b, res.tint.b), 'roupa com o mesmo tint forte');
+  assert.equal(res.skinEm.em, res.emissive.replace('#', ''), 'pele com emissivo na cor da raça');
+  assert.equal(res.skinEm.int, res.emInt, 'emissivo da raça com a intensidade do PREMIUM_RACE');
+  assert.equal(res.outEm.em, res.emissive.replace('#', ''), 'roupa com emissivo na cor da raça');
   assert.equal(res.eye.em, res.eyeGlow.replace('#', ''), 'olhos com brilho na cor da raça');
   assert.equal(res.eye.int, 0.9, 'brilho dos olhos com intensidade 0.9');
   assert.equal(res.horns, 2, 'Demônio ganha 2 chifres presos à cabeça');
-  assert.equal(res.raceParts, 2, 'raceParts guarda as 2 peças');
+  assert.ok(res.hornX.every(x => Math.abs(x) >= 0.58), 'chifres FORA do capuz (x ±0,58 ou mais — antes ±0,32, enterrados dentro)');
+  assert.equal(res.brooch, 1, 'broche luminoso no peito');
+  assert.equal(res.broochEm.em, 'e5484d', 'broche com emissivo vermelho do Demônio');
+  assert.equal(res.broochEm.int, 1, 'broche brilha com intensidade 1');
+  assert.equal(res.raceParts, 3, 'raceParts guarda as 3 peças (2 chifres + broche)');
+});
+
+test('premium: applyRaceToPremium dá a cada raça um visual distinto (tint + emissivo + acessório)', async (t) => {
+  const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const ctx = makeCtx(base, {});
+  await ctx.run(bootPremiumCtx());
+  const res = await ctx.runMore(`;(async()=>{
+    const o={};
+    for(const race of ['humano','elfo','demonio','celestial','sombra']){
+      C3D.group=globalThis.__t.fakePremium(); C3D.premium=true;
+      CRE.race=race;
+      applyRaceToPremium();
+      const skin=globalThis.__t.skinMat;
+      const brooch=(C3D.raceParts||[]).find(c=>c.geometry&&c.geometry.type==='OctahedronGeometry');
+      o[race]={
+        skin:[skin.color.r,skin.color.g,skin.color.b].map(v=>+v.toFixed(2)).join(','),
+        skinEm:skin.emissive.getHexString(),
+        acc:(C3D.raceParts||[]).filter(c=>c.geometry&&c.geometry.type!=='OctahedronGeometry').map(c=>c.geometry.type).join(','),
+        brooch:brooch?1:0,
+        broochEm:brooch?brooch.material.emissive.getHexString():'null'
+      };
+    }
+    return o;
+  })()`);
+  const skins = ['humano', 'elfo', 'demonio', 'celestial', 'sombra'].map(r => res[r].skin);
+  assert.equal(new Set(skins).size, 5, 'as 5 raças têm tint diferente');
+  const ems = ['humano', 'elfo', 'demonio', 'celestial', 'sombra'].map(r => res[r].skinEm);
+  assert.equal(new Set(ems).size, 5, 'as 5 raças têm emissivo diferente');
+  assert.equal(res.humano.skin, '1,1,1', 'Humano neutro (sem tint)');
+  assert.equal(res.humano.skinEm, '000000', 'Humano sem emissivo');
+  assert.equal(res.elfo.acc, 'ConeGeometry,ConeGeometry', 'Elfo ganha 2 orelhas');
+  assert.equal(res.demonio.acc, 'ConeGeometry,ConeGeometry', 'Demônio ganha 2 chifres');
+  assert.equal(res.celestial.acc, 'TorusGeometry', 'Celestial ganha halo');
+  assert.equal(res.sombra.acc, '', 'Sombra não tem acessório de cabeça');
+  for (const r of ['humano', 'elfo', 'demonio', 'celestial', 'sombra']) assert.equal(res[r].brooch, 1, r + ': broche no peito');
+  assert.equal(res.humano.broochEm, '3aa0ff', 'broche do Humano azul');
+  assert.equal(res.elfo.broochEm, '2fbf71', 'broche do Elfo verde');
+  assert.equal(res.demonio.broochEm, 'e5484d', 'broche do Demônio vermelho');
+  assert.equal(res.celestial.broochEm, 'e6b422', 'broche do Celestial dourado');
+  assert.equal(res.sombra.broochEm, 'a855f7', 'broche da Sombra roxo');
 });
 
 test('premium: attachPremiumGear prende uma adaga em cada mão (e nada sem arma/modelo)', async (t) => {
@@ -499,7 +622,7 @@ test('premium: attachPremiumGear prende espada+escudo do paladino (defaultGear) 
   assert.equal(res.maoEsquerdaVazia, 0, 'espada 2H não duplica na esquerda');
 });
 
-test('premium: applyRaceToPremium usa os offsets de cada modelo (halo do mago acima do chapéu)', async (t) => {
+test('premium: applyRaceToPremium usa os offsets de cada modelo (halo acima do chapéu/elmo, fora dele)', async (t) => {
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const ctx = makeCtx(base, {});
@@ -507,26 +630,34 @@ test('premium: applyRaceToPremium usa os offsets de cada modelo (halo do mago ac
   const res = await ctx.runMore(`;(async()=>{
     const o={};
     CRE.race='celestial';
+    const haloDe=(file)=>{
+      C3D.group=globalThis.__t.fakePremium(); C3D.premium=true; C3D.premiumFile=file;
+      applyRaceToPremium();
+      const head=C3D.group.getObjectByName('mixamorig:Head');
+      const halo=head.children.find(c=>c.geometry&&c.geometry.type==='TorusGeometry');
+      return halo?{y:halo.position.y,r:halo.geometry.args[0]}:null;
+    };
     // Mago: halo acima da ponta do chapéu (y 1.85, raio 0.30).
-    C3D.group=globalThis.__t.fakePremium(); C3D.premium=true; C3D.premiumFile='mage.glb';
-    applyRaceToPremium();
-    const head=C3D.group.getObjectByName('mixamorig:Head');
-    const halo=head.children.find(c=>c.geometry&&c.geometry.type==='TorusGeometry');
-    o.haloMago=halo?{y:halo.position.y,r:halo.geometry.args[0]}:null;
-    // Cavaleiro: halo acima do elmo (y 0.45, raio 0.26).
-    C3D.group=globalThis.__t.fakePremium(); C3D.premium=true; C3D.premiumFile='knight.glb';
-    applyRaceToPremium();
-    const head2=C3D.group.getObjectByName('mixamorig:Head');
-    const halo2=head2.children.find(c=>c.geometry&&c.geometry.type==='TorusGeometry');
-    o.haloKnight=halo2?{y:halo2.position.y,r:halo2.geometry.args[0]}:null;
+    o.haloMago=haloDe('mage.glb');
+    // Cavaleiro: halo acima do elmo (y 1.35, raio 0.30) — antes era
+    // y 0.45, DENTRO do elmo (elmo vai até y 2,31).
+    o.haloKnight=haloDe('knight.glb');
+    // Assassino: halo acima do capuz (y 1.15, raio 0.30).
+    o.haloRogue=haloDe('rogue_hooded.glb');
+    // Bárbaro: halo acima da cabeça (y 1.30, raio 0.30).
+    o.haloBarb=haloDe('barbarian.glb');
     return o;
   })()`);
   // (objetos criados no contexto VM têm protótipo diferente — comparar
   // por campo, não por deepStrictEqual)
   assert.equal(res.haloMago.y, 1.85, 'halo do mago acima do chapéu');
   assert.equal(res.haloMago.r, 0.3, 'raio do halo do mago');
-  assert.equal(res.haloKnight.y, 0.45, 'halo do cavaleiro acima do elmo');
-  assert.equal(res.haloKnight.r, 0.26, 'raio do halo do cavaleiro');
+  assert.equal(res.haloKnight.y, 1.35, 'halo do cavaleiro acima do elmo');
+  assert.equal(res.haloKnight.r, 0.3, 'raio do halo do cavaleiro');
+  assert.equal(res.haloRogue.y, 1.15, 'halo do assassino acima do capuz');
+  assert.equal(res.haloRogue.r, 0.3, 'raio do halo do assassino');
+  assert.equal(res.haloBarb.y, 1.3, 'halo do bárbaro acima da cabeça');
+  assert.equal(res.haloBarb.r, 0.3, 'raio do halo do bárbaro');
 });
 
 test('premium: disposeMixer para o mixer antigo e o animate3D o atualiza', async (t) => {
