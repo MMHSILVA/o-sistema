@@ -337,7 +337,7 @@ const SK=['#f2c6a0','#e0a878','#c98b5a','#a96a3c','#7b4a28','#4b2c18'],HR=['#1a1
 const FRAME={f_obsidiana:'#4b5563',f_chamas:'#ff6a2b',f_celestial:'#8fd3ff',f_abissal:'#7c3aed',f_eterna:'#ffd36b'},AUC={a_brisa:'#9be7ff',a_faiscas:'#ffe066',a_nevoa:'#b8b8d0',a_tempestade:'#6ea8ff',a_monarca:'#a855f7'};
 const VN={timer:'Cronômetro',gps:'GPS',foto:'Foto',quiz:'Quiz',manual:'Sem prova (50%)'},CAT={fisico:'Físico',mente:'Mente',trabalho:'Trabalho',outro:'Outro'};
 const ATTR=[['FOR','Força','+1% XP de missões físicas'],['INT','Inteligência','+1% XP de estudo e leitura'],['AGI','Agilidade','+1% de ouro'],['RES','Resistência','−1 XP na penalidade diária'],['VIT','Vitalidade','+2% de dano no chefe da dungeon'],['DIS','Disciplina','+1% XP de trabalho e outras']];
-let TOK=localStorage.getItem('st')||'',ST=null,META=null,TAB='mi',OPEN=0,MODE='login',RESET='',PHOTO=null,FX=localStorage.getItem('fx')!=='0',SUG=[],GW=null,GP=[],GT=0,BUSY=false,LEDG=null,RANK=null,RANK_LD=false,ARENA=null,ARENA_LD=false,ARK=null,SEL_GEAR=null,DELARM=0;
+let TOK=localStorage.getItem('st')||'',ST=null,META=null,TAB='mi',OPEN=0,MODE='login',RESET='',PHOTO=null,FX=localStorage.getItem('fx')!=='0',SUG=[],GW=null,GP=[],GT=0,BUSY=false,LEDG=null,RANK=null,RANK_LD=false,ARENA=null,ARENA_LD=false,ARK=null,SEL_GEAR=null,DELARM=0,MAXARM=0,MAXUID='';
 let CRE={step:1,clsIntent:'',mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura',consent:false,file:null,name:'',rpmUrl:'',rpmOff:false,level:1,rankLabel:'',titleLabel:''};
 // Criação limpa (correção 2026-12-06): CRE é estado de sessão — o
 // handler 'prof3d' copia o personagem EXISTENTE para cá (para o palco do
@@ -1705,8 +1705,8 @@ function vGuild(){const S=ST;
   <div class="w">${sech('★','Ranking de guildas','Por missões concluídas esta semana')}${GUILD.items.length?(()=>{const gs=GUILD.items.map((g,i)=>({...g,pos:i+1}));const card=g=>`<div class="dm">${g.count} membros<br>${g.score} missões · meta ${g.weeklyQuests}/${g.weeklyNeed}</div>`;const row=g=>`<div class="it rkrow${g.id===S.guildId?' me':''}"><span><b>#${g.pos}</b> ${esc(g.name)}${g.id===S.guildId?' <span class="chip">Sua guilda</span>':''} <span class="chip">Líder: ${esc(g.leaderName)}</span><div class="dm">${g.count} membros · ${g.score} missões esta semana · missão semanal ${g.weeklyQuests}/${g.weeklyNeed}</div></span>${g.id!==S.guildId?`<button data-a="guildJoin" data-id="${g.id}">Entrar</button>`:''}</div>`;return podium(gs,card)+gs.slice(3).map(row).join('')})():'<div class="dm">Nenhuma guilda ainda. Crie a primeira!</div>'}</div>`}
 function vAdmin(){if(!ST.isAdmin) return `<div class="w bd">Acesso negado.</div>`;
   return `<div class="w"><h3>Painel ADM</h3><div class="dm">Só o dono do app vê este painel. Toda ação é registrada no ledger como "admin".</div>
-  ${!ADM?'<div class="dm">Carregando jogadores...</div>':ADM.items.map(pl=>`<div class="it"><span><b>${esc(pl.name)}</b> <span class="chip">${esc(pl.clsName||pl.cls)}</span><div class="dm">Nv ${pl.level} · ${pl.gold} ouro · ${pl.xp} XP</div></span><span><button data-a="admGrant" data-uid="${pl.uid}">Dar ouro/XP</button> <button data-a="admReset" data-uid="${pl.uid}">Resetar arena</button> <button data-a="admLedger" data-uid="${pl.uid}">Ver logs</button></span></div>`).join('')}
-  </div><div class="w"><h3>Dar ouro / XP / item / nível</h3><div class="dm">Use os botões acima para dar 500 ouro e 500 XP ao jogador. Para outros valores, use o ledger do jogador.</div></div>`}
+  ${!ADM?'<div class="dm">Carregando jogadores...</div>':ADM.items.map(pl=>`<div class="it"><span><b>${esc(pl.name)}</b> <span class="chip">${esc(pl.clsName||pl.cls)}</span><div class="dm">Nv ${pl.level} · ${pl.gold} ouro · ${pl.xp} XP</div></span><span><button data-a="admGrant" data-uid="${pl.uid}">Dar ouro/XP</button> <button data-a="admMax" data-uid="${pl.uid}">Maxar</button> <button data-a="admReset" data-uid="${pl.uid}">Resetar arena</button> <button data-a="admLedger" data-uid="${pl.uid}">Ver logs</button></span></div>`).join('')}
+  </div><div class="w"><h3>Dar ouro / XP / item / nível</h3><div class="dm">Use os botões acima para dar 500 ouro e 500 XP ao jogador. O botão Maxar deixa o jogador no Nv 50, Rank S, com 1.000.000 de ouro e todos os 35 títulos — pede confirmação em dois toques. Para outros valores, use o ledger do jogador.</div></div>`}
 function vMis(){const S=ST,c=S.calc,d=S.quests.filter(q=>q.done).length;
   return `<div class="w">${sech('▤','Missões de hoje',d+'/'+S.quests.length+' concluídas · penalidade −'+c.pen+' XP · metas só mudam à meia-noite'+(S.boost?' · <b class="gd">XP em dobro ativo</b>':''))}${S.quests.map(qrow).join('')}
   <div class="add"><input id="qn" type="text" maxlength="60" placeholder="Nova missão (ex.: jogar bola, limpar a casa)" aria-label="Nome"><button class="pr" data-a="aiadd">Adicionar com IA</button></div>
@@ -1805,7 +1805,7 @@ async function flush(id){if(!GP.length)return;const pts=GP.splice(0);GT=Date.now
 async function qsend(id){const ans=[0,1,2].map(i=>{const c=document.querySelector('input[name=qa'+i+']:checked');return c?+c.value:-1});if(ans.includes(-1)){toast('Responda as 3 perguntas.',1);return}
   await doAct('quizAnswer',{id,ans});if(ST.quizOk[id])await doAct('done',{id})}
 async function dl(){try{const r=await fetch('/api/export',{headers:{Authorization:'Bearer '+TOK}}),u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download='meus-dados.json';a.click();URL.revokeObjectURL(u)}catch(e){toast('Falha ao baixar.',1)}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cw'||a==='cnext'||a==='ccls'||a==='cclsClear'||a==='c3drot'||a==='c3dretry'||a==='c3drpmretry'||a==='cawake'||a==='rpmSave'||a==='rpmExample'||a==='rpmClear'||a==='prof3d'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='arenaReconnect'||a==='arenaDisconnect'||a==='dangerGo'||a==='dangerBack'||a==='regionFight'||a==='eventJoin'||a==='eventClaim'||a==='legendaryClaim'||a==='awakenClaim'||a==='addSpec'||a==='shopBuy'||a==='shopReroll'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset,id=+d.id;if(a==='tab'||a.startsWith('m_')||a==='google'||a==='guildCreate'||a==='guildJoin'||a==='guildLeave'||a==='bossHit'||a==='seasonClaim'||a==='floorFight'||a==='streakFree'||a==='streakPaid'||a==='tradeOffer'||a==='tradeConfirm'||a==='tradeCancel'||a==='diary'||a==='admGrant'||a==='admReset'||a==='admLedger'||a==='admMax'||a==='aiadd'||a==='aiacc'||a==='aicancel'||a==='cw'||a==='cnext'||a==='ccls'||a==='cclsClear'||a==='c3drot'||a==='c3dretry'||a==='c3drpmretry'||a==='cawake'||a==='rpmSave'||a==='rpmExample'||a==='rpmClear'||a==='prof3d'||a==='awakeSkip'||a==='chooseClass'||a==='arenaStart'||a==='arenaTurn'||a==='arenaReconnect'||a==='arenaDisconnect'||a==='dangerGo'||a==='dangerBack'||a==='regionFight'||a==='eventJoin'||a==='eventClaim'||a==='legendaryClaim'||a==='awakenClaim'||a==='addSpec'||a==='shopBuy'||a==='shopReroll'||a==='ledger'||a==='export'||a==='photodel'||a==='out'||a==='outall'||a==='del'||a==='sug'||a==='acc'||a==='awake'||a==='login'||a==='register'||a==='forgot'||a==='reset')e.preventDefault();
   // Feedback imediato: o card clicado marca como selecionado NA HORA,
   // antes do re-render — o clique nunca parece perdido.
   if(['ccls','cw','cnext'].includes(a)){try{b.setAttribute('aria-pressed','true')}catch(_){}}
@@ -1855,6 +1855,31 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   else if(a==='admGrant'){try{await api('/api/admin/grant',{uid:d.uid,gold:500,xp:500});toast('500 ouro e 500 XP dados.');ADM=null;await loadAdm()}catch(x){toast(x.message,1)}}
   else if(a==='admReset'){if(confirm('Resetar a arena deste jogador?')){try{await api('/api/admin/reset-arena',{uid:d.uid});toast('Arena resetada.')}catch(x){toast(x.message,1)}}}
   else if(a==='admLedger'){try{const l=await api('/api/admin/ledger?uid='+d.uid);toast(l.items.slice(0,3).map(x=>x.note||x.type).join(' | ')||'Sem logs.')}catch(x){toast(x.message,1)}}
+  else if(a==='admMax'){
+    const now=Date.now();
+    if(MAXUID!==d.uid||!MAXARM||now-MAXARM>5000){
+      MAXUID=d.uid;MAXARM=now;
+      try{b.textContent='Toque de novo para maxar';b.style.borderColor='var(--bad)';b.style.color='var(--bad)'}catch(_){}
+      setTimeout(()=>{try{if(!document.body.contains||document.body.contains(b))b.textContent='Maxar'}catch(_){}},5000);
+      toast('Toque de novo para maxar este jogador.',1);
+    }else{
+      MAXARM=0;MAXUID='';
+      const titles=(ST.titleList||[]).map(t=>t.id);
+      try{b.disabled=true;b.textContent='Maxando…'}catch(_){}
+      let step='ouro';
+      try{
+        toast('Maxando: ouro…');
+        await api('/api/admin/grant',{uid:d.uid,gold:1000000});
+        for(let i=0;i<titles.length;i++){step='título '+(i+1)+' de '+titles.length;toast('Maxando: título '+(i+1)+' de '+titles.length+'…');await api('/api/admin/grant',{uid:d.uid,title:titles[i]})}
+        step='chefes';toast('Maxando: chefes…');
+        await api('/api/admin/grant',{uid:d.uid,clears:20});
+        step='nível 50';toast('Maxando: nível 50…');
+        await api('/api/admin/grant',{uid:d.uid,level:50});
+        toast('Jogador maxado: Nv 50, Rank S, '+titles.length+' títulos, 1.000.000 de ouro.');
+        ADM=null;await loadAdm();
+      }catch(x){toast('Falha ao maxar ('+step+'): '+x.message,1)}
+    }
+  }
   else if(a==='shopReroll')doAct('shopReroll',{})
   else if(a==='awake')awake()
   else if(a==='op'){OPEN=OPEN===id?0:id;render()}
