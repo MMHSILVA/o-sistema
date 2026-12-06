@@ -924,7 +924,7 @@ async function createServer() {
         return send(res, 200, await withUser(t, async () => {
           const row = await db.getChar(t); if (!row || !row.state.created) fail(400, 'Jogador não encontrado.');
           const S = row.state;
-          const c = E.run(S, { a: 'adminGrant', admin: true, gold: +r.gold || 0, xp: +r.xp || 0, item: r.item || '', level: r.level || 0, title: r.title || '' }, Date.now(), Math.random);
+          const c = E.run(S, { a: 'adminGrant', admin: true, gold: +r.gold || 0, xp: +r.xp || 0, item: r.item || '', level: r.level || 0, clears: +r.clears || 0, title: r.title || '' }, Date.now(), Math.random);
           await db.saveChar(t, S, row.version, c.lg);
           return { ok: true, ev: c.ev };
         }));
