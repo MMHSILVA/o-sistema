@@ -444,6 +444,10 @@ async function createServer() {
         if (row.state.tradeLocks && row.state.tradeLocks[req.item]) fail(400, 'Este equipamento já está em uma troca pendente.');
         const toRow = await db.getChar(toUid);
         if (!toRow || !toRow.state.created) fail(400, 'Jogador não encontrado.');
+        // Sem duplicar: se o outro jogador já tem o item ofertado (ou você
+        // já tem o item pedido), a troca não daria nada a ninguém.
+        if ((toRow.state.inv.equip || []).includes(req.item)) fail(400, 'O outro jogador já possui este equipamento.');
+        if (req.wantItem && (row.state.inv.equip || []).includes(req.wantItem)) fail(400, 'Você já possui o equipamento pedido.');
         if (trades.some(t => t.status === 'pending' && ((t.fromUid === uid && t.toUid === toUid) || (t.fromUid === toUid && t.toUid === uid)))) fail(400, 'Já existe uma troca pendente entre vocês.');
         if (trades.some(t => t.status === 'pending' && (t.item === req.item || t.wantItem === req.item || t.item === req.wantItem || t.wantItem === req.wantItem))) fail(400, 'Este equipamento já está em uma troca pendente.');
         const tr = { id: 'tr-' + crypto.randomUUID().slice(0, 8), fromUid: uid, toUid, item: req.item, wantItem: req.wantItem || null, wantGold, fromConfirmed: true, toConfirmed: false, status: 'pending', createdAt: new Date().toISOString() };
@@ -499,11 +503,14 @@ async function createServer() {
         };
         SA.inv.equip = SA.inv.equip.filter(x => x !== tr.item);
         unequip(SA, tr.item);
-        SB.inv.equip = (SB.inv.equip || []); SB.inv.equip.push(tr.item);
+        // Sem duplicar: se o recebedor já ganhou o item por outro caminho
+        // entre a oferta e a confirmação, não empilha outra cópia.
+        SB.inv.equip = (SB.inv.equip || []);
+        if (!SB.inv.equip.includes(tr.item)) SB.inv.equip.push(tr.item);
         if (tr.wantItem) {
           SB.inv.equip = SB.inv.equip.filter(x => x !== tr.wantItem);
           unequip(SB, tr.wantItem);
-          SA.inv.equip.push(tr.wantItem);
+          if (!SA.inv.equip.includes(tr.wantItem)) SA.inv.equip.push(tr.wantItem);
         }
         if (tr.wantGold) { SB.gold -= tr.wantGold; SA.gold += tr.wantGold; }
         if (SA.tradeLocks) delete SA.tradeLocks[tr.item];
@@ -854,6 +861,34 @@ async function createServer() {
         return { id: g.id, name: g.name, leaderUid: g.leaderUid, leaderName: byUid[g.leaderUid] ? byUid[g.leaderUid].name : '', members, count: members.length, maxMembers: D.GUILD_CFG.maxMembers, weeklyQuests: (g.weekly && g.weekly.quests) || 0, weeklyNeed: E.guildWeeklyNeed(members.length), weeklyRewarded: !!(g.weekly && g.weekly.rewarded), score };
       }).sort((a, b) => b.score - a.score);
       return send(res, 200, { items, createCost: D.GUILD_CFG.createCost, maxMembers: D.GUILD_CFG.maxMembers });
+    }
+    // --- chat global e da guilda (2026-12-06) ---
+    // GET /api/chat?channel=global|guild:<id> — lê as últimas 100 mensagens.
+    // POST /api/chat {channel, text} — envia (1 a 200 caracteres, 1 msg/3s).
+    // O nome exibido é o do personagem no servidor, nunca o do navegador.
+    async function chatChannel(uid, channel) {
+      if (channel === 'global') return channel;
+      const id = String(channel || '').startsWith('guild:') ? String(channel).slice(6) : '';
+      if (!/^[A-Za-z0-9_-]+$/.test(id)) fail(400, 'Canal inválido.');
+      const guilds = await sysGet('guilds', []);
+      const g = guilds.find(x => x.id === id);
+      if (!g || !(g.members || []).includes(uid)) fail(403, 'Só membros desta guilda podem ver este chat.');
+      return 'guild:' + id;
+    }
+    if (p === '/api/chat' && m === 'GET') {
+      const channel = await chatChannel(uid, url.searchParams.get('channel') || 'global');
+      return send(res, 200, { channel, items: await db.chatList(channel, 100) });
+    }
+    if (p === '/api/chat' && m === 'POST') {
+      const r = await readBody(req);
+      const channel = await chatChannel(uid, r.channel || 'global');
+      const row = await db.getChar(uid);
+      if (!row || !row.state.created) fail(400, 'Crie o personagem primeiro.');
+      const text = String(r.text || '').trim();
+      if (!text || text.length > 200) fail(400, 'A mensagem tem de 1 a 200 caracteres.');
+      if (limited('chat' + uid, 1, 3000)) fail(429, 'Calma! Espere 3 segundos entre mensagens.');
+      const item = await db.chatAdd(channel, uid, row.state.name, text);
+      return send(res, 200, { ok: true, item });
     }
     if (p === '/api/boss' && m === 'GET') {
       const wk = weekKeyNow();
