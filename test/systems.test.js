@@ -11,9 +11,9 @@ const T0 = Date.UTC(2026, 11, 7, 15, 0, 0);
 const DAY = 86400e3;
 const rngMid = () => 0.5;
 const fails = (fn) => assert.throws(fn, E.GameError);
-const mk = (race = 'humano', cls = 'guerreiro') => {
+const mk = (cls = 'guerreiro') => {
   const S = E.newState(T0);
-  E.run(S, { a: 'create', name: 'Jin', race, cls, avatar: {} }, T0);
+  E.run(S, { a: 'create', name: 'Jin', cls, avatar: {} }, T0);
   return S;
 };
 
@@ -114,9 +114,9 @@ const call = async (m, p, body, tok) => {
 test.before(async () => { const s = await createServer(); srv = s.server; await new Promise(r => srv.listen(0, r)); base = 'http://127.0.0.1:' + srv.address().port; });
 test.after(() => srv.close());
 
-async function user(email, name, cls = 'guerreiro', race = 'humano') {
+async function user(email, name, cls = 'guerreiro') {
   const t = (await call('POST', '/api/auth/register', { email, pass: 'senha-forte-1' })).j.token;
-  await call('POST', '/api/act', { a: 'create', name, race, cls, avatar: {} }, t);
+  await call('POST', '/api/act', { a: 'create', name, cls, avatar: {} }, t);
   return t;
 }
 test('servidor: guilda criada, membros entram, missão semanal recompensa todos', async () => {

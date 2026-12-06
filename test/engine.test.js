@@ -24,8 +24,8 @@ test('classe inválida e nome curto são recusados', () => {
 });
 test('missão sem prova rende 50% e gera lançamento', () => {
   const S = mk(); act(S, { a: 'add', name: 'Arrumar a casa', xp: 40 });
-  const q = S.quests.at(-1), c = act(S, { a: 'done', id: q.id });
-  assert.equal(q.earned, 20); assert.equal(S.xp, 20); assert.equal(c.lg.length, 1); assert.equal(c.lg[0].xp, 20);
+  const q = S.quests.at(-1), c = act(S, { a: 'done', id: q.id }, T0, () => 0.9); // rng 0,9: sem drop de equipamento (o drop é aleatório e adicionaria um 2º lançamento)
+  assert.equal(q.earned, 20); assert.equal(S.xp, 20); assert.equal(c.lg.length, 1); assert.equal(c.lg[0].xp, 20); // 40 × 50% (sem prova; sem bônus de raça)
 });
 test('não conclui duas vezes (sem recompensa duplicada)', () => {
   const S = mk(); act(S, { a: 'add', name: 'Arrumar a casa', xp: 40 });

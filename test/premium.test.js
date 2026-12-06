@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), vm = 
 const E = require('../lib/engine');
 const { createServer } = require('../server');
 
-// V2.3.2 — Modelos premium (KayKit, CC0) para TODAS as classes e raças.
+// V2.3.2 — Modelos premium (KayKit, CC0) para TODAS as classes.
 // GLBs VENDADOS em 2026-12-06 a partir do ZIP baixado pelo navegador,
 // com aprovação do Marcelo depois de dois avisos de segurança. Estes
 // testes cobrem: config no servidor (um modelo por classe-base,
@@ -467,89 +467,63 @@ test('premium: findBoneByRole acha os ossos KayKit por nome exato e por normaliz
   assert.equal(res.nulo, null, 'modelo nulo devolve null');
 });
 
-test('premium: applyRaceToPremium tinta FORTE, acende emissivo da raça e prende chifres + broche (Demônio)', async (t) => {
+test('premium: o modelo não recebe tint nenhum — só o palco segue a classe', async (t) => {
+  // (reescrito 2026-12-06: raças removidas — applyRaceToPremium não existe
+  // mais. O GLB chega pronto, com a textura viva da classe, e nada é
+  // aplicado por cima. A cor do palco — anel, portal, luz — segue a
+  // classe pretendida.)
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const ctx = makeCtx(base, {});
   await ctx.run(bootPremiumCtx());
   const res = await ctx.runMore(`;(async()=>{
     const o={};
+    o.hasApplyRace=typeof applyRaceToPremium!=='undefined'||typeof applyRaceToModel!=='undefined';
+    o.hasPremiumRace=typeof PREMIUM_RACE!=='undefined';
+    // O boot do stub nem sempre deixa a cena pronta — cria uma cena mínima
+    // aqui (o que o teste mede é o updateStageFX, não o boot).
+    if(!C3D.scene){
+      C3D.scene=new THREE.Scene();
+      C3D.camera=new THREE.PerspectiveCamera(42,1,.1,100);
+      const pl=new THREE.PointLight(stageClassColor(),2.5,7); pl.position.set(0,2.2,1.6);
+      C3D.scene.add(pl); C3D.stageLight=pl;
+    }
+    o.sceneReady=!!C3D.scene;
     C3D.group=globalThis.__t.fakePremium(); C3D.premium=true;
-    CRE.race='demonio';
-    const pr=PREMIUM_RACE.demonio;
-    applyRaceToPremium();
-    const skin=globalThis.__t.skinMat, out=globalThis.__t.outfitMat, eye=globalThis.__t.eyeMat;
-    o.skin={r:skin.color.r,g:skin.color.g,b:skin.color.b};
-    o.out={r:out.color.r,g:out.color.g,b:out.color.b};
-    o.skinEm={em:skin.emissive.getHexString(),int:skin.emissiveIntensity};
-    o.outEm={em:out.emissive.getHexString(),int:out.emissiveIntensity};
-    o.eye={em:eye.emissive.getHexString(),int:eye.emissiveIntensity};
-    o.tint=pr.tint; o.emissive=pr.emissive; o.emInt=pr.emissiveIntensity; o.eyeGlow=RACE_FX.demonio.eyeGlow;
-    const head=C3D.group.getObjectByName('mixamorig:Head');
-    const horns=head.children.filter(c=>c.type==='Mesh'&&c.geometry&&c.geometry.type==='ConeGeometry');
-    o.horns=horns.length;
-    o.hornX=horns.map(c=>c.position.x);
-    o.raceParts=(C3D.raceParts||[]).length;
-    const brooch=(C3D.raceParts||[]).find(c=>c.geometry&&c.geometry.type==='OctahedronGeometry');
-    o.brooch=brooch?1:0;
-    o.broochEm=brooch?{em:brooch.material.emissive.getHexString(),int:brooch.material.emissiveIntensity}:null;
-    return o;
-  })()`);
-  const close = (a, b) => Math.abs(a - b) < 0.01;
-  assert.ok(close(res.skin.r, res.tint.r) && close(res.skin.g, res.tint.g) && close(res.skin.b, res.tint.b), 'pele multiplicada pelo tint FORTE do Demônio (PREMIUM_RACE — o tint fraco do RACE_FX era invisível)');
-  assert.ok(close(res.out.r, res.tint.r) && close(res.out.g, res.tint.g) && close(res.out.b, res.tint.b), 'roupa com o mesmo tint forte');
-  assert.equal(res.skinEm.em, res.emissive.replace('#', ''), 'pele com emissivo na cor da raça');
-  assert.equal(res.skinEm.int, res.emInt, 'emissivo da raça com a intensidade do PREMIUM_RACE');
-  assert.equal(res.outEm.em, res.emissive.replace('#', ''), 'roupa com emissivo na cor da raça');
-  assert.equal(res.eye.em, res.eyeGlow.replace('#', ''), 'olhos com brilho na cor da raça');
-  assert.equal(res.eye.int, 0.9, 'brilho dos olhos com intensidade 0.9');
-  assert.equal(res.horns, 2, 'Demônio ganha 2 chifres presos à cabeça');
-  assert.ok(res.hornX.every(x => Math.abs(x) >= 0.58), 'chifres FORA do capuz (x ±0,58 ou mais — antes ±0,32, enterrados dentro)');
-  assert.equal(res.brooch, 1, 'broche luminoso no peito');
-  assert.equal(res.broochEm.em, 'e5484d', 'broche com emissivo vermelho do Demônio');
-  assert.equal(res.broochEm.int, 1, 'broche brilha com intensidade 1');
-  assert.equal(res.raceParts, 3, 'raceParts guarda as 3 peças (2 chifres + broche)');
-});
-
-test('premium: applyRaceToPremium dá a cada raça um visual distinto (tint + emissivo + acessório)', async (t) => {
-  const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
-  const base = 'http://127.0.0.1:' + server.address().port;
-  const ctx = makeCtx(base, {});
-  await ctx.run(bootPremiumCtx());
-  const res = await ctx.runMore(`;(async()=>{
-    const o={};
-    for(const race of ['humano','elfo','demonio','celestial','sombra']){
-      C3D.group=globalThis.__t.fakePremium(); C3D.premium=true;
-      CRE.race=race;
-      applyRaceToPremium();
-      const skin=globalThis.__t.skinMat;
-      const brooch=(C3D.raceParts||[]).find(c=>c.geometry&&c.geometry.type==='OctahedronGeometry');
-      o[race]={
-        skin:[skin.color.r,skin.color.g,skin.color.b].map(v=>+v.toFixed(2)).join(','),
-        skinEm:skin.emissive.getHexString(),
-        acc:(C3D.raceParts||[]).filter(c=>c.geometry&&c.geometry.type!=='OctahedronGeometry').map(c=>c.geometry.type).join(','),
-        brooch:brooch?1:0,
-        broochEm:brooch?brooch.material.emissive.getHexString():'null'
+    o.skinBefore=globalThis.__t.skinMat.color.getHexString();
+    o.perClass={};
+    for(const cls of ['mago','guerreiro','assassino','paladino','guardiao']){
+      CRE.clsIntent=cls;
+      updateStageFX();
+      let ring=null;
+      C3D.fx.traverse(m=>{if(m.type==='Mesh'&&m.geometry.type==='TorusGeometry'&&m.geometry.args[0]===.75)ring=m.material.color.getHexString()});
+      o.perClass[cls]={
+        skin:globalThis.__t.skinMat.color.getHexString(),
+        skinEm:globalThis.__t.skinMat.emissive.getHexString(),
+        skinEmInt:globalThis.__t.skinMat.emissiveIntensity,
+        eyeEm:globalThis.__t.eyeMat.emissive.getHexString(),
+        ring,
+        light:C3D.stageLight?C3D.stageLight.color.getHexString():null,
+        raceParts:('raceParts' in C3D),
       };
     }
     return o;
   })()`);
-  const skins = ['humano', 'elfo', 'demonio', 'celestial', 'sombra'].map(r => res[r].skin);
-  assert.equal(new Set(skins).size, 5, 'as 5 raças têm tint diferente');
-  const ems = ['humano', 'elfo', 'demonio', 'celestial', 'sombra'].map(r => res[r].skinEm);
-  assert.equal(new Set(ems).size, 5, 'as 5 raças têm emissivo diferente');
-  assert.equal(res.humano.skin, '1,1,1', 'Humano neutro (sem tint)');
-  assert.equal(res.humano.skinEm, '000000', 'Humano sem emissivo');
-  assert.equal(res.elfo.acc, 'ConeGeometry,ConeGeometry', 'Elfo ganha 2 orelhas');
-  assert.equal(res.demonio.acc, 'ConeGeometry,ConeGeometry', 'Demônio ganha 2 chifres');
-  assert.equal(res.celestial.acc, 'TorusGeometry', 'Celestial ganha halo');
-  assert.equal(res.sombra.acc, '', 'Sombra não tem acessório de cabeça');
-  for (const r of ['humano', 'elfo', 'demonio', 'celestial', 'sombra']) assert.equal(res[r].brooch, 1, r + ': broche no peito');
-  assert.equal(res.humano.broochEm, '3aa0ff', 'broche do Humano azul');
-  assert.equal(res.elfo.broochEm, '2fbf71', 'broche do Elfo verde');
-  assert.equal(res.demonio.broochEm, 'e5484d', 'broche do Demônio vermelho');
-  assert.equal(res.celestial.broochEm, 'e6b422', 'broche do Celestial dourado');
-  assert.equal(res.sombra.broochEm, 'a855f7', 'broche da Sombra roxo');
+  assert.equal(res.sceneReady, true, 'cena pronta para o updateStageFX');
+  assert.equal(res.hasApplyRace, false, 'applyRaceToPremium/applyRaceToModel não existem mais');
+  assert.equal(res.hasPremiumRace, false, 'PREMIUM_RACE não existe mais');
+  assert.equal(res.skinBefore, 'ffffff', 'o modelo falso começa branco (textura original)');
+  const colors = { mago: '3b82f6', guerreiro: 'e5484d', assassino: 'a855f7', paladino: 'e6b422', guardiao: '2fbf71' };
+  for (const [cls, color] of Object.entries(colors)) {
+    const c = res.perClass[cls];
+    assert.equal(c.skin, 'ffffff', cls + ': o modelo não recebe tint (pele intacta)');
+    assert.equal(c.skinEm, '000000', cls + ': o modelo não recebe emissivo');
+    assert.equal(c.skinEmInt, 0, cls + ': emissivo zerado no modelo');
+    assert.equal(c.eyeEm, '000000', cls + ': olhos sem brilho de raça');
+    assert.equal(c.ring, color, cls + ': o anel do palco é da cor da classe');
+    assert.equal(c.light, color, cls + ': a luz do palco é da cor da classe');
+    assert.equal(c.raceParts, false, cls + ': sem raceParts no palco');
+  }
 });
 
 test('premium: attachPremiumGear prende uma adaga em cada mão (e nada sem arma/modelo)', async (t) => {
@@ -620,44 +594,6 @@ test('premium: attachPremiumGear prende espada+escudo do paladino (defaultGear) 
   assert.equal(res.guerreiro, true, 'guerreiro com espada equipada');
   assert.equal(res.espada2H, 1, 'espada 2H na mão direita');
   assert.equal(res.maoEsquerdaVazia, 0, 'espada 2H não duplica na esquerda');
-});
-
-test('premium: applyRaceToPremium usa os offsets de cada modelo (halo acima do chapéu/elmo, fora dele)', async (t) => {
-  const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
-  const base = 'http://127.0.0.1:' + server.address().port;
-  const ctx = makeCtx(base, {});
-  await ctx.run(bootPremiumCtx());
-  const res = await ctx.runMore(`;(async()=>{
-    const o={};
-    CRE.race='celestial';
-    const haloDe=(file)=>{
-      C3D.group=globalThis.__t.fakePremium(); C3D.premium=true; C3D.premiumFile=file;
-      applyRaceToPremium();
-      const head=C3D.group.getObjectByName('mixamorig:Head');
-      const halo=head.children.find(c=>c.geometry&&c.geometry.type==='TorusGeometry');
-      return halo?{y:halo.position.y,r:halo.geometry.args[0]}:null;
-    };
-    // Mago: halo acima da ponta do chapéu (y 1.85, raio 0.30).
-    o.haloMago=haloDe('mage.glb');
-    // Cavaleiro: halo acima do elmo (y 1.35, raio 0.30) — antes era
-    // y 0.45, DENTRO do elmo (elmo vai até y 2,31).
-    o.haloKnight=haloDe('knight.glb');
-    // Assassino: halo acima do capuz (y 1.15, raio 0.30).
-    o.haloRogue=haloDe('rogue_hooded.glb');
-    // Bárbaro: halo acima da cabeça (y 1.30, raio 0.30).
-    o.haloBarb=haloDe('barbarian.glb');
-    return o;
-  })()`);
-  // (objetos criados no contexto VM têm protótipo diferente — comparar
-  // por campo, não por deepStrictEqual)
-  assert.equal(res.haloMago.y, 1.85, 'halo do mago acima do chapéu');
-  assert.equal(res.haloMago.r, 0.3, 'raio do halo do mago');
-  assert.equal(res.haloKnight.y, 1.35, 'halo do cavaleiro acima do elmo');
-  assert.equal(res.haloKnight.r, 0.3, 'raio do halo do cavaleiro');
-  assert.equal(res.haloRogue.y, 1.15, 'halo do assassino acima do capuz');
-  assert.equal(res.haloRogue.r, 0.3, 'raio do halo do assassino');
-  assert.equal(res.haloBarb.y, 1.3, 'halo do bárbaro acima da cabeça');
-  assert.equal(res.haloBarb.r, 0.3, 'raio do halo do bárbaro');
 });
 
 test('premium: disposeMixer para o mixer antigo e o animate3D o atualiza', async (t) => {
@@ -731,6 +667,9 @@ test('premium: loadPremium falha sem o GLB; com o GLB, o stub não tem GLTFLoade
   assert.ok(rs.indexOf('loadPremium') !== -1 && rs.indexOf('loadPremium') < rs.indexOf('rpmStageUrls'), 'refreshStage tenta o premium antes do RPM');
   // Fonte: no premium (qualquer classe), a arma em exposição some (já está na mão).
   assert.match(code, /if\(cls&&!C3D\.premium\)/, 'arma em exposição some em qualquer classe premium');
-  // Fonte: a raça despacha para o ramo premium.
-  assert.match(fnSrc('applyRaceToModel'), /applyRaceToPremium/, 'applyRaceToModel despacha para o premium');
+  // Fonte: nada de raça no palco — sem PREMIUM_RACE, sem applyRaceTo*.
+  // (Os nomes só aparecem em comentários "REMOVIDO" — o que não pode
+  // existir é definição ou uso.)
+  assert.doesNotMatch(code, /const PREMIUM_RACE|PREMIUM_RACE\[|applyRaceTo\w+\(/, 'nenhuma definição ou uso de tint/acessório de raça');
+  assert.equal(typeof applyRaceToPremium, 'undefined', 'applyRaceToPremium não existe');
 });

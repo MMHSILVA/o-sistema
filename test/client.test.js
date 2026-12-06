@@ -2,8 +2,8 @@ process.env.DB_FILE = ':memory:'; process.env.SECRET = 'x'; delete process.env.D
 const test = require('node:test'), assert = require('node:assert/strict'), vm = require('node:vm'), fs = require('fs'), path = require('path');
 const { createServer } = require('../server');
 
-test('a interface renderiza todas as telas e executa as ações contra o servidor', async () => {
-  const { server } = await createServer(); await new Promise(r => server.listen(0, r));
+test('a interface renderiza todas as telas e executa as ações contra o servidor', async (t) => {
+  const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
   const code = /<script>([\s\S]*)<\/script>/.exec(html)[1];
@@ -26,11 +26,17 @@ test('a interface renderiza todas as telas e executa as ações contra o servido
     const out={};
     out.create=$('app').innerHTML; 
     const click=async(a,data={})=>{const b={dataset:{a,...data},disabled:false};await document_handlers.click({target:{closest:()=>b},preventDefault(){}});await wait(60)};
-    CRE.name='Jin';CRE.cls='mago';render();out.createMage=$('app').innerHTML;
-    await click('awake');await wait(200);
+    CRE.name='Jin';CRE.step=3;CRE.clsIntent='mago';render();out.createMage=$('app').innerHTML;
+    // O assistente cria com clsIntent (preview); para testar as telas com
+    // classe, este teste usa o caminho legado da API (cls na criação), que
+    // continua suportado pelo servidor. O fluxo do assistente é coberto em
+    // test/create3d.test.js (cawake).
+    await doAct('create',{name:'Jin',cls:'mago',avatar:{mode:'manual',skin:1,hair:1,style:0,eyes:0,outfit:'armadura',consent:false}});await wait(200);
     out.created=ST&&ST.created;
     out.tabs={};
-    for(const t of ['pf','mi','du','so','lo','ct']){TAB=t;render();out.tabs[t]=$('app').innerHTML}
+    for(const t of ['pf','hb','mi','du','so','lo','ct']){TAB=t;render();out.tabs[t]=$('app').innerHTML}
+    TAB='rk';render();await wait(400);out.tabs.rk=$('app').innerHTML;
+    TAB='ar';render();await wait(400);out.tabs.ar=$('app').innerHTML;
     await click('add');  // nome vazio deve dar erro tratado, sem quebrar
     $('qn').value='Arrumar a mesa';$('qx').value='30';$('qc').value='outro';$('qv').value='manual';TAB='mi';await click('add');
     const q=ST.quests.at(-1);await click('finish',{id:q.id});
@@ -50,6 +56,11 @@ test('a interface renderiza todas as telas e executa as ações contra o servido
   assert.match(out.create, /O Despertar/); assert.match(out.createMage, /Mago/);
   assert.equal(out.created, true);
   assert.match(out.tabs.pf, /Atributos/); assert.match(out.tabs.pf, /Rank E/); assert.match(out.tabs.mi, /Missões de hoje/); assert.match(out.tabs.du, /Rei Goblin/);
+  assert.match(out.tabs.hb, /Habilidades/); assert.match(out.tabs.hb, /Projétil Arcano/); assert.match(out.tabs.hb, /SP disponível/);
+  assert.match(out.tabs.rk, /Ranking online/);
+  assert.match(out.tabs.ar, /Arena PvP/); assert.match(out.tabs.ar, /Adversários/); assert.doesNotMatch(out.tabs.ar, /BOT/); assert.match(out.tabs.ar, /Desafiar/); assert.match(out.tabs.ar, /Ranking da arena/);
+  assert.match(out.tabs.rk, /pod/); assert.match(out.tabs.ar, /pod/); assert.match(out.tabs.ar, /ti/);
+  assert.doesNotMatch(Object.values(out.tabs).join(''), /BOT/);
   assert.match(out.tabs.so, /Exército das sombras/); assert.match(out.tabs.lo, /Moldura Obsidiana/); assert.match(out.tabs.ct, /Excluir minha conta/);
   assert.ok(out.xp > 0); assert.equal(out.done, true);
   assert.match(out.timerPanel, /Cronômetro/); assert.equal(out.running, true);
@@ -57,5 +68,4 @@ test('a interface renderiza todas as telas e executa as ações contra o servido
   assert.match(out.ledger, /Arrumar a mesa/);
   assert.match(out.avatar, /<svg/); assert.equal((out.badges.match(/<svg/g) || []).length, 6);
   assert.doesNotMatch(Object.values(out.tabs).join(''), /undefined|NaN|\[object/);
-  server.close();
 });
