@@ -253,8 +253,9 @@ test('premium: legenda do palco mostra o título (sem "undefined")', () => {
   // esc(), aplicado na STRING devolvida — a legenda mostrava "undefined"
   // ("...Rank E · undefined · 3D realista"). O `.n` tem que ser aplicado
   // no objeto, ANTES do esc().
-  assert.match(html, /esc\(\(\(ST\.titleList\|\|\[\]\)\.find\(t=>t\.id===ST\.title\)\|\|\{n:''\}\)\.n\)/, 'o .n é aplicado no objeto, antes do esc()');
-  assert.doesNotMatch(html, /esc\(\(ST\.titleList\|\|\[\]\)\.find\(t=>t\.id===ST\.title\)\|\|\{n:''\}\)\.n/, 'o padrão bugado (esc() antes do .n) não existe mais');
+  assert.match(html, /titleChip\(\(\(ST\.titleList\|\|\[\]\)\.find\(t=>t\.id===ST\.title\)\)\)/, 'a legenda usa titleChip() para o título');
+  assert.match(html, /function titleChip\(t\)[\s\S]*?esc\(\(t\|\|\{n:''\}\)\.n\)/, 'titleChip aplica .n no objeto, antes do esc()');
+  assert.doesNotMatch(html, /esc\(\(\(ST\.titleList\|\|\[\]\)\.find\(t=>t\.id===ST\.title\)\|\|\{n:''\}\)\.n/, 'o padrão bugado (esc() antes do .n) não existe mais');
 });
 
 // ---------- 3. cliente: stub de THREE + modelo premium falso ----------

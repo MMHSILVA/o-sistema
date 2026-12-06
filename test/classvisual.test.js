@@ -155,11 +155,15 @@ async function register(base, email) {
 // Sobe o cliente com o THREE stub e um RPM falso (ossos Head/ombros/coluna
 // e materiais Wolf3D_Skin/Outfit_Top/Eye, como no GLB vendado de verdade).
 async function bootWithFakeRPM(t, base, email, width) {
+  // (reescrito 2026-12-06: na criação o RPM de exemplo nunca carrega —
+  // sem classe, o palco mostra só cenário e runas; com classe, o modelo
+  // premium da classe. O stub aqui simula o PREMIUM, não o RPM: o boot
+  // define a intenção 'mago' e o loadPremium falso instala o modelo.)
   const r = await register(base, email);
   const ctx = makeCtx(base, { st: r.token }, width || 390, false);
   const out = await ctx.run(`;(async()=>{
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
-    let loads=0;
+    let loads=0, ploads=0;
     let skinMat, outfitMat, eyeMat;
     function fakeRPM(){
       const g=new THREE.Group();
@@ -175,6 +179,7 @@ async function bootWithFakeRPM(t, base, email, width) {
       return g;
     }
     loadRPM=async u=>{loads++; C3D.rpm=true; C3D.rpmUrl=u; C3D.group=fakeRPM(); updateStageFX(); return true};
+    loadPremium=async u=>{ploads++; C3D.premium=true; C3D.premiumUrl=u; C3D.group=fakeRPM(); C3D.rpm=false; C3D.rpmUrl=''; updateStageFX(); return true};
     await wait(600);
     if(!scripts[0]) throw new Error('o boot não criou o script do Three.js (a criação não renderizou a tempo)');
     // Só AGORA o THREE existe: se ele já estivesse definido no boot, o
@@ -183,13 +188,14 @@ async function bootWithFakeRPM(t, base, email, width) {
     skinMat=new THREE.MeshStandardMaterial({name:'Wolf3D_Skin',color:'#ffffff'});
     outfitMat=new THREE.MeshStandardMaterial({name:'Wolf3D_Outfit_Top',color:'#ffffff'});
     eyeMat=new THREE.MeshStandardMaterial({name:'Wolf3D_Eye',color:'#ffffff'});
+    CRE.clsIntent='mago';
     scripts[0]._h.load(); await wait(150);
     const o={};
-    o.booted=!!C3D.renderer; o.rpm=C3D.rpm; o.loads=loads;
+    o.booted=!!C3D.renderer; o.rpm=C3D.rpm; o.premium=C3D.premium; o.loads=loads; o.ploads=ploads;
     o.group=C3D.group;
     o.skinMat=skinMat; o.outfitMat=outfitMat; o.eyeMat=eyeMat;
     // expõe os controles para os testes
-    globalThis.__t={skinMat,outfitMat,eyeMat,get loads(){return loads}};
+    globalThis.__t={skinMat,outfitMat,eyeMat,get loads(){return loads},get ploads(){return ploads}};
     return o;
   })()`);
   return { ctx, out };
@@ -251,7 +257,8 @@ test('visual por classe: palco do Mago — anel, portal, emblema, luz e partícu
   const base = 'http://127.0.0.1:' + server.address().port;
   const { ctx, out } = await bootWithFakeRPM(t, base, 'cv1@teste.com');
   assert.equal(out.booted, true);
-  assert.equal(out.rpm, true);
+  assert.equal(out.premium, true, 'o boot com intenção de Mago carregou o modelo premium');
+  assert.equal(out.rpm, false, 'na criação não há RPM — só o modelo premium da classe');
   const res = await ctx.runMore(`;(async()=>{
     CRE.clsIntent='mago'; updateStageFX();
     const o={};
@@ -288,11 +295,14 @@ test('visual por classe: palco do Mago — anel, portal, emblema, luz e partícu
   assert.equal(res.rimLight, '3b82f6', 'a luz de contorno acompanha a troca de classe');
   assert.equal(res.hasRaceLight, false, 'sem raceLight no palco');
   assert.equal(res.hasRaceParts, false, 'sem raceParts no palco');
-  assert.equal(res.skinHex, 'ffffff', 'o RPM não recebe tint nenhum — a pele fica a original');
+  assert.equal(res.skinHex, 'ffffff', 'o modelo premium não recebe tint nenhum — a pele fica a original');
 });
 
 // ---------- 2. palco do Guerreiro e troca de classe ----------
-test('visual por classe: palco do Guerreiro é vermelho/laranja; trocar de classe repinta tudo sem recarregar o GLB', async (t) => {
+// (reescrito 2026-12-06: cada classe tem seu próprio modelo premium, então
+// trocar de classe RECARREGA o GLB (um por classe); só repetir a mesma
+// classe não recarrega. O anel, as partículas e a luz repintam junto.)
+test('visual por classe: palco do Guerreiro é vermelho/laranja; trocar de classe troca o modelo premium e repinta tudo; mesma classe não recarrega', async (t) => {
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const { ctx } = await bootWithFakeRPM(t, base, 'cv2@teste.com');
@@ -304,24 +314,33 @@ test('visual por classe: palco do Guerreiro é vermelho/laranja; trocar de class
     o.warRing=ringHex();
     o.warParts=C3D.parts.material.color.getHexString();
     o.warLight=C3D.stageLight.color.getHexString();
-    const loadsBefore=__t.loads;
+    o.loadsBefore=__t.ploads;
     const groupBefore=C3D.group;
     CRE.clsIntent='assassino'; await refreshStage(); await wait(50);
-    o.loadsAfter=__t.loads;
+    o.loadsAfter=__t.ploads;
     o.sameGroup=C3D.group===groupBefore;
     o.rogueRing=ringHex();
     o.rogueParts=C3D.parts.material.color.getHexString();
     o.rogueLight=C3D.stageLight.color.getHexString();
+    const groupRogue=C3D.group;
+    const loadsRogue=__t.ploads;
+    CRE.clsIntent='assassino'; await refreshStage(); await wait(50);
+    o.loadsSameClass=__t.ploads;
+    o.sameGroupSameClass=C3D.group===groupRogue;
+    o.loadsRogue=loadsRogue;
     return o;
   })()`);
   assert.equal(res.warRing, 'e5484d', 'anel do Guerreiro vermelho');
   assert.equal(res.warParts, 'ff6b35', 'partículas do Guerreiro são brasas laranja');
   assert.equal(res.warLight, 'e5484d', 'luz do palco vermelha');
-  assert.equal(res.loadsAfter, 1, 'nenhuma troca de classe recarregou o GLB');
-  assert.equal(res.sameGroup, true, 'é o mesmo modelo — só a cor mudou');
+  assert.equal(res.loadsBefore, 1, 'só o boot carregou o premium até aqui');
+  assert.equal(res.loadsAfter, 2, 'trocar de classe carregou o modelo premium da nova classe');
+  assert.equal(res.sameGroup, false, 'cada classe tem seu próprio modelo — o grupo trocou');
   assert.equal(res.rogueRing, 'a855f7', 'anel do Assassino roxo após a troca');
   assert.equal(res.rogueParts, 'a855f7', 'partículas do Assassino roxas');
   assert.equal(res.rogueLight, 'a855f7', 'luz do palco roxa após a troca');
+  assert.equal(res.loadsSameClass, res.loadsRogue, 'repetir a mesma classe não recarrega o GLB');
+  assert.equal(res.sameGroupSameClass, true, 'mesma classe, mesmo modelo');
 });
 
 // ---------- 3. cenário Dark Fantasy do Mago ----------
@@ -415,10 +434,13 @@ test('visual por classe: GLB falha → procedural com armadura da classe, sem ch
   const ctx = makeCtx(base, { st: rr.token }, 390, false);
   const res = await ctx.run(`;(async()=>{
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
-    loadRPM=async u=>false; // GLB sempre falha
+    loadRPM=async u=>false; // GLB sempre falha (na criação o RPM nem é chamado)
     await wait(600);
     if(!scripts[0]) throw new Error('o boot não criou o script do Three.js (a criação não renderizou a tempo)');
     THREE=makeThreeStub(GEO,MATS);
+    // Com intenção de classe, o boot tenta o premium: sem GLTFLoader no
+    // stub ele falha e cai direto para o procedural (o RPM não é tentado).
+    CRE.clsIntent='mago';
     scripts[0]._h.load(); await wait(150);
     const o={};
     o.rpmFailed=C3D.rpmFailed; o.isRpm=C3D.rpm;
@@ -443,7 +465,7 @@ test('visual por classe: GLB falha → procedural com armadura da classe, sem ch
     o.palRing=ms.filter(m=>m.geometry.type==='TorusGeometry'&&m.geometry.args[0]===.75).map(m=>m.material.color.getHexString());
     return o;
   })()`);
-  assert.equal(res.rpmFailed, true, 'GLB falhou e foi registrado');
+  assert.equal(res.rpmFailed, false, 'na criação o RPM nem é tentado — o premium falhou e caiu direto para o procedural');
   assert.equal(res.isRpm, false, 'caiu para o procedural');
   assert.equal(res.magoHorns, 0, 'procedural Mago não tem chifre nem orelha');
   assert.equal(res.magoSkin, true, 'a pele do procedural é a fixa SK[1], sem tint');
