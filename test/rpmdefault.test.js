@@ -3,8 +3,10 @@ const test = require('node:test'), assert = require('node:assert/strict'), vm = 
 const { createServer } = require('../server');
 
 // V2.3 — RPM como modelo PRINCIPAL + performance da criação.
-// 1. O palco 3D abre com o avatar realista de exemplo (Aventureiro) por
-//    padrão — não mais com o procedural simples.
+// 1. (reescrito 2026-12-06) O palco 3D da criação NÃO abre com
+//    personagem: sem classe pretendida, mostra só cenário e runas; com
+//    classe, mostra o modelo premium dela. O RPM de exemplo nunca carrega
+//    na criação — só existe no Perfil (rpmStageUrl/rpmSaveUrl).
 // 2. Performance: trocar de classe/opção era lento e às vezes a troca nem
 //    acontecia. Causas encontradas no código:
 //    (a) refreshStage() descartava a troca feita durante um carregamento
@@ -134,8 +136,8 @@ test('rpm padrão: rpmStageUrl, geração, debounce e evoScale existem no códig
   assert.match(html, /a armadura e os equipamentos continuam no modelo do Sistema/);
 });
 
-// ---------- 1. RPM é o padrão ----------
-test('rpm padrão: o palco carrega o exemplo Aventureiro sem o jogador fazer nada', async (t) => {
+// ---------- 1. sem classe, o palco não carrega personagem ----------
+test('rpm padrão: sem classe pretendida, o palco da criação não carrega personagem nenhum — só cenário e runas', async (t) => {
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const r = await register(base, 'rpd1@teste.com');
@@ -149,6 +151,7 @@ test('rpm padrão: o palco carrega o exemplo Aventureiro sem o jogador fazer nad
     o.defaultUrl=rpmStageUrl();
     o.loads=rpmLoads.slice();
     o.rpmUrl=C3D.rpmUrl; o.isRpm=C3D.rpm;
+    o.group=C3D.group;
     o.stage=stageHTML();
     o.urls=rpmStageUrls();
     o.saveUrl=rpmSaveUrl();
@@ -156,12 +159,13 @@ test('rpm padrão: o palco carrega o exemplo Aventureiro sem o jogador fazer nad
     return o;
   })()`);
   assert.equal(out.defaultUrl, LOCAL1, 'sem URL própria, o palco usa o GLB local vendado do Aventureiro primeiro');
-  assert.equal(out.loads[0], LOCAL1, 'o primeiro carregamento do palco é o GLB local do RPM de exemplo');
-  assert.equal(out.rpmUrl, LOCAL1);
-  assert.equal(out.isRpm, true);
+  assert.equal(out.loads.length, 0, 'sem classe pretendida, nenhum carregamento aconteceu no boot');
+  assert.equal(out.rpmUrl, '');
+  assert.equal(out.isRpm, false);
+  assert.equal(out.group, null, 'nenhum modelo no palco — só cenário e runas');
   assert.equal(out.effDefault, true, 'local primeiro, remoto como fallback, e o que vai para o servidor continua sendo a URL remota');
   assert.equal(JSON.stringify(out.urls), JSON.stringify([LOCAL1, GOOD]), 'ordem: local primeiro, remoto como fallback');
-  assert.match(out.stage, /Modelo 3D realista \(Ready Player Me\) — padrão no palco/);
+  assert.match(out.stage, /Escolha uma classe para ver o modelo 3D dela no palco/, 'a legenda avisa que falta escolher a classe');
 });
 
 // ---------- 2. trocar de exemplo ----------
@@ -199,6 +203,9 @@ test('rpm padrão: trocar para o exemplo Heroína no Perfil funciona e o palco u
 
 // ---------- 3. token: a troca mais recente vence ----------
 test('performance: duas trocas de avatar em sequência — a última vence, não a mais lenta', async (t) => {
+  // (reescrito 2026-12-06: o boot da criação não carrega mais o exemplo —
+  // sem classe, nenhum carregamento acontece. As trocas aqui usam URLs
+  // próprias (não exemplos), que carregam sozinhas, sem fallback.)
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const r = await register(base, 'rpd3@teste.com');
@@ -208,29 +215,32 @@ test('performance: duas trocas de avatar em sequência — a última vence, não
     const applied=[], pending=[];
     loadRPM=async u=>{ const myGen=C3D.rpmGen; let res; const p=new Promise(r=>{res=r}); pending.push({u,res}); await p; if(myGen!==C3D.rpmGen) return false; applied.push(u); C3D.rpm=true; C3D.rpmUrl=u; C3D.group=new THREE.Group(); updateStageFX(); return true; };
     await wait(400);
-    // resolve o carregamento do boot (exemplo padrão)
-    pending[0].res(); await wait(50);
     const o={};
+    o.bootLoads=pending.length; // 0 — sem classe, o boot não carrega nada
     o.bootApplied=applied.slice();
     // troca A (lenta) e, antes dela terminar, troca B (rápida)
-    CRE.rpmUrl=GOOD; const p1=refreshStage();
-    CRE.rpmUrl=GOOD2; const p2=refreshStage();
+    const U1='https://models.readyplayer.me/aaaa1111.glb';
+    const U2='https://models.readyplayer.me/bbbb2222.glb';
+    CRE.rpmUrl=U1; const p1=refreshStage();
+    CRE.rpmUrl=U2; const p2=refreshStage();
     pending[1].res(); await p2; await wait(20);
     pending[0].res(); await p1; await wait(20);
     o.applied=applied.slice();
     o.rpmUrl=C3D.rpmUrl;
     return o;
   })()`);
-  assert.equal(out.bootApplied.length, 1);
-  assert.equal(out.bootApplied[0], LOCAL1);
-  assert.equal(out.applied.length, 2, 'só o carregamento mais recente é aplicado');
-  assert.equal(out.applied[0], LOCAL1);
-  assert.equal(out.applied[1], LOCAL2);
-  assert.equal(out.rpmUrl, LOCAL2, 'a última troca é a que fica');
+  assert.equal(out.bootLoads, 0, 'o boot não carregou nada — criação sem classe pretendida');
+  assert.equal(out.bootApplied.length, 0);
+  assert.equal(out.applied.length, 1, 'só o carregamento mais recente é aplicado');
+  assert.equal(out.applied[0], 'https://models.readyplayer.me/bbbb2222.glb');
+  assert.equal(out.rpmUrl, 'https://models.readyplayer.me/bbbb2222.glb', 'a última troca é a que fica');
 });
 
 // ---------- 4. fallback em camadas ----------
-test('rpm padrão: GLB falha → procedural; procedural falha → mensagem de erro no palco', async (t) => {
+test('rpm padrão: GLB premium falha → procedural; procedural falha → mensagem de erro no palco', async (t) => {
+  // (reescrito 2026-12-06: na criação o RPM nem é tentado — com classe
+  // pretendida, o boot tenta o premium; sem GLTFLoader no stub ele falha
+  // e cai direto para o procedural.)
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const r = await register(base, 'rpd4@teste.com');
@@ -242,6 +252,9 @@ test('rpm padrão: GLB falha → procedural; procedural falha → mensagem de er
     loadRPM=async u=>false; // GLB sempre falha (offline)
     await wait(400);
     const o={};
+    // (o boot reseta CRE via resetCRE() — a intenção só vale depois dele)
+    CRE.clsIntent='mago'; // com classe, tenta o premium (falha no stub) e cai para o procedural
+    await refreshStage(); await wait(50);
     o.rpmFailed=C3D.rpmFailed; o.buildsAfterFail=builds; o.isRpm=C3D.rpm;
     o.msgHidden=($('stageMsg')||{}).style?($('stageMsg').style.display||'(visível)'):'?';
     // agora o procedural também falha
@@ -252,7 +265,7 @@ test('rpm padrão: GLB falha → procedural; procedural falha → mensagem de er
     o.msgText=$('stageMsg').innerHTML;
     return o;
   })()`);
-  assert.equal(out.rpmFailed, true, 'GLB falhou e foi registrado');
+  assert.equal(out.rpmFailed, false, 'na criação o RPM nem é tentado — o premium falhou e caiu direto para o procedural');
   assert.equal(out.isRpm, false);
   assert.ok(out.buildsAfterFail >= 1, 'caiu para o modelo procedural');
   assert.equal(out.msgAfterProcFail, '', 'procedural falhou → a mensagem de erro aparece no palco');
@@ -265,7 +278,7 @@ test('performance: trocas rápidas de classe — última vence, Three.js carrega
   // (reescrito 2026-12-06: as trocas rápidas agora são de intenção de
   // classe, não de raça. Com a intenção definida, o refreshStage tenta o
   // premium primeiro — no stub o GLTFLoader não existe e ele cai para o
-  // RPM, como no navegador sem o GLB.)
+  // procedural. O RPM não é tentado na criação.)
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const r = await register(base, 'rpd5@teste.com');
@@ -290,6 +303,7 @@ test('performance: trocas rápidas de classe — última vence, Three.js carrega
     scripts[0]._h.load(); await wait(300);
     o.rendererAfterLoad=THREE._Renderer.count;
     o.rpmAfterLoad=C3D.rpm;
+    o.groupAfterLoad=!!C3D.group;
     // mais trocas rápidas com o 3D já no ar
     await click('ccls',{k:'mago'});
     await click('ccls',{k:'guerreiro'});
@@ -305,7 +319,8 @@ test('performance: trocas rápidas de classe — última vence, Three.js carrega
   assert.equal(out.intentAfterClicks, 'paladino', 'a última classe clicada é a que fica');
   assert.equal(out.scriptsAfterClicks, 1, 'trocas rápidas não recarregam o Three.js');
   assert.equal(out.rendererAfterLoad, 1, 'o renderer é criado 1 vez');
-  assert.equal(out.rpmAfterLoad, true, 'o RPM padrão subiu quando o 3D carregou');
+  assert.equal(out.rpmAfterLoad, false, 'na criação não há RPM — o modelo é o premium/procedural da classe');
+  assert.equal(out.groupAfterLoad, true, 'o modelo da classe subiu quando o 3D carregou');
   assert.equal(out.intentFinal, 'paladino', 'trocas com o 3D no ar: última vence');
   assert.equal(out.rendererFinal, 1, 'o renderer NÃO é recriado a cada troca');
   assert.equal(out.scriptsFinal, 1, 'o Three.js continua carregado 1 única vez');
@@ -436,18 +451,18 @@ test('rpm padrão: Despertar sem tocar no RPM salva o exemplo Aventureiro no per
     out.created=ST.created; out.savedRpm=ST.avatar&&ST.avatar.rpmUrl; out.name=ST.name;
     return out;
   })()`);
-  assert.match(out.step3, /exemplo padrão/);
+  assert.match(out.step3, /Sem classe pretendida/, 'sem classe, o Despertar avisa que o palco mostra só cenário e runas');
   assert.equal(out.created, true);
   assert.equal(out.savedRpm, GOOD, 'o personagem nasce com o avatar realista de exemplo');
   assert.equal(out.name, 'Rin');
 });
 
-// ---------- 10. voltar ao modelo do Sistema ----------
-test('rpm padrão: a criação não tem como desligar o RPM — o exemplo padrão sempre carrega', async (t) => {
-  // (reescrito 2026-12-06: o botão "Voltar ao modelo do Sistema" saiu
-  // junto com a aba de RPM da criação. O exemplo padrão continua sendo
-  // o modelo do palco; desligar o RPM só existe no Perfil, via
-  // rpmClear — coberto em test/rpm.test.js.)
+// ---------- 10. o exemplo não carrega mais na criação ----------
+test('rpm padrão: sem classe, a criação não carrega o exemplo — só cenário e runas', async (t) => {
+  // (reescrito 2026-12-06: o exemplo padrão do RPM não carrega mais no
+  // palco da criação. Sem classe pretendida, o palco mostra só cenário e
+  // runas; o exemplo continua sendo o padrão do Perfil, via
+  // rpmStageUrl/rpmSaveUrl — coberto em test/rpm.test.js.)
   const { server } = await createServer(); t.after(() => server.close()); await new Promise(r => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const r = await register(base, 'rpd10@teste.com');
@@ -459,11 +474,12 @@ test('rpm padrão: a criação não tem como desligar o RPM — o exemplo padrã
     const o={};
     o.defaultUrl=rpmStageUrl();
     o.creation=$('app').innerHTML;
-    o.isRpm=C3D.rpm; o.rpmUrl=C3D.rpmUrl;
+    o.isRpm=C3D.rpm; o.rpmUrl=C3D.rpmUrl; o.group=C3D.group;
     return o;
   })()`);
-  assert.equal(out.defaultUrl, LOCAL1, 'o palco da criação usa o GLB local do exemplo');
-  assert.equal(out.rpmUrl, LOCAL1, 'o exemplo carregou no palco');
-  assert.equal(out.isRpm, true);
+  assert.equal(out.defaultUrl, LOCAL1, 'o padrão do Perfil continua sendo o GLB local do exemplo');
+  assert.equal(out.rpmUrl, '', 'nenhum avatar carregou no palco da criação');
+  assert.equal(out.isRpm, false);
+  assert.equal(out.group, null, 'sem classe, o palco não tem personagem');
   assert.doesNotMatch(out.creation, /crpmClear|ccat/, 'a criação não tem botão de desligar o RPM nem aba de RPM');
 });
