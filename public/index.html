@@ -532,7 +532,7 @@ function previewState(){
 const THREE_CDNS=['/vendor/three.min.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js','https://unpkg.com/three@0.160.0/build/three.min.js'];
 const THREE_CDN=THREE_CDNS[0]; // compat: a URL local é a padrão
 const PART_SLOTS=['cabeca','torso','bracos','pernas','armadura','arma','acessorios'];
-let C3D={ready:false,loading:false,failed:false,failReason:'',cdnIdx:0,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{},rpm:false,rpmUrl:'',rpmFailed:false,rpmFailedUrls:[],rpmFailReason:'',rpmLoading:false,rpmGen:0,fx:null,fxEmblem:null,raceParts:[],raceLight:null,scenery:null,torches:[],mistPlanes:[]};
+let C3D={ready:false,loading:false,failed:false,failReason:'',cdnIdx:0,renderer:null,scene:null,camera:null,group:null,parts:null,holder:null,raf:0,dragging:false,px:0,py:0,spin:0,slots:{},rpm:false,rpmUrl:'',rpmFailed:false,rpmFailedUrls:[],rpmFailReason:'',rpmLoading:false,rpmGen:0,fx:null,fxEmblem:null,raceParts:[],raceLight:null,scenery:null,torches:[],mistPlanes:[],premium:false,premiumUrl:'',premiumFailed:false,premiumFailedUrls:[],premiumFailReason:'',premiumClips:[],mixer:null,gearParts:[]};
 function registerPart(slot,obj){if(!PART_SLOTS.includes(slot))return false;C3D.slots[slot]=obj;return true}
 // Validação no cliente (mesma regra do servidor): só https://models.readyplayer.me/*.glb
 function rpmUrlOk(u){return /^https:\/\/models\.readyplayer\.me\/\S+\.glb(\?.*)?$/i.test(String(u||'').trim())}
@@ -553,6 +553,177 @@ function rpmLocalPath(ex){ return ex&&ex.localFile?('/vendor/avatars/'+ex.localF
 function rpmStageUrls(){ if(CRE.rpmOff) return []; const u=(CRE.rpmUrl||'').trim(); const ex=(META.rpm&&META.rpm.examples)||[]; if(u){ const m=ex.find(e=>e.url===u); if(m&&rpmLocalPath(m)) return [rpmLocalPath(m),u]; return [u]; } const d=ex[0]; if(!d) return []; return rpmLocalPath(d)?[rpmLocalPath(d),d.url]:[d.url]; }
 function rpmStageUrl(){ const u=rpmStageUrls(); return u.length?u[0]:''; }
 function rpmSaveUrl(){ const u=(CRE.rpmUrl||'').trim(); if(u) return u; const ex=(META.rpm&&META.rpm.examples)||[]; return ex.length?ex[0].url:''; }
+// ---------- Piloto premium (Viper/Assassino) ----------
+// KayKit Rogue_Hooded, pack Character Pack: Adventurers, licença CC0 —
+// vendado em public/vendor/characters/ (ver o README.md de lá). GLB
+// limpo (10 clips, 667 KB) e adaga (gear/dagger.glb, 25 KB) vendados
+// em 2026-12-06 a partir do ZIP baixado pelo navegador.
+// Rig medido no GLB real (54 nós, 41 joints): ossos em minúsculas com
+// '.l'/'.r' — head, hand.l/hand.r, handslot.l/handslot.r (é neles que o
+// KayKit prende as armas), chest, spine, hips, upperarm.l/r. ATENÇÃO:
+// o GLTFLoader higieniza os nomes ao interpretar o GLB (tira o '.'),
+// então no palco os ossos se chamam handslotl/handslotr, handl/handr,
+// upperarml/upperarmr — essas grafias entram PRIMEIRO em
+// PREMIUM_BONES; os nomes crus do arquivo ficam como fallback. A
+// normalização continua como fallback para grafias de outras
+// exportações. Nunca adivinhar um único nome: se nenhum osso for
+// achado, o attach falha em silêncio e o personagem continua sem a
+// peça.
+const PREMIUM_PATH='/vendor/characters/rogue_hooded.glb';
+const PREMIUM_CLASSES=['assassino'];
+const PREMIUM_IDLE='Idle';
+const PREMIUM_BONES={head:['head','Head','mixamorig:Head'],handL:['handslotl','handl','handslot.l','hand.l','LeftHand','mixamorig:LeftHand','Hand_L','hand.L'],handR:['handslotr','handr','handslot.r','hand.r','RightHand','mixamorig:RightHand','Hand_R','hand.R'],shoulderL:['upperarml','upperarm.l','LeftShoulder','mixamorig:LeftShoulder','Shoulder_L'],shoulderR:['upperarmr','upperarm.r','RightShoulder','mixamorig:RightShoulder','Shoulder_R'],spine:['chest','Spine2','Spine','Chest','mixamorig:Spine','mixamorig:Spine2']};
+function premiumClass(){ return CRE.clsIntent||((typeof ST!=='undefined'&&ST&&ST.cls&&ST.cls[0])||((typeof ST!=='undefined'&&ST&&ST.clsIntent)||'')); }
+function premiumUrl(){ if(CRE.lite)return ''; if(!PREMIUM_CLASSES.includes(premiumClass()))return ''; return (META&&META.premium&&META.premium.path)||PREMIUM_PATH; }
+function normBone(n){ return String(n||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function findBoneByRole(model,role){
+  try{
+    if(!model)return null;
+    const cands=PREMIUM_BONES[role]||[];
+    for(const c of cands){ const b=model.getObjectByName?model.getObjectByName(c):null; if(b)return b; }
+    const want=cands.map(normBone);let found=null;
+    model.traverse(o=>{ if(found||!o||!o.name)return; const n=normBone(o.name); for(const w of want){ if(n===w||n.endsWith(w)){found=o;break} } });
+    return found;
+  }catch(e){return null}
+}
+// Descarta o mixer do modelo anterior: sem isto, o mixer velho continua
+// animando um modelo já descartado (vazamento + animação fantasma). Com
+// guarda — o stub de THREE dos testes não tem AnimationMixer.
+function disposeMixer(){
+  try{ if(C3D.mixer){ if(C3D.mixer.stopAllAction)C3D.mixer.stopAllAction(); if(C3D.mixer.uncacheRoot&&C3D.group)C3D.mixer.uncacheRoot(C3D.group); } }catch(e){}
+  C3D.mixer=null;
+}
+// V2.3.2 — Modelo premium (KayKit Rogue_Hooded): espelho do loadRPM —
+// sonda (rpmProbe) + parse do buffer, normalização por Box3 para ~2,1 m,
+// geração (rpmGen) para descartar carregamento antigo. Diferenças: cria
+// o AnimationMixer (Idle em loop) e prende as adagas nas mãos de verdade
+// (attachPremiumGear + loadPremiumGear, que troca as procedurais pela
+// adaga KayKit vendada quando ela carrega). Sem o GLB, retorna false e
+// o palco cai para o RPM.
+async function loadPremium(url,gen){
+  if(!url||typeof THREE==='undefined')return false;
+  const probe=await rpmProbe(url);
+  if(!probe.ok){C3D.premiumFailReason=probe.reason;return false}
+  try{
+    const mod=await import('three/addons/loaders/GLTFLoader.js');
+    const loader=new mod.GLTFLoader();
+    const gltf=await new Promise((resolve,reject)=>{ try{ loader.parse(probe.buf,'',resolve,reject); }catch(e){ reject(e); } });
+    if(gen!==undefined&&gen!==C3D.rpmGen){try{disposeGroup(gltf.scene)}catch(_){}return false}
+    const model=gltf.scene;
+    // Rogue_Hooded tem 2,25 m nativos (medido no GLB real com o
+    // Three.js) — a mesma normalização do RPM, para ~2,1 m. O
+    // updateMatrixWorld(true) ANTES do Box3 é obrigatório: o Box3 de
+    // um SkinnedMesh usa o matrixWorld dos ossos, e o GLTFLoader os
+    // deixa desatualizados até o primeiro render — sem isto o box sai
+    // errado (medido: 1,36 m em vez de 2,25 m) e o modelo fica 65%
+    // maior que o palco. O RPM não sofre isto por sorte da ordem de
+    // travessia, mas o mesmo cuidado vale no loadRPM.
+    model.updateMatrixWorld(true);
+    const box=new THREE.Box3().setFromObject(model);
+    const size=new THREE.Vector3();box.getSize(size);
+    const s=2.1/Math.max(size.y||3.2,.1);model.scale.setScalar(s);C3D.baseScale=s;
+    const box2=new THREE.Box3().setFromObject(model);
+    model.position.set(-(box2.min.x+box2.max.x)/2,-box2.min.y,-(box2.min.z+box2.max.z)/2);C3D.baseY=model.position.y;
+    model.rotation.y=0;
+    disposeMixer();
+    if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group)}
+    C3D.group=model;C3D.premium=true;C3D.premiumUrl=url;C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.rpm=false;C3D.rpmUrl='';
+    C3D.scene.add(model);
+    try{model.traverse(o=>{if(o&&o.isMesh)o.castShadow=true})}catch(e){}
+    // Animação: Idle em loop. O mixer só existe se o THREE trouxer
+    // AnimationMixer e o GLB trouxer clips — sem isso, o modelo fica
+    // parado como o RPM, sem quebrar nada.
+    try{
+      const clips=gltf.animations||[];
+      if(clips.length&&typeof THREE.AnimationMixer==='function'){
+        const mixer=new THREE.AnimationMixer(model);
+        const idle=clips.find(c=>/idle/i.test(c.name||''))||clips[0];
+        if(idle){const act=mixer.clipAction(idle);if(act&&act.play)act.play()}
+        C3D.mixer=mixer;C3D.premiumClips=clips.map(c=>c.name||'');
+      }
+    }catch(e){C3D.mixer=null}
+    updateStageFX();
+    attachPremiumGear();
+    loadPremiumGear(model,gen);
+    return true;
+  }catch(e){C3D.premiumFailReason='invalid';return false}
+}
+// Adaga procedural presa na mão (dual-wield do Assassino): lâmina +
+// guarda + cabo, uma em cada mão. É o fallback imediato — a adaga
+// KayKit vendada (gear/dagger.glb) chega logo depois por
+// loadPremiumGear() e substitui estas duas, no mesmo lugar.
+// Offsets MEDIDOS no GLB real (2026-12-06): o attach vai para o
+// handslot (handslot.l/r — é onde o KayKit prende as armas) e a adaga
+// fica na origem dele, sem rotação: a lâmina segue o +Y do handslot,
+// exatamente como a Knife do próprio GLB. Sem palpite de RPM.
+function makeDagger(){
+  const T=THREE,mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.35,metalness:.8},o||{}));
+  const d=new T.Group();
+  const blade=new T.Mesh(new T.BoxGeometry(.035,.34,.012),mat('#c8ccd4'));blade.position.y=.22;d.add(blade);
+  const tip=new T.Mesh(new T.ConeGeometry(.018,.07,4),mat('#c8ccd4'));tip.position.y=.42;d.add(tip);
+  const guard=new T.Mesh(new T.BoxGeometry(.09,.02,.03),mat('#3a2b1a',{metalness:.6}));guard.position.y=.04;d.add(guard);
+  const grip=new T.Mesh(new T.CylinderGeometry(.014,.016,.12,6),mat('#2b1d12',{metalness:.2,roughness:.8}));grip.position.y=-.03;d.add(grip);
+  return d;
+}
+function attachPremiumGear(list){
+  try{
+    if(!C3D.group||!C3D.premium||typeof THREE==='undefined')return false;
+    for(const p of (C3D.gearParts||[])){try{if(p&&p.parent){p.parent.remove(p);disposeGroup(p)}}catch(e){}}
+    C3D.gearParts=[];
+    const gv=list||((typeof ST!=='undefined'&&ST&&ST.calc&&ST.calc.gearVisual)||[]);
+    const arma=(gv||[]).find(g=>g&&g.slot==='arma'&&g.item&&g.model);
+    if(!arma)return false;
+    const scale=(arma.model&&arma.model.scale)||1;
+    let attached=0;
+    for(const role of ['handR','handL']){
+      const bone=findBoneByRole(C3D.group,role);
+      if(!bone)continue;
+      const d=makeDagger();
+      d.scale.setScalar(scale);
+      d.position.set(0,0,0);
+      bone.add(d);C3D.gearParts.push(d);attached++;
+    }
+    return attached>0;
+  }catch(e){return false}
+}
+// Adaga KayKit vendada (gear/dagger.glb, do mesmo pack do modelo):
+// baixa e interpreta uma vez só (cache do buffer em
+// PREMIUM_GEAR_BUF) e substitui as duas adagas procedurais pelas do
+// pack, no mesmo handslot e com a mesma escala. Se o GLB falhar, não
+// faz nada — as procedurais continuam nas mãos. Nunca explode: no
+// ambiente de testes o import do GLTFLoader não existe e o catch
+// mantém as procedurais. O `gen` descarta o resultado se outro palco
+// já tiver assumido (mesma regra do loadPremium/loadRPM).
+let PREMIUM_GEAR_BUF=null;
+async function loadPremiumGear(model,gen){
+  try{
+    if(!model||!C3D.premium||C3D.group!==model||typeof THREE==='undefined')return;
+    const gv=(typeof ST!=='undefined'&&ST&&ST.calc&&ST.calc.gearVisual)||[];
+    const arma=(gv||[]).find(g=>g&&g.slot==='arma'&&g.item&&g.model&&g.model.file);
+    if(!arma)return;
+    const url='/vendor/characters/'+String(arma.model.file).replace(/^\/+/,'');
+    let buf=PREMIUM_GEAR_BUF;
+    if(!buf){ const probe=await rpmProbe(url); if(!probe.ok)return; buf=probe.buf; PREMIUM_GEAR_BUF=buf; }
+    const mod=await import('three/addons/loaders/GLTFLoader.js');
+    const loader=new mod.GLTFLoader();
+    const gltf=await new Promise((resolve,reject)=>{ try{ loader.parse(buf,'',resolve,reject); }catch(e){ reject(e); } });
+    if(gen!==undefined&&gen!==C3D.rpmGen)return;
+    if(!C3D.premium||C3D.group!==model)return;
+    const gearScene=gltf.scene;
+    for(const p of (C3D.gearParts||[])){try{if(p&&p.parent){p.parent.remove(p);disposeGroup(p)}}catch(e){}}
+    C3D.gearParts=[];
+    const scale=(arma.model&&arma.model.scale)||1;
+    let attached=0;
+    for(const role of ['handR','handL']){
+      const bone=findBoneByRole(model,role);
+      if(!bone)continue;
+      const d=gearScene.clone(true);
+      d.scale.setScalar(scale);
+      bone.add(d);C3D.gearParts.push(d);attached++;
+    }
+    if(!attached)attachPremiumGear();
+  }catch(e){}
+}
 // Escala da aura/portal por nível — mesmos marcos da evolução visual
 // (1/10/20/30/50/75/100). Vale no RPM e no procedural.
 function evoScale(lv){ lv=lv||1; return lv>=100?1.5:lv>=75?1.4:lv>=50?1.3:lv>=30?1.2:lv>=20?1.12:lv>=10?1.06:1; }
@@ -608,15 +779,21 @@ async function loadRPM(url,gen){
     if(gen!==undefined&&gen!==C3D.rpmGen){try{disposeGroup(gltf.scene)}catch(_){}return false}
     const model=gltf.scene;
     // Normaliza o modelo: avatares RPM têm ~1,8 m, pés na origem. Escala
-    // para ~2,1 m de altura e centraliza sobre o portal do palco.
+    // para ~2,1 m de altura e centraliza sobre o portal do palco. O
+    // updateMatrixWorld(true) ANTES do Box3 é obrigatório (mesmo motivo
+    // do loadPremium: o Box3 de um SkinnedMesh usa o matrixWorld dos
+    // ossos, desatualizado até o primeiro render).
+    model.updateMatrixWorld(true);
     const box=new THREE.Box3().setFromObject(model);
     const size=new THREE.Vector3();box.getSize(size);
     const s=2.1/Math.max(size.y||1.8,.1);model.scale.setScalar(s);C3D.baseScale=s;
     const box2=new THREE.Box3().setFromObject(model);
     model.position.set(-(box2.min.x+box2.max.x)/2,-box2.min.y,-(box2.min.z+box2.max.z)/2);C3D.baseY=model.position.y;
     model.rotation.y=0;
+    disposeMixer();
     if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group)}
     C3D.group=model;C3D.rpm=true;C3D.rpmUrl=url;C3D.rpmFailed=false;C3D.rpmFailReason='';
+    C3D.premium=false;C3D.premiumUrl='';C3D.gearParts=[];
     C3D.scene.add(model);
     // Frente 2: o modelo realista projeta sombra no chão de pedra.
     try{model.traverse(o=>{if(o&&o.isMesh)o.castShadow=true})}catch(e){}
@@ -664,7 +841,9 @@ function updateStageFX(){
     ground.rotation.x=-Math.PI/2;fx.add(ground);
     // arma da classe pretendida em exposição (não na mão: a posição da mão
     // varia por modelo RPM; fingir que está empunhada seria mentira visual)
-    if(cls){
+    // Piloto premium: o Assassino premium já empunha as adagas de verdade
+    // (attachPremiumGear) — a exposição ao lado some para não duplicar.
+    if(cls&&!(C3D.premium&&clsId==='assassino')){
       const cc=cls.color,w=new T.Group();
       if(clsId==='guerreiro'||clsId==='paladino'){
         w.add(M(new T.BoxGeometry(.09,.85,.02),mat('#dfe6ee',{metalness:.9,roughness:.2}),0,1.05,0));
@@ -706,7 +885,7 @@ function updateStageFX(){
     if(C3D.raceLight){try{C3D.raceLight.color.set(race.color)}catch(e){}}
     applyRaceBackdrop();
     // O PERSONAGEM muda com a raça no modelo realista (sem recarregar o GLB).
-    if(C3D.rpm&&C3D.group)applyRaceToRPM();
+    if(C3D.group&&(C3D.rpm||C3D.premium))applyRaceToModel();
   }catch(e){}
 }
 // Cenário do palco POR RAÇA: céu (fundo da cena), névoa e chão mudam com
@@ -916,6 +1095,74 @@ function applyRaceToRPM(){
     attach('Spine2',chest);
   }catch(e){}
 }
+// Traços raciais NO MODELO PREMIUM (KayKit Rogue_Hooded): o KayKit usa UM
+// atlas de textura — não há materiais Wolf3D_Skin/Outfit/Eye. O tint é
+// por nome de mesh/material (pele/cabeça/rosto, roupa/armadura/capuz,
+// olhos) e é best-effort: se nada casar com os nomes, o efeito de raça
+// fica só nas partículas, na luz e no cenário (que já valem). Materiais
+// já processados não são tintados duas vezes (o atlas é compartilhado
+// por várias meshes). A armadura procedural (ombreiras + peitoral) NÃO
+// vai para o premium — o modelo já vem vestido; só os acessórios de
+// cabeça (orelhas/chifres/halo) continuam, presos pelo findBoneByRole.
+// Os olhos NÃO têm mesh própria (são pintados na textura do atlas),
+// então o brilho dos olhos não acende no modelo real — o efeito de
+// raça no premium é, na prática, roupa + acessório + partículas, luz
+// e cenário. O capuz cobre o rosto, então o tint de pele quase não
+// aparece.
+function applyRaceToPremium(){
+  try{
+    if(!C3D.group||typeof THREE==='undefined')return;
+    const T=THREE,raceId=CRE.race||'humano',rf=RACE_FX[raceId]||RACE_FX.humano;
+    const race=META.races[raceId]||META.races.humano, model=C3D.group;
+    const done=new Set();
+    model.traverse(o=>{
+      if(!o.material)return;
+      const ms=Array.isArray(o.material)?o.material:[o.material];
+      const hay=(String(o.name||'')+' '+ms.map(m=>String((m&&m.name)||'')).join(' ')).toLowerCase();
+      for(const m of ms){
+        if(done.has(m))continue;
+        const isEye=/eye/.test(hay);
+        const isSkin=/skin|head|face/.test(hay);
+        const isOutfit=/outfit|cloth|armor|armour|cape|robe|tunic|hood|body|torso/.test(hay);
+        if(!isSkin&&!isOutfit&&!isEye)continue;
+        done.add(m);
+        if(!m.userData)m.userData={};
+        if(m.color&&m.color.clone&&!m.userData.origColor)m.userData.origColor=m.color.clone();
+        if(m.userData.origColor&&m.color&&m.color.copy)m.color.copy(m.userData.origColor);
+        if(m.emissive&&m.emissive.set){m.emissive.set('#000000');m.emissiveIntensity=0}
+        // Exclusivo: um material só ganha UM tint (o atlas é compartilhado
+        // e um nome como 'Rogue_Hooded_Head' casa pele e 'hood'/roupa ao
+        // mesmo tempo — dois tints multiplicados lavariam a cor).
+        if(isEye&&rf.eyeGlow&&m.emissive){m.emissive.set(rf.eyeGlow);m.emissiveIntensity=.9}
+        else if(isSkin&&rf.tint&&m.color&&m.color.multiply)m.color.multiply(new T.Color(rf.tint.r,rf.tint.g,rf.tint.b));
+        else if(isOutfit&&rf.outfitTint&&m.color&&m.color.multiply)m.color.multiply(new T.Color(rf.outfitTint.r,rf.outfitTint.g,rf.outfitTint.b));
+        if(isSkin&&raceId==='celestial'&&m.emissive){m.emissive.set('#e6b422');m.emissiveIntensity=.18}
+      }
+    });
+    for(const p of (C3D.raceParts||[])){try{if(p&&p.parent){p.parent.remove(p);disposeGroup(p)}}catch(e){}}
+    C3D.raceParts=[];
+    const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
+    const M=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x||0,y||0,z||0);return o};
+    const headBone=findBoneByRole(model,'head');
+    if(headBone){
+      const skinC=new T.Color('#bd8173');if(rf.tint)skinC.multiply(new T.Color(rf.tint.r,rf.tint.g,rf.tint.b));
+      const skinHex='#'+skinC.getHexString();
+      // Offsets do CAPUZ (medidos no GLB real com o Three.js, 2026-12-06):
+      // o capuz é alto e cobre a cabeça — osso da cabeça em y 1,158 no
+      // mundo normalizado, capuz de y 1,119 a 2,10, meia-largura máx
+      // 0,55. Com os offsets do RPM (chifre em +0,22, halo em +0,31) as
+      // peças ficariam ENTERRADAS dentro do capuz. Por isso, no premium:
+      // chifres nas laterais do capuz (x ±0,32, y +0,52, pontas para
+      // fora), orelhas idem (x ±0,30, y +0,38) e halo ACIMA da ponta do
+      // capuz (y +1,15, raio 0,26). Offsets em unidades do modelo (antes
+      // da escala ~0,93). Posição exata ainda sem confirmação visual.
+      if(rf.acc==='ears'){for(const s of [-1,1]){const e=M(new T.ConeGeometry(.035,.16,6),mat(skinHex),s*.30,.38,0);e.rotation.z=s*-1.25;headBone.add(e);C3D.raceParts.push(e)}}
+      else if(rf.acc==='horns'){for(const s of [-1,1]){const h=M(new T.ConeGeometry(.045,.22,6),mat('#3a0d0d',{emissive:'#e5484d',emissiveIntensity:.3}),s*.32,.52,0);h.rotation.z=s*.45;headBone.add(h);C3D.raceParts.push(h)}}
+      else if(rf.acc==='halo'){const halo=M(new T.TorusGeometry(.26,.02,8,32),mat('#e6b422',{emissive:'#e6b422',emissiveIntensity:1}),0,1.15,.02);halo.rotation.x=Math.PI/2;headBone.add(halo);C3D.raceParts.push(halo)}
+    }
+  }catch(e){}
+}
+function applyRaceToModel(){ if(C3D.premium)applyRaceToPremium(); else applyRaceToRPM(); }
 // Decide o que vai ao palco: RPM realista (padrão: exemplo do Ready Player
 // Me) ou o modelo procedural do Sistema. Nunca deixa o jogador sem
 // personagem: se o GLB falhar, cai para o procedural; se o procedural
@@ -927,6 +1174,22 @@ function applyRaceToRPM(){
 async function refreshStage(){
   try{
     if(!C3D.renderer||!C3D.scene)return;
+    // Piloto premium primeiro (só Assassino, sem o GLB não há tentativa):
+    // sem o arquivo vendado a sonda falha silenciosa (404) e o palco cai
+    // para o RPM como antes — nenhum toast, porque "sem premium" é o
+    // estado esperado até a vendagem ser aprovada.
+    if(!CRE.lite){
+      const pUrl=premiumUrl();
+      if(pUrl){
+        if(C3D.premium&&C3D.premiumUrl===pUrl&&C3D.group){updateStageFX();return}
+        const gen=++C3D.rpmGen;
+        const okP=await loadPremium(pUrl,gen);
+        if(gen!==C3D.rpmGen)return;
+        if(okP){showStageModel();return}
+        C3D.premiumFailed=true;C3D.premium=false;
+        C3D.premiumFailedUrls=[...(C3D.premiumFailedUrls||[]),pUrl];
+      }
+    }
     const urls=rpmStageUrls();
     if(urls.length&&!CRE.lite){
       if(C3D.rpm&&C3D.rpmUrl&&urls.includes(C3D.rpmUrl)&&C3D.group){updateStageFX();return}
@@ -974,8 +1237,8 @@ function loadThree(){
   }catch(e){set3DFailed('init')}
 }
 // Retry de verdade: zera a falha e tenta o 3D de novo do zero.
-function retry3D(){CRE.name=(($('cn')||{}).value||CRE.name);C3D.failed=false;C3D.failReason='';C3D.loading=false;C3D.cdnIdx=0;C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';toast('Tentando carregar o 3D novamente…');render()}
-function retryRPM(){C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';toast('Tentando carregar o avatar realista novamente…');render()}
+function retry3D(){CRE.name=(($('cn')||{}).value||CRE.name);C3D.failed=false;C3D.failReason='';C3D.loading=false;C3D.cdnIdx=0;C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.premiumFailReason='';toast('Tentando carregar o 3D novamente…');render()}
+function retryRPM(){C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.premiumFailReason='';toast('Tentando carregar o avatar realista novamente…');render()}
 function showStageFallback(){try{const fb=document.getElementById('stageSvg');if(fb)fb.style.display='';const ld=document.getElementById('stageLoad');if(ld)ld.style.display='none'}catch(e){}}
 function maybeInit3D(){
   try{
@@ -1023,6 +1286,7 @@ function buildCharacter3D(){
   const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
   const M=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x||0,y||0,z||0);return o};
   if(C3D.group){C3D.scene.remove(C3D.group);disposeGroup(C3D.group)}
+  disposeMixer();C3D.premium=false;C3D.premiumUrl='';C3D.gearParts=[];
   clearScenery();
   const g=new T.Group(),slots={};
   const bodyMat=mat(shadow?'#241a33':skinHex,{transparent:shadow,opacity:shadow?.88:1,emissive:CRE.race==='celestial'?'#e6b422':undefined,emissiveIntensity:CRE.race==='celestial'?.18:0});
@@ -1145,6 +1409,11 @@ function animate3D(){
     C3D.raf=(typeof requestAnimationFrame==='function')?requestAnimationFrame(loop):0;
     if(typeof document!=='undefined'&&document.hidden)return;
     const time=(t||0)/1000,reduce=reducedMotion();
+    // Piloto premium: o mixer avança a animação (Idle em loop). Com
+    // guarda — sem mixer, sem THREE.AnimationMixer, nada acontece. O
+    // delta vem do relógio do loop; com reduced-motion a animação pausa.
+    if(C3D.mixer&&C3D.mixer.update&&!reduce){try{C3D.mixer.update(Math.min(((t||0)-(C3D._lastT||t||0))/1000,.1))}catch(e){}}
+    C3D._lastT=t||0;
     if(C3D.group&&FX&&!reduce){
       C3D.group.position.y=(C3D.baseY||0)+Math.sin(time*1.6)*.02;
       const bs=C3D.baseScale||1,s=bs*(1+Math.sin(time*1.6)*.008);C3D.group.scale.set(bs,s,bs);
@@ -1164,9 +1433,10 @@ function stop3D(){
   try{if(C3D.raf&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(C3D.raf)}catch(e){}
   try{clearScenery()}catch(e){}
   C3D.raf=0;C3D.failed=false;C3D.failReason='';C3D.loading=false;C3D.cdnIdx=0;
+  disposeMixer();
   if(C3D.renderer){try{C3D.renderer.dispose()}catch(e){}C3D.renderer=null}
   if(C3D.group){disposeGroup(C3D.group);C3D.group=null}
-  C3D.fx=null;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';C3D.rpmLoading=false;C3D.fxEmblem=null;C3D.raceParts=[];C3D.raceLight=null;
+  C3D.fx=null;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';C3D.rpmLoading=false;C3D.fxEmblem=null;C3D.raceParts=[];C3D.raceLight=null;C3D.premium=false;C3D.premiumUrl='';C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.premiumFailReason='';C3D.premiumClips=[];C3D.gearParts=[];
   C3D.scene=null;C3D.camera=null;C3D.holder=null;
 }
 function init3D(holder){
@@ -1665,7 +1935,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   else if(a==='rpmSave'){const u=(($('rpmUrlProf')||{}).value||'').trim();if(u&&!rpmUrlOk(u)){toast('URL inválida — use https://models.readyplayer.me/seu-avatar.glb',1);return}CRE.rpmUrl=u;CRE.rpmOff=(u==='');await doAct('rpmAvatar',{url:u})}
   else if(a==='rpmExample'){const ex=(META.rpm&&META.rpm.examples||[])[+d.i];if(ex){CRE.rpmUrl=ex.url;CRE.rpmOff=false;await doAct('rpmAvatar',{url:ex.url})}}
   else if(a==='rpmClear'){CRE.rpmUrl='';CRE.rpmOff=true;await doAct('rpmAvatar',{url:''})}
-  else if(a==='prof3d'){PROF3D=!PROF3D;if(PROF3D&&ST){CRE.race=(ST.race&&ST.race.id)||'humano';CRE.clsIntent=ST.clsIntent||'';CRE.skin=ST.avatar.skin;CRE.hair=ST.avatar.hair;CRE.style=ST.avatar.style;CRE.eyes=ST.avatar.eyes;CRE.outfit=ST.avatar.outfit;CRE.rpmUrl=(ST.avatar&&ST.avatar.rpmUrl)||'';CRE.rpmOff=false;CRE.level=ST.level||1;CRE.rankLabel=(ST.calc&&ST.calc.rank&&ST.calc.rank.k)||'';CRE.titleLabel=ST.title?((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n:'';CRE.name=ST.name;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason=''}render()}
+  else if(a==='prof3d'){PROF3D=!PROF3D;if(PROF3D&&ST){CRE.race=(ST.race&&ST.race.id)||'humano';CRE.clsIntent=ST.clsIntent||'';CRE.skin=ST.avatar.skin;CRE.hair=ST.avatar.hair;CRE.style=ST.avatar.style;CRE.eyes=ST.avatar.eyes;CRE.outfit=ST.avatar.outfit;CRE.rpmUrl=(ST.avatar&&ST.avatar.rpmUrl)||'';CRE.rpmOff=false;CRE.level=ST.level||1;CRE.rankLabel=(ST.calc&&ST.calc.rank&&ST.calc.rank.k)||'';CRE.titleLabel=ST.title?((ST.titleList||[]).find(t=>t.id===ST.title)||{n:''}).n:'';CRE.name=ST.name;C3D.rpm=false;C3D.rpmUrl='';C3D.rpmFailed=false;C3D.rpmFailedUrls=[];C3D.rpmFailReason='';C3D.premium=false;C3D.premiumUrl='';C3D.premiumFailed=false;C3D.premiumFailedUrls=[];C3D.premiumFailReason='';disposeMixer()}render()}
   else if(a==='awakeSkip'){const o=$('awakeOv');o.className='';o.innerHTML='';clearTimeout(showAwakening._t)}
   else if(a==='chooseClass')doAct('chooseClass',{cls:d.k})
   else if(a==='arenaStart'){ARENA=null;ARENA_LD=false;ARK=null;BATTLE=null;await doAct('arenaStart',{vs:d.vs});await loadArena()}
