@@ -641,7 +641,7 @@ async function createServer() {
         classes: D.CLASSES, evo: D.EVO, rk: D.RK, rar: D.RAR, shop: D.SHOP, sh: D.SH, tries: D.CFG.quizTries, reclass: D.CFG.reclass,
         skills: D.SKILLS, skillMain: D.SKILL_MAIN, skillCfg: { spPerLevel: D.CFG.spPerLevel, skillSpPerLevel: D.CFG.skillSpPerLevel, skillMaxLevel: D.CFG.skillMaxLevel, skillRespecGoldPerSp: D.CFG.skillRespecGoldPerSp, energyMax: D.CFG.energyMax, energyPerQuest: D.CFG.energyPerQuest },
         arenaCfg: D.ARENA_CFG, strategies: D.ARENA_STRATEGIES, classAdvantage: D.CLASS_ADVANTAGE, balance: D.BALANCE,
-        equipSlots: D.EQUIP_SLOTS, slotNames: D.SLOT_NAMES, races: D.RACES, raceOrder: D.RACE_ORDER, gear: D.EQUIP, shopCfg: D.SHOP_CFG,
+        equipSlots: D.EQUIP_SLOTS, slotNames: D.SLOT_NAMES, gear: D.EQUIP, shopCfg: D.SHOP_CFG,
         // V2.2: faixas de poder, evolução visual, Despertar, mundo, eventos
         powerCfg: D.POWER_CFG, evoStages: D.EVO_STAGES, awakenStages: D.AWAKEN_STAGES, regions: D.REGIONS, events: D.EVENTS, eventNeed: D.EVENT_NEED,
         legendaryMissions: D.LEGENDARY_MISSIONS, secretAch: D.SECRET_ACH.map(s => ({ id: s.id })), prestigeCfg: D.PRESTIGE_CFG, gearVisualSlots: D.GEAR_VISUAL_SLOTS,
@@ -658,14 +658,14 @@ async function createServer() {
       const rows = await db.allChars();
       const entries = rows.filter(r => r.state && r.state.created).map(r => {
         const S = r.state;
-        return { uid: r.uid, name: S.name, cls: S.cls[0] || '', clsName: (D.CLASSES[S.cls[0]] || {}).n || '', race: S.race || 'humano', raceName: (D.RACES[S.race] || D.RACES.humano).n, level: S.level, xp: S.xp, clears: S.clears, streak: S.streak, rank: D.RK[S.rank] ? D.RK[S.rank].k : 'E', rankName: D.RK[S.rank] ? D.RK[S.rank].n : '' };
+        return { uid: r.uid, name: S.name, cls: S.cls[0] || '', clsName: (D.CLASSES[S.cls[0]] || {}).n || '', level: S.level, xp: S.xp, clears: S.clears, streak: S.streak, rank: D.RK[S.rank] ? D.RK[S.rank].k : 'E', rankName: D.RK[S.rank] ? D.RK[S.rank].n : '' };
       });
       // Adversários simulados entram no ranking de nível como jogadores
       // normais: nada na resposta pública os identifica (a flag fica só
       // no servidor, para as regras internas).
       for (const b of D.BOTS) {
         const bs = E.botState(b, 1, Date.now());
-        entries.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, race: b.race || 'humano', raceName: (D.RACES[b.race] || D.RACES.humano).n, level: b.level, xp: 0, clears: 0, streak: 0, rank: D.RK[E.rankOf(bs)] ? D.RK[E.rankOf(bs)].k : 'E', rankName: D.RK[E.rankOf(bs)] ? D.RK[E.rankOf(bs)].n : '' });
+        entries.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, level: b.level, xp: 0, clears: 0, streak: 0, rank: D.RK[E.rankOf(bs)] ? D.RK[E.rankOf(bs)].k : 'E', rankName: D.RK[E.rankOf(bs)] ? D.RK[E.rankOf(bs)].n : '' });
       }
       const page = Math.max(1, +url.searchParams.get('page') || 1);
       const limit = Math.max(1, Math.min(50, +url.searchParams.get('limit') || 50));
@@ -684,9 +684,9 @@ async function createServer() {
       const rows = await db.allChars();
       const entries = rows.filter(r => r.state && r.state.created).map(r => {
         const S = r.state; E.ensureArena(S);
-        return { uid: r.uid, name: S.name, cls: S.cls[0] || '', clsName: (D.CLASSES[S.cls[0]] || {}).n || '', race: S.race || 'humano', raceName: (D.RACES[S.race] || D.RACES.humano).n, level: S.level, points: S.arena.points || 0, wins: S.arena.wins || 0, losses: S.arena.losses || 0, streak: S.arena.streak || 0 };
+        return { uid: r.uid, name: S.name, cls: S.cls[0] || '', clsName: (D.CLASSES[S.cls[0]] || {}).n || '', level: S.level, points: S.arena.points || 0, wins: S.arena.wins || 0, losses: S.arena.losses || 0, streak: S.arena.streak || 0 };
       });
-      for (const b of D.BOTS) entries.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, race: b.race || 'humano', raceName: (D.RACES[b.race] || D.RACES.humano).n, level: b.level, points: 0, wins: 0, losses: 0, streak: 0 });
+      for (const b of D.BOTS) entries.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, level: b.level, points: 0, wins: 0, losses: 0, streak: 0 });
       const page = Math.max(1, +url.searchParams.get('page') || 1);
       const limit = Math.max(1, Math.min(50, +url.searchParams.get('limit') || 50));
       const full = E.arenaList(entries).map(({ uid, ...rest }) => rest);
@@ -772,11 +772,11 @@ async function createServer() {
       const opps = rows.filter(r => r.state && r.state.created && r.uid !== uid).map(r => {
         const o = r.state; E.ensureArena(o, now);
         const last = (S.arena.lastVs && S.arena.lastVs[r.uid]) || 0;
-        return { uid: r.uid, name: o.name, cls: o.cls[0] || '', clsName: (D.CLASSES[o.cls[0]] || {}).n || '', race: o.race || 'humano', raceName: (D.RACES[o.race] || D.RACES.humano).n, level: o.level, rank: D.RK[o.rank] ? D.RK[o.rank].k : 'E', points: o.arena.points || 0, wins: o.arena.wins || 0, cdLeft: Math.max(0, Math.ceil((last + D.ARENA_CFG.cooldownMs - now) / 1000)), defendedToday: o.arena.defendedToday || 0, inBattle: !!(o.arena.battle && o.arena.battle.status === 'active') };
+        return { uid: r.uid, name: o.name, cls: o.cls[0] || '', clsName: (D.CLASSES[o.cls[0]] || {}).n || '', level: o.level, rank: D.RK[o.rank] ? D.RK[o.rank].k : 'E', points: o.arena.points || 0, wins: o.arena.wins || 0, cdLeft: Math.max(0, Math.ceil((last + D.ARENA_CFG.cooldownMs - now) / 1000)), defendedToday: o.arena.defendedToday || 0, inBattle: !!(o.arena.battle && o.arena.battle.status === 'active') };
       });
       for (const b of D.BOTS) {
         const last = (S.arena.lastVs && S.arena.lastVs[b.id]) || 0;
-        opps.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, race: b.race || 'humano', raceName: (D.RACES[b.race] || D.RACES.humano).n, level: b.level, rank: 'E', points: 0, wins: 0, cdLeft: Math.max(0, Math.ceil((last + D.ARENA_CFG.cooldownMs - now) / 1000)), defendedToday: 0, inBattle: false });
+        opps.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, level: b.level, rank: 'E', points: 0, wins: 0, cdLeft: Math.max(0, Math.ceil((last + D.ARENA_CFG.cooldownMs - now) / 1000)), defendedToday: 0, inBattle: false });
       }
       opps.sort((a, b) => (b.level - a.level) || String(a.name).localeCompare(String(b.name), 'pt-BR'));
       return send(res, 200, { opponents: opps, battlesLeft: Math.max(0, D.ARENA_CFG.maxBattlesDay - (S.arena.battlesToday || 0)), energy: S.skills ? S.skills.energy : 100, points: S.arena.points || 0 });
@@ -897,9 +897,9 @@ async function createServer() {
       if (!isAdmin(user)) fail(403, 'Acesso negado: só o administrador.');
       if (p === '/api/admin/players' && m === 'GET') {
         const rows = await db.allChars();
-        const items = rows.filter(r => r.state && r.state.created).map(r => ({ uid: r.uid, name: r.state.name, cls: r.state.cls[0] || '', clsName: (D.CLASSES[r.state.cls[0]] || {}).n || '', race: r.state.race || '', level: r.state.level, gold: r.state.gold, xp: r.state.xp, guildId: r.state.guildId || '', bot: false }));
+        const items = rows.filter(r => r.state && r.state.created).map(r => ({ uid: r.uid, name: r.state.name, cls: r.state.cls[0] || '', clsName: (D.CLASSES[r.state.cls[0]] || {}).n || '', level: r.state.level, gold: r.state.gold, xp: r.state.xp, guildId: r.state.guildId || '', bot: false }));
         // Só o ADM vê quem é adversário simulado (marcado aqui, na rota admin).
-        for (const b of D.BOTS) items.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, race: b.race || '', level: b.level, gold: 0, xp: 0, guildId: '', bot: true });
+        for (const b of D.BOTS) items.push({ uid: b.id, name: b.name, cls: b.cls, clsName: D.CLASSES[b.cls].n, level: b.level, gold: 0, xp: 0, guildId: '', bot: true });
         return send(res, 200, { items });
       }
       if (p === '/api/admin/ledger' && m === 'GET') {
