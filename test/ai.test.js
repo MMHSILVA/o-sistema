@@ -1,9 +1,9 @@
 process.env.DB_FILE = ':memory:';
 process.env.SECRET = 'segredo-teste-ia';
-delete process.env.DATABASE_URL; delete process.env.ANTHROPIC_API_KEY; delete process.env.RESEND_API_KEY;
+delete process.env.DATABASE_URL; delete process.env.ANTHROPIC_API_KEY; delete process.env.GEMINI_API_KEY; delete process.env.RESEND_API_KEY;
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createServer } = require('../server');
+const { createServer, aiProvider, geminiText } = require('../server');
 
 let base, srv, tok;
 test.before(async () => {
@@ -46,4 +46,94 @@ test('ia: sugestões sem chave devolvem 503', async () => {
 
 test('ia: análise com nome curto é recusada antes de qualquer chamada', async () => {
   assert.equal((await call('POST', '/api/mission/analyze', { name: 'ab' }, tok)).s, 400);
+});
+
+
+// ---------- seleção do provedor (pura, sem rede) ----------
+test('ia: aiProvider escolhe Gemini quando há chave do Gemini', () => {
+  const save = { g: process.env.GEMINI_API_KEY, a: process.env.ANTHROPIC_API_KEY };
+  try {
+    process.env.GEMINI_API_KEY = 'fake-gemini'; delete process.env.ANTHROPIC_API_KEY;
+    assert.equal(aiProvider(), 'gemini');
+  } finally { restoreEnv(save); }
+});
+
+test('ia: aiProvider escolhe Anthropic quando só há chave da Anthropic', () => {
+  const save = { g: process.env.GEMINI_API_KEY, a: process.env.ANTHROPIC_API_KEY };
+  try {
+    delete process.env.GEMINI_API_KEY; process.env.ANTHROPIC_API_KEY = 'fake-anthropic';
+    assert.equal(aiProvider(), 'anthropic');
+  } finally { restoreEnv(save); }
+});
+
+test('ia: aiProvider dá prioridade ao Gemini quando há as duas chaves', () => {
+  const save = { g: process.env.GEMINI_API_KEY, a: process.env.ANTHROPIC_API_KEY };
+  try {
+    process.env.GEMINI_API_KEY = 'fake-gemini'; process.env.ANTHROPIC_API_KEY = 'fake-anthropic';
+    assert.equal(aiProvider(), 'gemini');
+  } finally { restoreEnv(save); }
+});
+
+test('ia: aiProvider devolve null sem nenhuma chave', () => {
+  const save = { g: process.env.GEMINI_API_KEY, a: process.env.ANTHROPIC_API_KEY };
+  try {
+    delete process.env.GEMINI_API_KEY; delete process.env.ANTHROPIC_API_KEY;
+    assert.equal(aiProvider(), null);
+  } finally { restoreEnv(save); }
+});
+
+function restoreEnv(save) {
+  if (save.g === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = save.g;
+  if (save.a === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = save.a;
+}
+
+
+// ---------- parse da resposta do Gemini (puro, sem rede) ----------
+test('ia: geminiText extrai o texto de uma resposta normal', () => {
+  assert.equal(geminiText({ candidates: [{ content: { parts: [{ text: 'olá ' }, { text: 'mundo' }] } }] }), 'olá mundo');
+});
+
+test('ia: geminiText junta vários candidatos e ignora partes sem texto', () => {
+  assert.equal(geminiText({ candidates: [{ content: { parts: [{ text: 'a' }] } }, { content: { parts: [{}, { text: 'b' }] } }] }), 'ab');
+});
+
+test('ia: geminiText devolve string vazia quando não há candidatos', () => {
+  assert.equal(geminiText({}), '');
+  assert.equal(geminiText({ candidates: [] }), '');
+  assert.equal(geminiText({ candidates: [{ content: { parts: [] } }] }), '');
+  assert.equal(geminiText(null), '');
+});
+
+
+// ---------- /api/meta expõe o provedor ativo ----------
+test('ia: /api/meta devolve aiProvider null sem nenhuma chave', async () => {
+  const meta = await call('GET', '/api/meta');
+  assert.equal(meta.j.ai, false); assert.equal(meta.j.aiProvider, null);
+});
+
+test('ia: /api/meta devolve ai:true e aiProvider gemini com GEMINI_API_KEY', async () => {
+  const save = { g: process.env.GEMINI_API_KEY, a: process.env.ANTHROPIC_API_KEY };
+  try {
+    process.env.GEMINI_API_KEY = 'fake-gemini'; delete process.env.ANTHROPIC_API_KEY;
+    const meta = await call('GET', '/api/meta');
+    assert.equal(meta.j.ai, true); assert.equal(meta.j.aiProvider, 'gemini');
+  } finally { restoreEnv(save); }
+});
+
+test('ia: /api/meta devolve aiProvider anthropic com só ANTHROPIC_API_KEY', async () => {
+  const save = { g: process.env.GEMINI_API_KEY, a: process.env.ANTHROPIC_API_KEY };
+  try {
+    delete process.env.GEMINI_API_KEY; process.env.ANTHROPIC_API_KEY = 'fake-anthropic';
+    const meta = await call('GET', '/api/meta');
+    assert.equal(meta.j.ai, true); assert.equal(meta.j.aiProvider, 'anthropic');
+  } finally { restoreEnv(save); }
+});
+
+test('ia: /api/meta dá prioridade ao Gemini com as duas chaves', async () => {
+  const save = { g: process.env.GEMINI_API_KEY, a: process.env.ANTHROPIC_API_KEY };
+  try {
+    process.env.GEMINI_API_KEY = 'fake-gemini'; process.env.ANTHROPIC_API_KEY = 'fake-anthropic';
+    const meta = await call('GET', '/api/meta');
+    assert.equal(meta.j.ai, true); assert.equal(meta.j.aiProvider, 'gemini');
+  } finally { restoreEnv(save); }
 });
