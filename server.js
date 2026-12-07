@@ -53,18 +53,40 @@ async function withUser(uid, fn) {
 }
 
 // ---------- serviços externos opcionais ----------
+// Provedor de IA: Gemini (grátis, Google AI Studio) tem prioridade; Anthropic fica
+// como alternativa paga. Sem nenhuma das duas chaves, ai() falha com 503.
+function aiProvider() {
+  if (ENV.GEMINI_API_KEY) return 'gemini';
+  if (ENV.ANTHROPIC_API_KEY) return 'anthropic';
+  return null;
+}
+function geminiModel() { return ENV.GEMINI_MODEL || 'gemini-2.5-flash'; }
+function anthropicModel() { return ENV.ANTHROPIC_MODEL || 'claude-sonnet-5-5'; }
+function geminiText(j) { // extrai o texto da resposta do Gemini (pura, sem rede)
+  return ((j && j.candidates) || []).flatMap(c => ((c.content && c.content.parts) || []).map(p => p.text || '')).join('');
+}
 async function ai(prompt, max = 1200) {
-  if (!ENV.ANTHROPIC_API_KEY) fail(503, 'IA indisponível: servidor sem ANTHROPIC_API_KEY.');
+  const prov = aiProvider();
+  if (!prov) fail(503, 'IA indisponível: servidor sem chave de IA (GEMINI_API_KEY ou ANTHROPIC_API_KEY).');
   let r;
   try {
-    r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': ENV.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: ENV.ANTHROPIC_MODEL || 'claude-sonnet-5-5', max_tokens: max, messages: [{ role: 'user', content: prompt }] }),
-      signal: AbortSignal.timeout(30000) // Anthropic lenta não pendura a requisição; o timeout vira 502 como as outras falhas
-    });
+    if (prov === 'gemini') {
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(geminiModel()) + ':generateContent', {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': ENV.GEMINI_API_KEY },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: max } }),
+        signal: AbortSignal.timeout(30000) // IA lenta não pendura a requisição; o timeout vira 502 como as outras falhas
+      });
+    } else {
+      r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': ENV.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({ model: anthropicModel(), max_tokens: max, messages: [{ role: 'user', content: prompt }] }),
+        signal: AbortSignal.timeout(30000)
+      });
+    }
   } catch (e) { fail(502, 'Falha ao consultar a IA.'); }
   if (!r.ok) fail(502, 'Falha ao consultar a IA.');
-  const j = await r.json(); return (j.content || []).map(c => c.text || '').join('');
+  const j = await r.json();
+  return prov === 'gemini' ? geminiText(j) : (j.content || []).map(c => c.text || '').join('');
 }
 const parseJson = t => JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
 function shuffleQ(x) { // embaralha as alternativas para a posição da correta não ser previsível
@@ -298,7 +320,7 @@ async function createServer() {
     const clean = String(name || '').trim().slice(0, 120);
     if (clean.length < 3) fail(400, 'Descreva a missão com pelo menos 3 letras.');
     let sug = null, source = 'fallback';
-    if (ENV.ANTHROPIC_API_KEY) {
+    if (aiProvider()) {
       try {
         const txt = await ai(`Analise esta missão de produtividade gamificada e classifique. Missão: "${clean.replace(/["\\n\\r]/g, ' ')}". Responda APENAS com JSON: {"cat":"fisico|mente|trabalho|outro","xp":5,"v":"manual|foto","motivo":"frase curta"}. Regras: cat fisico para exercício/esporte, mente para estudo/leitura, trabalho para trabalho, outro para obrigações da casa e o resto; xp de 5 a 60 — tarefas leves e obrigações da casa valem pouco (5-10), exercício e estudo valem mais (15-25), tarefas difíceis valem até 60; v é "foto" só se a missão pedir prova visual, senão "manual".`, 400);
         const j = parseJson(txt);
@@ -738,7 +760,7 @@ async function createServer() {
     if (p === '/api/health') return send(res, 200, { ok: true });
     if (p === '/api/meta') {
       return send(res, 200, {
-        google: !!(ENV.GOOGLE_CLIENT_ID && ENV.GOOGLE_CLIENT_SECRET && PUBLIC_URL), ai: !!ENV.ANTHROPIC_API_KEY, mail: !!ENV.RESEND_API_KEY,
+        google: !!(ENV.GOOGLE_CLIENT_ID && ENV.GOOGLE_CLIENT_SECRET && PUBLIC_URL), ai: !!aiProvider(), aiProvider: aiProvider(), mail: !!ENV.RESEND_API_KEY,
         classes: D.CLASSES, evo: D.EVO, rk: D.RK, rar: D.RAR, shop: D.SHOP, sh: D.SH, tries: D.CFG.quizTries, reclass: D.CFG.reclass,
         skills: D.SKILLS, skillMain: D.SKILL_MAIN, skillCfg: { spPerLevel: D.CFG.spPerLevel, skillSpPerLevel: D.CFG.skillSpPerLevel, skillMaxLevel: D.CFG.skillMaxLevel, skillRespecGoldPerSp: D.CFG.skillRespecGoldPerSp, energyMax: D.CFG.energyMax, energyPerQuest: D.CFG.energyPerQuest },
         arenaCfg: D.ARENA_CFG, strategies: D.ARENA_STRATEGIES, classAdvantage: D.CLASS_ADVANTAGE, balance: D.BALANCE,
@@ -1146,4 +1168,4 @@ async function createServer() {
 if (require.main === module) {
   createServer().then(({ server, db }) => server.listen(ENV.PORT || 3000, () => console.log(`O Sistema rodando na porta ${ENV.PORT || 3000} (banco: ${db.kind})`)));
 }
-module.exports = { createServer };
+module.exports = { createServer, aiProvider, geminiText };

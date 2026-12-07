@@ -81,23 +81,24 @@ O app está no ar em **https://o-sistema-production.up.railway.app/** (Railway, 
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | opcional: login com Google (URI de redirecionamento: `PUBLIC_URL/api/auth/google/cb`) |
 | `RESEND_API_KEY`, `MAIL_FROM` | opcional: envio do e-mail de recuperação de senha (sem isso o link vai para o log do servidor) |
 
-## Ligar a IA (Anthropic — opcional)
+## Ligar a IA (Gemini grátis — recomendado; Anthropic como alternativa paga)
 A IA é **opcional**: o jogo funciona sem ela. Ela alimenta 3 recursos:
 - **Análise de missão** ("Adicionar com IA"): sugere categoria, XP e tipo de validação a partir da descrição da missão.
 - **Quiz de estudo/leitura**: gera as perguntas que validam as missões "Estudar" e "Ler livro".
 - **Sugestões de missões** ("Sugestões da IA"): 3 missões diárias baseadas no nível, na classe e no histórico do jogador.
 
-**Sem a chave** (`/api/meta` devolve `ai: false`): a análise de missão continua funcionando com um **fallback por palavras-chave** no servidor (ex.: "correr" → físico, "ler" → mente) e a tela mostra a origem da sugestão; o quiz e as sugestões ficam **ocultos** — não há fallback para eles, porque o quiz não tem como existir sem o modelo. O quiz sem chave devolve erro 503 e a tentativa não é consumida.
+**Sem nenhuma chave** (`/api/meta` devolve `ai: false`): a análise de missão continua funcionando com um **fallback por palavras-chave** no servidor (ex.: "correr" → físico, "ler" → mente) e a tela mostra a origem da sugestão; o quiz e as sugestões ficam **ocultos** — não há fallback para eles, porque o quiz não tem como existir sem o modelo. O quiz sem chave devolve erro 503 e a tentativa não é consumida.
 
-**Passo a passo para ligar** (só o dono do projeto faz isso; nenhuma chave vai para o código, para o Git nem para o navegador):
-1. Crie uma conta em [console.anthropic.com](https://console.anthropic.com) e coloque créditos (a API é paga por uso).
-2. Crie uma chave de API (começa com `sk-ant-...`).
-3. Na Railway, projeto `charismatic-amazement`, serviço `o-sistema`, aba *Variables*: crie `ANTHROPIC_API_KEY` com a chave. Opcional: `ANTHROPIC_MODEL` para trocar o modelo (padrão: `claude-sonnet-5-5`).
-4. Reinicie o serviço e confira `GET /api/meta` → `ai: true`.
+**Passo a passo para ligar com o Gemini — grátis** (só o dono do projeto faz isso; nenhuma chave vai para o código, para o Git nem para o navegador):
+1. Abra [Google AI Studio](https://aistudio.google.com) com a conta Google e crie uma chave de API gratuita (plano grátis, sem cartão).
+2. Na Railway, projeto `charismatic-amazement`, serviço `o-sistema`, aba *Variables*: crie `GEMINI_API_KEY` com a chave. Opcional: `GEMINI_MODEL` para trocar o modelo (padrão: `gemini-2.5-flash`).
+3. Reinicie o serviço e confira `GET /api/meta` → `ai: true, aiProvider: "gemini"`.
 
-**Limites por usuário/dia** (proteção contra abuso): 20 análises de missão, 20 gerações de quiz, 10 sugestões. A chamada à Anthropic tem timeout de 30 s — se ela demorar, a requisição falha com 502 em vez de pendurar (a análise cai para o fallback; o quiz devolve a tentativa).
+**Alternativa paga (Anthropic)**: se preferir, crie uma conta em [console.anthropic.com](https://console.anthropic.com), coloque créditos (a API é paga por uso), crie uma chave de API (começa com `sk-ant-...`) e configure `ANTHROPIC_API_KEY` na Railway (opcional: `ANTHROPIC_MODEL`, padrão: `claude-sonnet-5-5`). Com as duas chaves configuradas, o **Gemini tem prioridade**; com só a da Anthropic, ela é usada. `/api/meta` devolve `aiProvider: "gemini" | "anthropic" | null` indicando qual está ativo.
 
-**Antes de ligar, confirme na documentação atual da Anthropic** a versão do cabeçalho `anthropic-version` (`2023-06-01`, em `server.js`) e o nome do modelo padrão, pois ambos podem ter mudado desde que o código foi escrito.
+**Limites por usuário/dia** (proteção contra abuso): 20 análises de missão, 20 gerações de quiz, 10 sugestões. A chamada à IA tem timeout de 30 s — se ela demorar, a requisição falha com 502 em vez de pendurar (a análise cai para o fallback; o quiz devolve a tentativa).
+
+**Antes de ligar, confirme na documentação atual do provedor** o nome do modelo padrão e os limites do plano grátis, pois ambos podem ter mudado desde que o código foi escrito (Gemini: `gemini-2.5-flash` em `server.js`; Anthropic: cabeçalho `anthropic-version` `2023-06-01` e modelo `claude-sonnet-5-5`).
 
 Node **22.5 ou superior** (o SQLite embutido `node:sqlite` exige 22.5+; ver `engines` no `package.json`). Use HTTPS (a Railway já usa): câmera e GPS só funcionam assim.
 
