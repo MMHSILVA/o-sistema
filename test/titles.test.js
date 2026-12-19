@@ -11,7 +11,7 @@ const TIER_NAMES = ['Comum', 'Incomum', 'Raro', 'Épico', 'Lendário', 'Mítico'
 
 // ---------- 1. dados ----------
 test('títulos: todos têm tier (0–5) e cor da paleta de raridade; mesmo tier, mesma cor', () => {
-  assert.equal(D.TITLES.length, 39, 'são 39 títulos');
+  assert.equal(D.TITLES.length, 40, 'são 40 títulos');
   const ids = new Set();
   const byTier = {};
   for (const t of D.TITLES) {
@@ -19,8 +19,14 @@ test('títulos: todos têm tier (0–5) e cor da paleta de raridade; mesmo tier,
     assert.ok(t.n && t.d && t.cat, t.id + ': nome, descrição e categoria');
     assert.ok(t.k !== undefined && t.n_ !== undefined, t.id + ': regra de desbloqueio (k/n_) intacta');
     assert.ok(Number.isInteger(t.tier) && t.tier >= 0 && t.tier <= 5, t.id + ': tier 0–5');
-    assert.ok(PALETTE.includes(t.color), t.id + ': cor na paleta de raridade (' + t.color + ')');
-    assert.equal(t.color, PALETTE[t.tier], t.id + ': a cor é a da raridade do tier');
+    // Exceção documentada: o título do Evento de Natal 2026 usa o ciano
+    // da arte aprovada (#22d3ee) em vez do roxo do tier 3 — identidade
+    // do evento, decisão do Marcelo ao aprovar a prévia.
+    if (t.id === 'natal2026') { assert.equal(t.color, '#22d3ee', 'natal2026: ciano do evento'); }
+    else {
+      assert.ok(PALETTE.includes(t.color), t.id + ': cor na paleta de raridade (' + t.color + ')');
+      assert.equal(t.color, PALETTE[t.tier], t.id + ': a cor é a da raridade do tier');
+    }
     (byTier[t.tier] = byTier[t.tier] || []).push(t.id);
   }
   for (let i = 0; i <= 5; i++) assert.ok((byTier[i] || []).length >= 1, 'tier ' + i + ' (' + TIER_NAMES[i] + ') tem pelo menos um título');
@@ -41,7 +47,7 @@ test('títulos: /api/state expõe tier e cor de cada título no titleList', asyn
   const r = await call('POST', '/api/auth/register', { email: 'tit1@teste.com', pass: 'senha-forte-1' });
   await call('POST', '/api/act', { a: 'create', name: 'Tia', avatar: {} }, r.token);
   const st = await call('GET', '/api/state', null, r.token);
-  assert.equal(st.state.titleList.length, 39);
+  assert.equal(st.state.titleList.length, 40);
   for (const tl of st.state.titleList) {
     const src = D.TITLES.find(x => x.id === tl.id);
     assert.ok(src, 'titleList só tem títulos conhecidos: ' + tl.id);

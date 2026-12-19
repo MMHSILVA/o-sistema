@@ -58,7 +58,7 @@ test('história: 4 títulos novos, categoria História, tiers 1–4, nomes únic
     assert.equal(t.gold, undefined, 'historia' + i + ': sem ouro no título (o ouro vem do capítulo)');
     assert.equal(names.filter(n => n === t.n).length, 1, 'nome único, sem colidir com "Lenda Viva": ' + t.n);
   }
-  assert.equal(D.TITLES.length, 39, '35 títulos antigos + 4 da história');
+  assert.equal(D.TITLES.length, 40, '35 títulos antigos + 4 da história + 1 do Natal 2026');
 });
 
 // ---------- 2. progresso ao vivo ----------

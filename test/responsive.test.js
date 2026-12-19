@@ -118,7 +118,9 @@ test('responsivo: todas as telas principais renderizam dentro do container de co
   assert.match(out.tabs.ar, /Arena PvP/);
   assert.match(out.tabs.rk, /Ranking online/);
   assert.match(out.tabs.mi, /Missões de hoje/);
-  assert.match(out.tabs.wd, /Evento global/);
+  // Na janela do Natal (19–26/12) o cartão é o Evento de Natal; fora
+  // dela, o evento global semanal. O teste roda na data real.
+  assert.match(out.tabs.wd, /Evento global|Evento de Natal/);
   assert.match(out.tabs.wd, /Floresta Sombria/);
   assert.match(out.tabs.wd, /Missões lendárias/);
   assert.match(out.tabs.ct, /Excluir minha conta/);
