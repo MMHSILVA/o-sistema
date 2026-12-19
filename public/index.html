@@ -2275,8 +2275,14 @@ function vArena(){const S=ST,A=S.arena||{points:0,wins:0,losses:0,streak:0,bestS
   <div class="w">${sech('▤','Histórico da arena','Suas últimas batalhas')}${(A.history||[]).length?A.history.map(h=>`<div class="it"><span>${h.win?'Vitória':'Derrota'} contra ${esc(h.name)}${h.offline?' · offline':''}${h.wo?' · W.O.':''}${h.mode==='auto'?' · automático ('+esc((META.strategies[h.strategy]||{n:h.strategy||''}).n)+')':h.mode==='manual'?' · manual':''}<div class="dm">${new Date(h.ts).toLocaleString('pt-BR')}</div></span><span class="${h.gold<0?'bd':'ok'}">${h.gold>=0?'+':''}${h.gold} ouro · ${h.points>=0?'+':''}${h.points} pts</span></div>`).join(''):'<div class="dm">Nenhuma batalha ainda.</div>'}</div>`}
 function vWorld(){const S=ST,c=S.calc,ev=c.event;
   const regCard=r=>{const locked=S.level<r.req;return `<div class="it" style="box-shadow:inset 4px 0 0 ${r.color}"><span><b style="color:${r.color}">${esc(r.n)}</b> <span class="chip">Nv ${r.req}+</span><div class="dm">${esc(r.d)}</div><div class="dm">Inimigos: ${r.enemies.map(esc).join(', ')} · Chefe: ${esc(r.boss)}</div><div class="dm">Vitórias: ${r.wins} · chefes: ${r.bossWins} · hoje: ${r.triesToday}/3</div></span><button class="pr" data-a="regionFight" data-id="${r.id}" ${locked||S.skills.energy<10||r.triesToday>=3?'disabled':''}>${locked?'Nv '+r.req:'Explorar (10 energia)'}</button></div>`};
-  return `<div class="w">${sech('✧','Evento global — '+ev.n,ev.d)}
-  <div class="dm">Dura esta semana · recompensa: +${ev.xp} XP, +${ev.gold} ouro · precisa de ${ev.need} missões na semana · só 1 resgate por semana.</div>
+  // Evento de Natal 2026: banner com a arte aprovada, vendada no app
+  // (/vendor/natal-2026.webp). Se a imagem falhar, ela some e o cartão
+  // continua legível. Fora do Natal, o cartão é o de sempre.
+  const natal=ev.id==='natal';
+  const banner=natal?`<img src="/vendor/natal-2026.webp" alt="Evento de Natal" onerror="this.remove()" style="display:block;width:100%;height:220px;object-fit:cover;object-position:center 30%;border-radius:12px;margin-bottom:10px;border:1px solid rgba(34,211,238,.45);box-shadow:0 0 18px rgba(124,58,237,.45)">`:'';
+  const evInfo=natal?`Evento por tempo limitado, até 26/12 · recompensa: +${ev.xp} XP, +${ev.gold} ouro e o título exclusivo "Guardião do Natal" · precisa de ${ev.need} missões durante o evento · só 1 resgate.`:`Dura esta semana · recompensa: +${ev.xp} XP, +${ev.gold} ouro · precisa de ${ev.need} missões na semana · só 1 resgate por semana.`;
+  return `<div class="w">${banner}${sech('✧',natal?'Evento de Natal':'Evento global — '+ev.n,ev.d)}
+  <div class="dm">${evInfo}</div>
   <div class="dm" style="margin-top:6px">Sua participação: ${ev.missions}/${ev.need} missões ${ev.claimed?'(resgatado)':''}</div>
   <div class="add">${!ev.joined?`<button class="pr" data-a="eventJoin">Entrar no evento</button>`:ev.claimed?'':`<button class="pr" data-a="eventClaim" ${ev.missions>=ev.need?'':'disabled'}>Resgatar recompensa</button>`}</div></div>
   <div class="w">${sech('✧','Mundo','Regiões exploráveis — a dificuldade acompanha seu nível · seu poder: '+c.power)}
@@ -2332,7 +2338,7 @@ function vGuild(){const S=ST;
 function vAdmin(){if(!ST.isAdmin) return `<div class="w bd">Acesso negado.</div>`;
   return `<div class="w"><h3>Painel ADM</h3><div class="dm">Só o dono do app vê este painel. Toda ação é registrada no ledger como "admin".</div>
   ${!ADM?'<div class="dm">Carregando jogadores...</div>':ADM.items.map(pl=>`<div class="it"><span><b>${esc(pl.name)}</b> <span class="chip">${esc(pl.clsName||pl.cls)}</span><div class="dm">Nv ${pl.level} · ${pl.gold} ouro · ${pl.xp} XP</div></span><span><button data-a="admGrant" data-uid="${pl.uid}">Dar ouro/XP</button> <button data-a="admMax" data-uid="${pl.uid}">Maxar</button> <button data-a="admReset" data-uid="${pl.uid}">Resetar arena</button> <button data-a="admLedger" data-uid="${pl.uid}">Ver logs</button></span></div>`).join('')}
-  </div><div class="w"><h3>Dar ouro / XP / item / nível</h3><div class="dm">Use os botões acima para dar 500 ouro e 500 XP ao jogador. O botão Maxar deixa o jogador no Nv 50, Rank S, com 1.000.000 de ouro e todos os 39 títulos — pede confirmação em dois toques. Para outros valores, use o ledger do jogador.</div></div>`}
+  </div><div class="w"><h3>Dar ouro / XP / item / nível</h3><div class="dm">Use os botões acima para dar 500 ouro e 500 XP ao jogador. O botão Maxar deixa o jogador no Nv 50, Rank S, com 1.000.000 de ouro e todos os 40 títulos — pede confirmação em dois toques. Para outros valores, use o ledger do jogador.</div></div>`}
 function vMis(){const S=ST,c=S.calc,d=S.quests.filter(q=>q.done).length;
   return `<div class="w">${sech('▤','Missões de hoje',d+'/'+S.quests.length+' concluídas · penalidade −'+c.pen+' XP · metas só mudam à meia-noite'+(S.boost?' · <b class="gd">XP em dobro ativo</b>':''))}${S.quests.map(qrow).join('')}
   <div class="add"><input id="qn" type="text" maxlength="60" placeholder="Nova missão (ex.: jogar bola, limpar a casa)" aria-label="Nome"><button class="pr" data-a="aiadd">Adicionar com IA</button></div>
