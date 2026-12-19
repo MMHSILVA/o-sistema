@@ -734,9 +734,12 @@ async function createServer() {
     // piloto premium: GLB do modelo KayKit Rogue_Hooded vendado em
     // public/vendor/characters/ (e acessórios em characters/gear/),
     // mesmo padrão: só .glb de dentro de vendor/characters/, com
-    // content-type model/gltf-binary. Qualquer outro arquivo que não
-    // seja .js (vendor/), .glb (vendor/avatars/ ou vendor/characters/)
-    // nem .png/.webp (vendor/icons/) é 403.
+    // content-type model/gltf-binary. Natal 2026 — banner do evento
+    // vendado na raiz de vendor/ (natal-2026.webp): só imagem
+    // (.webp/.png/.jpg) direto na raiz, com content-type de imagem.
+    // Qualquer outro arquivo que não seja .js (vendor/), .glb
+    // (vendor/avatars/ ou vendor/characters/), .png/.webp
+    // (vendor/icons/) nem imagem na raiz de vendor/ é 403.
     if (m === 'GET' && p.startsWith('/vendor/')) {
       const safe = path.normalize(p.slice('/vendor/'.length)).replace(/^(\.\.(\/|\\|$))+/, '');
       const file = path.join(__dirname, 'public', 'vendor', safe);
@@ -745,10 +748,11 @@ async function createServer() {
       const isAvGlb = /\.glb$/i.test(file) && file.startsWith(path.join(root, 'avatars') + path.sep);
       const isCharGlb = /\.glb$/i.test(file) && file.startsWith(path.join(root, 'characters') + path.sep);
       const isIcon = /\.(png|webp)$/i.test(file) && file.startsWith(path.join(root, 'icons') + path.sep);
-      if (!file.startsWith(root) || (!isJs && !isAvGlb && !isCharGlb && !isIcon)) { res.writeHead(403, { 'Content-Type': 'text/plain', ...HEAD }); return res.end('proibido'); }
+      const isRootImg = /\.(webp|png|jpg)$/i.test(file) && path.dirname(file) + path.sep === root;
+      if (!file.startsWith(root) || (!isJs && !isAvGlb && !isCharGlb && !isIcon && !isRootImg)) { res.writeHead(403, { 'Content-Type': 'text/plain', ...HEAD }); return res.end('proibido'); }
       return fs.readFile(file, (e, d) => {
         if (e) { res.writeHead(404, { 'Content-Type': 'text/plain', ...HEAD }); return res.end('não encontrado'); }
-        const ct = isJs ? 'application/javascript; charset=utf-8' : isIcon ? (/\.webp$/i.test(file) ? 'image/webp' : 'image/png') : 'model/gltf-binary';
+        const ct = isJs ? 'application/javascript; charset=utf-8' : (isIcon || isRootImg) ? (/\.webp$/i.test(file) ? 'image/webp' : /\.png$/i.test(file) ? 'image/png' : 'image/jpeg') : 'model/gltf-binary';
         res.writeHead(200, { 'Content-Type': ct, 'Cache-Control': 'public, max-age=86400', ...HEAD }); res.end(d);
       });
     }
